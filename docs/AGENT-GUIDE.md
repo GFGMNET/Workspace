@@ -70,7 +70,7 @@ Commands: `npm test` (unit checks + screen syntax), `npm run test:contract` (API
 
 ## 6. Things that bite (learned the hard way)
 
-- **New project setting** (like `programs:`, `dashboard:`): add it to `META_KEYS` in `pw-core/src/workspace.rs`, or it turns into a tab.
+- **New project setting** (like `dashboard:`): add it to `META_KEYS` in `pw-core/src/workspace.rs`, or it turns into a tab.
 - **New storage type:** `STORES`, `layouts()`, `default_layout()`; stores without files → `count_items()` returns 0;
   `links.rs` ignores unknown stores (safe), check search/index if the new store has text.
 - **project.yaml changes** must keep comments: use `yaml::update_mapping`, never rewrite the file.
@@ -114,3 +114,41 @@ Commands: `npm test` (unit checks + screen syntax), `npm run test:contract` (API
 | urgent fix | a four-number version (1.0.1.1) for a serious bug or a security hole |
 | hiccup | a small problem the maintainer decided is not a bug |
 | security gate | Rust security check + CodeQL must be green before a release |
+
+## 9. MCPs: how they work and how to add one (since 1.0.2)
+
+**How it works.** An MCP is one YAML file in the MCP folder `data/mcp/` (plan `docs/plans/MCP-YAML.md`). The file says
+how its MCP server is started or reached, what Claude keeps in the project, and an example sentence. The file's name is
+the name a project writes under its feature MCP (`mcp:` in `project.yaml`) and the name of the project folder for the
+results. The app reads the files each time it needs them, so a new file is found without a new program or a restart.
+`programs:` and the tick boxes under Manage → MCP (1.0.1) are gone.
+
+| You want to … | Go to |
+|---|---|
+| see how the folder is read, and how `programs:` of old projects is moved | `rust/crates/pw-core/src/mcps.rs` |
+| see how a connection takes its information from a file (`.mcp.json`) | `write_mcp_json` in `rust/crates/pw-core/src/items.rs` |
+| see what the chat does with it (folder for the results, note to Claude) | `rust/crates/pw-server/src/chat.rs` |
+| see the files that come with the app | `app/starter/mcp/` (copied to `data/mcp/`; replaced only on a higher `version:`) |
+| read what users are told | wiki pages `MCP`, `Feature-MCP`, `MCP-Add-your-own`, `MCP-<Name>` |
+
+**Adding an MCP — the maintainer's rule (1 Dec 2026).** With the MCP folder an MCP needs three things: **the plan, the
+YAML file and the documentation. After his approval it is done.** Nothing in the program changes.
+
+1. **The plan** `docs/plans/<NAME>.md`, short, in the 8 parts (model: `HIGGSFIELD.md`). Part 3 says "not checked — no
+   checks for MCPs". **Only two things are open questions for the maintainer:**
+   - **Which MCP server?** Suggest one (the existing solution if possible). He needs this for the documentation and the
+     how-to for the setup.
+   - **Where are the results stored?** Normally the project folder named after the MCP, and what is kept there.
+
+   Don't ask anything else: not whether the file comes with the app (it does), not the wording of sentences.
+2. **The YAML file** `app/starter/mcp/<name>.yaml`: `name`, then `transport: stdio` with `command`, `args`, `env`, or
+   `transport: http` with `url`, `headers`; `keep`; `example`. A key goes in as `${secret:<name>}`. When a file that already
+   went out changes, raise its `version:`.
+3. **The documentation:** the wiki article `MCP-<Name>.md` in `docs/wiki-next/vX.Y.Z/`. It starts with *What you need*
+   and holds **all requirements**: how to set it up and connect it, an example for the chat, what to do if it doesn't
+   work. Add the MCP to the table on the wiki page `MCP`, to the sidebar and to Home, and one line to the release notes.
+4. **No checks, no tests, no own beta.** Don't write a test for an MCP, and don't run plan checks for it. The tests in
+   `tests/contract/programs.test.js` test the folder itself, not single MCPs; a new file needs no change there.
+   (The app's normal tests still run by themselves on GitHub when files change — nothing to do for that.)
+
+A user who adds an MCP for himself only places a file in `data/mcp/` — see the wiki page `MCP-Add-your-own`.
