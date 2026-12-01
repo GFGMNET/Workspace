@@ -21,6 +21,7 @@ use tokio_stream::StreamExt;
 
 pub mod chat;
 pub mod comfyui;
+pub mod defaults;
 pub mod github;
 pub mod glpi;
 pub mod help;
@@ -99,6 +100,7 @@ pub fn router(ws: Workspace) -> Router {
         .route("/api/projects/{p}/dashboard", put(project_dashboard))
         .route("/api/projects/{p}/features/{k}/use-new", post(project_use_new))
         .route("/api/builtin-features", get(|State(ws): S| async move { Json(json!(ws.missing_builtins())) }).post(builtin_restore))
+        .route("/api/defaults/{what}", post(|State(ws): S, Path(what): Path<String>| async move { defaults::download(&ws, &what).await.map(Json).map_err(ApiError::from) }))
         .route("/api/feature-notes", axum::routing::delete(|State(ws): S| async move { ws.clear_feature_notices(); Json(json!({ "ok": true })) }))
         .route("/api/projects/{p}/overview", get(overview))
         .route("/api/projects/{p}/index", get(index))

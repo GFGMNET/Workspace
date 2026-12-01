@@ -19,6 +19,7 @@ async function backlinksHtml(ctx, id) {
 const dropEditFlag = () => { if (location.hash.includes('?edit=1')) history.replaceState(null, '', location.hash.replace(/\?edit=1$/, '')); };
 function itemList(ctx, items, active, { snippet, filter = true } = {}) {
   return `<div class="ilist"><div class="hd"><b>${esc(ctx.f.def.name)}</b><button class="btn ghost sm" type="button" data-new>${icon('plus', 14)} ${esc(ctx.f.def.new_item)}</button></div>
+    ${ctx.f.def.for_claude === 'skills' ? `<div style="padding:0 8px 8px"><button class="btn sm" type="button" data-defaults="skills" style="width:100%">Download default</button></div>` : ''}
     ${filter && ctx.f.def.search !== false ? `<label class="finput">${icon('search', 14)}<input type="search" data-filter placeholder="Search ${esc(ctx.f.def.name.toLowerCase())}" aria-label="Search ${esc(ctx.f.def.name)}"></label>` : ''}
     <div data-items>${items.map(it => `<a class="it ${it.id === active ? 'active' : ''}" href="${ctx.href(it.id)}" data-text="${esc((it.title + ' ' + (it.summary || '') + ' ' + (it.tags || []).join(' ')).toLowerCase())}">${esc(it.title)}${snippet ? `<span class="snip">${esc(snippet(it))}</span>` : ''}</a>`).join('') || '<div class="faint small" style="padding:8px">Nothing yet.</div>'}</div></div>`;
 }
@@ -272,7 +273,7 @@ async function recordCards(ctx) {
     let mcpJson = ''; try { const r = await fetch(fileUrl(ctx, '.mcp.json')); mcpJson = r.ok ? await r.text() : '{ }'; } catch {}
     side = `<aside class="card" style="display:flex;flex-direction:column;gap:8px"><b>.mcp.json</b><span class="muted small">Written from these connections. Claude CLI loads it when you start <code>claude</code> in this project folder (it asks once to trust project servers).</span><pre class="code">${esc(mcpJson)}</pre></aside>`;
   }
-  ctx.el.innerHTML = recordToolbar(ctx) + `<div style="display:grid;grid-template-columns:${isMcp ? 'minmax(0,1fr) 380px' : '1fr'};gap:16px;align-items:start" class="${isMcp ? 'mcpgrid' : ''}">
+  ctx.el.innerHTML = recordToolbar(ctx, isMcp ? `<button class="btn" type="button" data-defaults="mcp">Download default</button>` : '') + `<div style="display:grid;grid-template-columns:${isMcp ? 'minmax(0,1fr) 380px' : '1fr'};gap:16px;align-items:start" class="${isMcp ? 'mcpgrid' : ''}">
     <div class="grid">${cards}</div>${side}</div>${items.length ? '' : emptyBox(ctx, 'Nothing yet.', false)}`;
   wireNew(ctx, ctx.el); wireRecordFilter(ctx, '.kcard');
   $$('.kcard', ctx.el).forEach(c => c.onclick = () => recordDialog(ctx, items.find(x => x.id === c.dataset.id)));

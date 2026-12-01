@@ -16,4 +16,5 @@ Edit wiki text for a coming version here, not in `docs/wiki/`.
 MCP-Blender, MCP-Unity, MCP-Unreal, MCP-Godot, MCP-OpenSCAD, MCP-FreeCAD, Claude, FAQ, Home, Projects, the sidebar,
 and the new page MCP-Add-your-own. Higgsfield (plan `docs/plans/HIGGSFIELD.md`): the new page MCP-Higgsfield.
 Skills from the Skills folder (plan `docs/plans/SKILLS-FOLDER.md`): the pages Feature-Skills, Claude, the sidebar, and the
-new page Skills-Add-your-own.
+new page Skills-Add-your-own. "Download default" (plan `docs/plans/DOWNLOAD-DEFAULT.md`): on the pages MCP, Feature-MCP,
+MCP-Add-your-own, Feature-Skills and Skills-Add-your-own.

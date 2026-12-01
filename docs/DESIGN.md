@@ -341,6 +341,25 @@ without a new program or a restart. No skills come with the app.
 
 The wiki pages `Feature-Skills.md` and `Skills-Add-your-own.md` say how to use the folder.
 
+### "Download default" (`pw-server::defaults`, 1.0.2 — plan DOWNLOAD-DEFAULT)
+
+A button in the MCP tab and one in the Skills tab (`data-defaults="mcp|skills"` in `views.js`; the click is handled in
+`app.js`). `POST /api/defaults/{mcp|skills}` gets the defaults from the app's own repository on GitHub — the repository of the
+update check (`settings.yaml` → `updates: repo:`, normally `GFGMNET/Workspace`), branch `main`:
+
+- **MCPs:** the `*.yaml` files in `app/starter/mcp/` → `data/mcp/`. **Skills:** the folders in `app/starter/skills/` that have a
+  `SKILL.md`, with all their files → `data/skills/<name>/`. (There are no default skills yet.)
+- **The rule** is the one of the start of the app (`Workspace::take_default_mcp`, `take_default_skill`): a default that is
+  missing is added; one that is there is only replaced when the one from the repository has a higher `version:` (for a skill:
+  `version:` in the first part of its `SKILL.md`). Nothing else in the folder is touched; nothing is switched on in a project.
+- **How GitHub is asked:** the folder listing through the API (`/repos/<repo>/contents/<path>?ref=main`, no sign-in), each
+  file from the listing's `download_url` — only when that is GitHub's own address for files
+  (`https://raw.githubusercontent.com/`). Limits: 1 MB per file, 200 files and 4 folder levels per skill. In the tests
+  `UPDATE_API` points to a stand-in.
+- **The answer** has a short `message` for the screen ("Default MCPs: 2 new (…), 1 updated (…).", "Everything is up to
+  date.", "There are no default skills yet."). GitHub not reachable → 502, too many requests → 429, each with a short text;
+  nothing is changed then.
+
 ### LM Studio (`engine: lmstudio`, 1.0.1)
 
 The chat can use a local model through LM Studio's OpenAI-style API (`url`, default `http://127.0.0.1:1234`; `model`).
@@ -653,7 +672,8 @@ crates/
               skills (the Skills folder)
   pw-server   axum + tokio: routes (lib.rs); live refresh (live.rs); chat (Claude CLI + permission helper, LM Studio);
               VS Code proxy incl. WebSockets (ide.rs); updater; GitHub + Forgejo issues (github.rs); GLPI (glpi.rs);
-              ComfyUI (comfyui.rs); Version Control (vcs.rs); help (help.rs); the workspace MCP server (mcp.rs).
+              ComfyUI (comfyui.rs); Version Control (vcs.rs); help (help.rs); the workspace MCP server (mcp.rs);
+              "Download default" for MCPs and skills (defaults.rs).
               Binary: workspace-server (no window, no WebKitGTK needed)
   pw-app      Tauri 2: window on http://localhost:<port>, tray, reminders, autostart, single instance, window size;
               no Tauri IPC commands for the page (capabilities: none). Binary: Workspace.exe / workspace

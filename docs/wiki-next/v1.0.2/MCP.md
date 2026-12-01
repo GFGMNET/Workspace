@@ -32,6 +32,20 @@ There is also the **Workspace MCP server**: it lets Claude list, create and edit
 
 Their files are in `data/mcp/` (`blender.yaml`, `unity.yaml`, …). Higgsfield is new in 1.0.2.
 
+### Download default
+
+A new version of the app brings new default MCPs with it. To get them without waiting for a new version, click
+**Download default** in a project's **MCP** tab. The app asks the Workspace repository on GitHub
+(`GFGMNET/Workspace`) for the default MCP files and puts them into `data/mcp/`:
+
+- A default that is missing in the folder is added — also one you deleted.
+- A default that is there is only replaced when the repository has a newer version of that file.
+- Your own files in the folder are not touched, and nothing is switched on in a project: you use a new MCP by naming it,
+  as described below.
+
+A short message says what happened: how many are new or updated, or "Everything is up to date". It needs internet; when
+GitHub can't be reached, the message says so and nothing is changed.
+
 ## Use one in a project
 
 In the project's **MCP** tab click **New connection**, enter the name (for example `blender`) and save. Or in `project.yaml`:

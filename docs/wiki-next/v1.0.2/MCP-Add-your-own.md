@@ -90,6 +90,8 @@ Blender, Unity, Unreal Engine, Godot, OpenSCAD, FreeCAD and Higgsfield come as f
 - A file that is there is only replaced when a new version of the app brings a higher `version:` number for it.
   So if you change one of these files, an update can replace your change. To keep your own version for good,
   copy the file under a new name and use that name in your projects.
+- **Download default** in the MCP tab gets these files from the Workspace repository on GitHub right away, with the
+  same rule: missing ones are added, and one that is there is only replaced by a higher `version:`. See [[MCP]].
 
 ## If it doesn't work
 

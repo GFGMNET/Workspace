@@ -35,6 +35,8 @@ fn update_settings(ws: &Workspace) -> Settings {
     Settings { check: u["check"] != false && std::env::var("UPDATE_CHECK").map(|v| v != "0").unwrap_or(true),
         repo: u["repo"].as_str().filter(|r| !r.is_empty()).unwrap_or("GFGMNET/Workspace").to_string() }
 }
+/// The repository the app belongs to (settings.yaml → updates: repo:, normally GFGMNET/Workspace).
+pub(crate) fn repo(ws: &Workspace) -> String { update_settings(ws).repo }
 // Four numbers: an urgent fix is 1.0.0.1 / 1.0.1.1 (maintainer's rule 2026-11-25), so the fourth number counts too.
 fn parse_v(v: &str) -> [u64; 4] {
     let v = v.trim_start_matches(['v', 'V']);

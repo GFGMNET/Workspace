@@ -153,6 +153,11 @@ YAML file and the documentation. After his approval it is done.** Nothing in the
 
 A user who adds an MCP for himself only places a file in `data/mcp/` — see the wiki page `MCP-Add-your-own`.
 
+**"Download default"** (plan `docs/plans/DOWNLOAD-DEFAULT.md`): the button in the MCP tab gets `app/starter/mcp/*.yaml`
+from the branch `main` of the repository on GitHub into the user's `data/mcp/`
+(`rust/crates/pw-server/src/defaults.rs`). So **a default MCP file on `main` reaches users right away**, before the next
+release: put its wiki article online at the same time, and raise `version:` when you change a file that is already out.
+
 ## 10. Skills: the Skills folder (since 1.0.2)
 
 **How it works.** A skill for more than one project is one folder in the Skills folder `data/skills/`, with its `SKILL.md`
@@ -175,3 +180,9 @@ own and is never overwritten.
 | read what users are told | wiki pages `Feature-Skills`, `Skills-Add-your-own` |
 
 A user who adds a skill for himself only places a folder in `data/skills/` — see the wiki page `Skills-Add-your-own`.
+
+**Default skills** don't exist yet. When the maintainer wants one, it goes into `app/starter/skills/<name>/` (a folder
+with its `SKILL.md`; `version:` in the first part of the `SKILL.md` when it changes later). "Download default" in the
+Skills tab gets these folders from the branch `main` into the user's `data/skills/`
+(`rust/crates/pw-server/src/defaults.rs`). The app does **not** copy default skills at its start (not asked for) — ask
+the maintainer before adding that.

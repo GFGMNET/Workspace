@@ -2,7 +2,7 @@
 //! (plan docs/plans/BUILTIN.md). A new version = a higher `version:` in the feature's YAML (none = 1). On an update the old
 //! definition is kept as "<Name> (deprecated)" under `<key>_deprecated` (then `_deprecated_2`, …) and the projects that use it
 //! keep it (only their `feature:` line changes); new projects get the new one; "Use the new version" switches one tab.
-use crate::workspace::{err, Project, Result, Workspace};
+use crate::workspace::{err, safe_join, split_front_matter, Project, Result, Workspace};
 use crate::yaml;
 use regex::Regex;
 use serde_json::{json, Map, Value};
@@ -15,6 +15,18 @@ fn version_of(text: &str) -> i64 {
         Some(Value::String(s)) => s.trim().parse().unwrap_or(1),
         _ => 1,
     }
+}
+/// The `version:` in the first part of a SKILL.md (between the `---` lines); 1 when there is none.
+fn skill_version(text: &str) -> i64 {
+    match split_front_matter(text).0.get("version") {
+        Some(Value::Number(n)) => n.as_i64().unwrap_or(1),
+        Some(Value::String(s)) => s.trim().parse().unwrap_or(1),
+        _ => 1,
+    }
+}
+/// The name of a default MCP or skill: letters, digits, `-` and `_`; not hidden.
+fn default_name_ok(n: &str) -> bool {
+    !n.is_empty() && !n.starts_with('.') && !n.starts_with('_') && n.chars().all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_')
 }
 fn name_of(text: &str, key: &str) -> String {
     yaml::parse(text).ok().and_then(|v| v["name"].as_str().map(|s| s.trim().to_string())).filter(|s| !s.is_empty()).unwrap_or_else(|| key.to_string())
@@ -84,19 +96,55 @@ impl Workspace {
         let mut names: Vec<String> = fs::read_dir(&src).map(|rd| rd.flatten().map(|e| e.file_name().to_string_lossy().to_string()).filter(|n| n.ends_with(".yaml")).collect()).unwrap_or_default();
         names.sort();
         let mut notes = vec![];
-        let dst = self.mcp_dir();
         for n in names {
             let Ok(new) = fs::read_to_string(src.join(&n)) else { continue };
-            let target = dst.join(&n);
             let key = n.trim_end_matches(".yaml").to_string();
-            if !target.exists() {
-                if fs::write(&target, &new).is_ok() { notes.push(format!("added MCP {key}")); }
-                continue;
+            match self.take_default_mcp(&n, &new) {
+                Some("added") => notes.push(format!("added MCP {key}")),
+                Some(_) => notes.push(format!("updated MCP {key}")),
+                None => {}
             }
-            let Ok(old) = fs::read_to_string(&target) else { continue };
-            if version_of(&new) > version_of(&old) && fs::write(&target, &new).is_ok() { notes.push(format!("updated MCP {key}")); }
         }
         notes
+    }
+
+    /// One default MCP file — from the program's `app/starter/mcp/` at the start, or from the repository with "Download
+    /// default" (plan DOWNLOAD-DEFAULT). A missing one is added to `data/mcp/`; one that is there is only replaced when the
+    /// new one has a higher `version:`. Returns "added", "updated" or None (nothing changed).
+    pub fn take_default_mcp(&self, file_name: &str, new: &str) -> Option<&'static str> {
+        let key = file_name.strip_suffix(".yaml")?;
+        if !default_name_ok(key) { return None; }
+        let target = self.mcp_dir().join(file_name);
+        if !target.exists() {
+            let _ = fs::create_dir_all(self.mcp_dir());
+            return fs::write(&target, new).ok().map(|_| "added");
+        }
+        let old = fs::read_to_string(&target).ok()?;
+        if version_of(new) > version_of(&old) && fs::write(&target, new).is_ok() { Some("updated") } else { None }
+    }
+
+    /// Is a default skill wanted: missing in `data/skills/`, or there with a lower `version:` in its SKILL.md?
+    pub fn default_skill_wanted(&self, name: &str, skill_md: &str) -> bool {
+        if !default_name_ok(name) { return false; }
+        match fs::read_to_string(self.skills_dir().join(name).join("SKILL.md")) {
+            Ok(old) => skill_version(skill_md) > skill_version(&old),
+            Err(_) => true,
+        }
+    }
+    /// One default skill from the repository ("Download default"): its files (path inside the skill, content) are written
+    /// to `data/skills/<name>/` when the skill is wanted (see above). Files that are there and not part of the default
+    /// stay. Returns "added", "updated" or None (nothing changed).
+    pub fn take_default_skill(&self, name: &str, files: &[(String, Vec<u8>)]) -> Option<&'static str> {
+        let (_, md) = files.iter().find(|(rel, _)| rel.as_str() == "SKILL.md")?;
+        if !self.default_skill_wanted(name, &String::from_utf8_lossy(md)) { return None; }
+        let dir = self.skills_dir().join(name);
+        let was_there = dir.join("SKILL.md").is_file();
+        for (rel, bytes) in files {
+            let to = safe_join(&dir, rel).ok()?;
+            if let Some(d) = to.parent() { let _ = fs::create_dir_all(d); }
+            fs::write(&to, bytes).ok()?;
+        }
+        Some(if was_there { "updated" } else { "added" })
     }
 
     /// At start: built-in features with a higher `version:` in the program than in data/features are updated
@@ -191,5 +239,13 @@ mod tests {
         assert_eq!(base_of_deprecated("tasks_deprecated_2").as_deref(), Some("tasks"));
         assert_eq!(version_of("name: A\nversion: 3\n"), 3);
         assert_eq!(version_of("name: A\n"), 1);
+    }
+    #[test]
+    fn defaults_names_and_versions() {
+        assert_eq!(skill_version("---\nname: release\ndescription: Use this.\nversion: 3\n---\n\n# Release\n"), 3);
+        assert_eq!(skill_version("---\nname: release\ndescription: Use this.\n---\n\n# Release\nversion: 9\n"), 1);
+        assert_eq!(skill_version("# no first part\n"), 1);
+        assert!(default_name_ok("blender") && default_name_ok("my-service_2"));
+        assert!(!default_name_ok("") && !default_name_ok(".hidden") && !default_name_ok("_off") && !default_name_ok("a/b") && !default_name_ok("a.b") && !default_name_ok(".."));
     }
 }

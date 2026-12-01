@@ -59,6 +59,19 @@ document.addEventListener('click', e => {
   e.preventDefault();
   api('/api/open-url', { body: { url: href } }).catch(() => window.open(href, '_blank', 'noopener'));
 }, true);
+// "Download default" in the MCP tab and in the Skills tab (plan DOWNLOAD-DEFAULT): gets the default MCPs or skills from the
+// app's repository on GitHub into data/mcp/ or data/skills/. Nothing is switched on in a project.
+document.addEventListener('click', async e => {
+  const b = e.target.closest && e.target.closest('[data-defaults]');
+  if (!b || b.disabled) return;
+  b.disabled = true;
+  try {
+    const r = await api(`/api/defaults/${enc(b.dataset.defaults)}`, { body: {} });
+    toast(r.message);
+    if (r.added.length || r.updated.length) route();
+  } catch (err) { toast(err.message); }
+  b.disabled = false;
+});
 function closeProjectMenu() { $('#pdrop').classList.remove('open'); $('#pdbtn').setAttribute('aria-expanded', 'false'); }
 $('#pdbtn').onclick = () => { const o = $('#pdrop').classList.toggle('open'); $('#pdbtn').setAttribute('aria-expanded', String(o)); };
 document.addEventListener('mousedown', e => { if (!e.target.closest('#pdrop')) closeProjectMenu(); });

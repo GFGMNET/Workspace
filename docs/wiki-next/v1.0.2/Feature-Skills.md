@@ -44,6 +44,19 @@ Or click **New skill** in the Skills tab and enter the name of the skill (`relea
 
 How to add a skill to the folder: [[Add your own skill|Skills-Add-your-own]].
 
+## Download default
+
+The button **Download default** in the Skills tab gets the default skills from the Workspace repository on GitHub
+(`GFGMNET/Workspace`) into the Skills folder `data/skills/`:
+
+- A default skill that is missing in the folder is added.
+- One that is there is only replaced when the repository has a newer version of it.
+- Your own skills in the folder are not touched, and nothing is added to the project: you use a default skill by naming
+  it, as described above.
+
+**There are no default skills yet**, so for now the button says so. It needs internet; when GitHub can't be reached, a
+short message says so and nothing is changed.
+
 ## The definition
 
 This is the starter definition. Change it under **Features** in the app, or in the file, and every project that uses it follows.

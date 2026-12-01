@@ -82,6 +82,12 @@ What a connection says itself always counts: the file is only used when the conn
 
 What Claude makes with an MCP from the folder is saved in the project folder named after it (`blender/`, …).
 
+## Download default
+
+The button **Download default** in the MCP tab gets the default MCP files from the Workspace repository on GitHub into
+`data/mcp/`: missing ones are added, and one that is there is only replaced by a newer version. Your own files stay, and
+nothing is added to the project — you use an MCP by adding a connection with its name. See [[MCP]].
+
 ## On disk
 
 ```

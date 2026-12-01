@@ -74,7 +74,8 @@ later.
 
 - A skill tells Claude what to do, and it can bring scripts with it. **Only add skills you trust.** The chat still asks
   before Claude runs something, as set with `permissions:` in the project.
-- No skills come with the app for now.
+- No skills come with the app for now. When there are default skills, **Download default** in the Skills tab gets them
+  into `data/skills/` (see [[Skills|Feature-Skills]]).
 - A `.git` folder inside a skill (when you got the skill with Git) is not copied into the projects.
 - Next to a copied skill the app keeps a small hidden file, `.from-skills-folder.json`. It says what the app copied, so
   the app can tell whether the skill was changed in the project. Leave it there.
