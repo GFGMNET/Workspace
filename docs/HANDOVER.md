@@ -42,6 +42,7 @@ that is **already over**. They are history, **not tasks**:
 | "#59 closes with the 1.0 release" | Closed. |
 | "Release timing: 1.0 on 27 Nov 2026; then 1.0.1 …" (plan section) | Over (see above). |
 | Section "Where the maintainer is needed" (build first, beta test, signing last, versions 0.9.0 / 0.9.1 / 1.0.0) | All done. Signing is in place since 0.9.1. |
+| "MCPs (decided 2026-11-20) … switched on per project with `programs:` in `project.yaml` (not `mcp:` …)" | Changed by the maintainer on 1 Dec 2026 (plan `docs/plans/MCP-YAML.md`, 1.0.2): an MCP is a YAML file in `data/mcp/` (the ones that come with the app: `app/starter/mcp/`), and a project names it under its feature MCP (`mcp:`). `programs:` and the tick boxes are gone. Still valid: named after the program, use the existing solution if possible, the wiki article is required, results in the project folder named after the MCP. |
 
 **Still valid** for every version from now on: the release rule (complete beta → 5 test days → release, once 5 days later on a
 bug), urgent fixes with four numbers, the security gate, the plan rules, the bug/hiccup rules, the vote rules and everything
@@ -57,6 +58,8 @@ under "Rules". The next open version is **1.0.2**.
 | `main` | clean; tests, Rust (Windows + Linux), CodeQL, Rust security check: **all green** |
 | Milestones | *v1.0 (Rust)* and *1.0.1* closed. *1.0.2* … *1.0.5* exist and are empty |
 | Open bugs | **none** · open security issues: **none** · open pull requests: **none** |
+| In work for 1.0.2 (1 Dec 2026) | **MCPs from YAML files** (plan `docs/plans/MCP-YAML.md`, #128): built on the branch `check/mcp-yaml`, tests and Rust green there on Windows and Linux. **Not on `main`**: it goes there only with the maintainer's OK. The new screen text (a card "from the MCP folder") was never seen in the real app. |
+| Next, in the maintainer's order (1 Dec 2026) | 1) Higgsfield as a file in the MCP folder (its own plan and wiki article; it needs a one-time sign-in in a terminal) · 2) documentation about MCP for an agent · 3) the same rework for the feature Skills (own plan; no default skills) · 4) close 1.0.2 |
 | Open issues | #62 (VS Code tab: focused layout, later) · vote ideas #118, #122, #124 |
 | Plans | all in `docs/plans/` are released (status line "Released in …"). No plan is waiting |
 | Wiki | `docs/wiki/` is current for 1.0.1; `docs/wiki-next/` has no waiting pages |

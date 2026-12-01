@@ -10,4 +10,8 @@ is **not released yet** wait here, so they don't go online too early (maintainer
 
 Edit wiki text for a coming version here, not in `docs/wiki/`.
 
-1.0.1 is out (26 Nov 2026): its pages are in `docs/wiki/`. There are no waiting pages now.
+1.0.1 is out (26 Nov 2026): its pages are in `docs/wiki/`.
+
+**Waiting for 1.0.2** (`v1.0.2/`): MCPs from YAML files (plan `docs/plans/MCP-YAML.md`) — the pages MCP, Feature-MCP,
+MCP-Blender, MCP-Unity, MCP-Unreal, MCP-Godot, MCP-OpenSCAD, MCP-FreeCAD, Claude, FAQ, Home, Projects, the sidebar,
+and the new page MCP-Add-your-own.

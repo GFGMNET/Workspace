@@ -2,6 +2,8 @@
 
 **Released in 1.0.1** (26 Nov 2026) · was **Ready 2 Deploy**
 
+**Changed in 1.0.2** by the plan [MCPs for programs: from YAML files](MCP-YAML.md): the MCP is a file in `data/mcp/` now, and a project names it under its feature MCP (`mcp:`), not with `programs:` and the tick box any more.
+
 
 
 ## 1) Name
