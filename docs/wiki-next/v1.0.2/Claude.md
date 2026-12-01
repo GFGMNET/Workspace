@@ -29,7 +29,7 @@ Instead of Claude the chat can also use a local model in **LM Studio** (`engine:
 - **MCP** feature: each connection is a record; the app writes them to `.mcp.json`, which Claude CLI loads.
   - A local server needs `command` + `args`. On Windows, `npx` usually needs command `cmd` and args `/c`, `npx`, …
   - A remote server needs a `url`.
-- **MCPs from the MCP folder:** Blender, Unity, Unreal Engine, Godot, OpenSCAD and FreeCAD come with the app as files in `data/mcp/`. In a project, add a connection with just the name (`blender`). A new file in that folder is a new MCP. See [[MCP]].
+- **MCPs from the MCP folder:** Blender, Unity, Unreal Engine, Godot, OpenSCAD, FreeCAD and Higgsfield come with the app as files in `data/mcp/`. In a project, add a connection with just the name (`blender`). A new file in that folder is a new MCP. See [[MCP]].
 
 ![MCP](https://raw.githubusercontent.com/GFGMNET/Workspace/main/docs/screenshots/mcp.png)
 

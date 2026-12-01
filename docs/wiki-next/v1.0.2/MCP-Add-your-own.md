@@ -84,7 +84,7 @@ or `url`. The key never lands in a file of the project; the chat fills it in.
 
 ## The files that come with the app
 
-Blender, Unity, Unreal Engine, Godot, OpenSCAD and FreeCAD come as files in `data/mcp/` (see [[MCP]]).
+Blender, Unity, Unreal Engine, Godot, OpenSCAD, FreeCAD and Higgsfield come as files in `data/mcp/` (see [[MCP]]).
 
 - A file that is missing is added again at the next start. It does nothing unless a project names it.
 - A file that is there is only replaced when a new version of the app brings a higher `version:` number for it.

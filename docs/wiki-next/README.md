@@ -14,4 +14,4 @@ Edit wiki text for a coming version here, not in `docs/wiki/`.
 
 **Waiting for 1.0.2** (`v1.0.2/`): MCPs from YAML files (plan `docs/plans/MCP-YAML.md`) — the pages MCP, Feature-MCP,
 MCP-Blender, MCP-Unity, MCP-Unreal, MCP-Godot, MCP-OpenSCAD, MCP-FreeCAD, Claude, FAQ, Home, Projects, the sidebar,
-and the new page MCP-Add-your-own.
+and the new page MCP-Add-your-own. Higgsfield (plan `docs/plans/HIGGSFIELD.md`): the new page MCP-Higgsfield.

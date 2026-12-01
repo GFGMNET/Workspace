@@ -207,6 +207,9 @@ Yes, read only: the [[Version Control|Feature-Version-Control]] tab shows its fi
 ### Can Claude work with Blender, Unity, Unreal, Godot, OpenSCAD or FreeCAD?
 Yes. In the project's **MCP** tab add a connection with the program's name (`blender`, `unity`, `unreal`, `godot`, `openscad`, `freecad`). Each program needs a small add-on first — see [[MCP]] and the page of each program.
 
+### Can Claude make images and videos with Higgsfield?
+Yes, with the connection `higgsfield` in the project's MCP tab. You need a Higgsfield account with a paid subscription and sign in once — see [[Higgsfield|MCP-Higgsfield]].
+
 ### Can I add another program or service myself?
 Yes: place a YAML file for it in the folder `data/mcp/`. The app finds it without an update. See [[Add your own MCP|MCP-Add-your-own]].
 

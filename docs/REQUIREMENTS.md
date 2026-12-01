@@ -52,6 +52,7 @@ This is every requirement for Project Workspace, in the order it was raised. It 
 | B24 | Built-in features: restore deleted ones (tick which), `version:` in the feature file, update keeps the old one as "(deprecated)", "Use the new version" per tab | ✅ 1.0.1 — docs/plans/BUILTIN.md | #100 |
 | B25 | MCPs per program, switched on per project with `programs:` — Blender, Unity, Unreal Engine, Godot, OpenSCAD, FreeCAD (1.0.1); each with its wiki article, results saved in the project | ✅ 1.0.1 — docs/plans/ | #109–#114 |
 | B25a | MCPs from YAML files: one file per MCP in `data/mcp/`, a new file is a new MCP without an update of the app; a project names the MCPs it uses under its feature MCP; the six of 1.0.1 come as files; `programs:` and the tick boxes under Manage → MCP are gone (old projects are moved by themselves) | 🚧 1.0.2 — docs/plans/MCP-YAML.md (built on the branch `check/mcp-yaml`) | #128 |
+| B25b | MCP for Higgsfield (images and videos; Higgsfield's own MCP server, sign-in with the Higgsfield account): a file in the MCP folder and its wiki article | 🚧 1.0.2 — docs/plans/HIGGSFIELD.md (on the branch `check/mcp-yaml`) | |
 | B26 | Dashboard on the Overview: blocks per project (what + number or list + simple filter) | ✅ 1.0.1 — docs/plans/DASHBOARD.md | #115 |
 | B27 | Feature requests from users | ❓ paused for a review (2026-11-23) | |
 | B28 | More layouts for text features: journal, book (ebook, full screen), notes (sticky notes), board, table (edit in place), blog | ✅ 1.0.1 — docs/plans/LAYOUTS.md | #116 |

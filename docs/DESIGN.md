@@ -305,7 +305,8 @@ the name a project uses and the name of the project folder for the results. The 
   as for every connection.
 - **The files that come with the app** are in `app/starter/mcp/` (Blender `uvx blender-mcp`, Unity `http://localhost:8080/mcp`,
   Unreal `http://127.0.0.1:8000/mcp`, Godot `uvx godot-ai attach`, OpenSCAD `uvx openscad-mcp`, FreeCAD `freecad-mcp` with
-  `FREECAD_MODE=xmlrpc`). At the start a missing file is added to `data/mcp/`; a file that is there is only replaced when the
+  `FREECAD_MODE=xmlrpc`, and since the plan HIGGSFIELD Higgsfield's own server `https://mcp.higgsfield.ai/mcp`, which needs a
+  one-time sign-in with the Claude CLI in a terminal). At the start a missing file is added to `data/mcp/`; a file that is there is only replaced when the
   shipped `version:` is higher (`install_mcp_files`).
 - **From 1.0.1:** there the six were a fixed list in the program, switched on with `programs:` in `project.yaml` (*Manage → MCP*,
   `PUT /api/projects/{p}/programs` — both gone). At the start `mcps::programs_under_mcp` moves the names under the project's

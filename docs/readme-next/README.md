@@ -71,7 +71,7 @@ Every project also has an **Overview** (with its own dashboard), an **Explorer**
     permissions: ask    # ask | auto | read-only
   ```
 - **Skills** are written to `.claude/skills/<name>/SKILL.md` and **MCP connections** to `.mcp.json`. Claude CLI picks both up when started in the project folder (*Manage → Copy Claude CLI command*).
-- **MCPs from the MCP folder:** one YAML file per MCP in `data/mcp/`. Blender, Unity, Unreal Engine, Godot, OpenSCAD and FreeCAD come with the app; a file you add yourself is a new MCP without an update of the app. A project names the ones it uses under its MCP feature (`mcp: [blender]`); what Claude makes with them is saved in the project ([MCP](https://github.com/GFGMNET/Workspace/wiki/MCP), [Add your own MCP](https://github.com/GFGMNET/Workspace/wiki/MCP-Add-your-own)).
+- **MCPs from the MCP folder:** one YAML file per MCP in `data/mcp/`. Blender, Unity, Unreal Engine, Godot, OpenSCAD, FreeCAD and Higgsfield come with the app; a file you add yourself is a new MCP without an update of the app. A project names the ones it uses under its MCP feature (`mcp: [blender]`); what Claude makes with them is saved in the project ([MCP](https://github.com/GFGMNET/Workspace/wiki/MCP), [Add your own MCP](https://github.com/GFGMNET/Workspace/wiki/MCP-Add-your-own)).
 - **LM Studio:** the chat can also use a local model (`chat: { engine: lmstudio }`) — [Chat](https://github.com/GFGMNET/Workspace/wiki/Feature-Chat).
 - **Workspace MCP server:** lets Claude list, create and edit projects from anywhere. The program is its own MCP server; the home page shows the exact command for your folder, e.g.:
   ```

@@ -47,6 +47,7 @@
 - [[Godot|MCP-Godot]]
 - [[OpenSCAD|MCP-OpenSCAD]]
 - [[FreeCAD|MCP-FreeCAD]]
+- [[Higgsfield|MCP-Higgsfield]]
 
 **More**
 

@@ -35,8 +35,8 @@ before(async () => {
 });
 after(() => s && s.stop());
 
-test('the six MCPs of 1.0.1 come with the app as files in data/mcp; programs: and its tick boxes are gone', { skip: !RUST }, async () => {
-  assert.deepEqual(fs.readdirSync(path.join(s.dir, 'mcp')).sort(), ['blender.yaml', 'freecad.yaml', 'godot.yaml', 'openscad.yaml', 'unity.yaml', 'unreal.yaml']);
+test('the six MCPs of 1.0.1 and Higgsfield come with the app as files in data/mcp; programs: and its tick boxes are gone', { skip: !RUST }, async () => {
+  assert.deepEqual(fs.readdirSync(path.join(s.dir, 'mcp')).sort(), ['blender.yaml', 'freecad.yaml', 'godot.yaml', 'higgsfield.yaml', 'openscad.yaml', 'unity.yaml', 'unreal.yaml']);
   const p = (await s.api('GET', '/api/projects/test-2')).body;
   assert.equal(p.programs, undefined, 'no list of programs for tick boxes any more');
   assert.ok(!p.features.some(f => f.key === 'programs'));

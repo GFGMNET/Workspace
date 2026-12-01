@@ -28,8 +28,9 @@ There is also the **Workspace MCP server**: it lets Claude list, create and edit
 | `godot` | Godot | [[Godot|MCP-Godot]] |
 | `openscad` | OpenSCAD | [[OpenSCAD|MCP-OpenSCAD]] |
 | `freecad` | FreeCAD | [[FreeCAD|MCP-FreeCAD]] |
+| `higgsfield` | Higgsfield (online service: images and videos) | [[Higgsfield|MCP-Higgsfield]] |
 
-Their files are in `data/mcp/` (`blender.yaml`, `unity.yaml`, …).
+Their files are in `data/mcp/` (`blender.yaml`, `unity.yaml`, …). Higgsfield is new in 1.0.2.
 
 ## Use one in a project
 

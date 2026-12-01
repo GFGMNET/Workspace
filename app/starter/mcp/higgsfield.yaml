@@ -1,0 +1,6 @@
+# Higgsfield (wiki: MCP-Higgsfield). The name of this file is the name a project writes under mcp:.
+name: Higgsfield
+transport: http
+url: https://mcp.higgsfield.ai/mcp
+keep: the images and videos it makes
+example: Make me a 5-second video of a medieval tavern at night with Higgsfield
