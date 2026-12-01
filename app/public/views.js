@@ -259,10 +259,13 @@ async function recordCards(ctx) {
   const { items } = await api(itemsUrl(ctx)); ctx.records = items;
   const def = ctx.f.def; const isMcp = def.for_claude === 'mcp';
   const shown = def.fields.filter(f => f.name !== def.title_field && !['longtext'].includes(f.type)).slice(0, 5);
-  const mcpBadge = r => { const d = r.data; const t = d.transport || (d.url ? 'http' : d.command ? 'stdio' : ''); const ok = (t === 'stdio' && d.command) || ((t === 'http' || t === 'sse') && d.url); return ok ? `<span class="chip ok">active in .mcp.json</span>` : `<span class="chip warn">not set up yet</span>`; };
+  // a connection that takes its information from the MCP folder (data/mcp/, plan MCP-YAML decision 20) has r.folder
+  const mcpBadge = r => { const d = r.data; const t = d.transport || (d.url ? 'http' : d.command ? 'stdio' : ''); const ok = (t === 'stdio' && d.command) || ((t === 'http' || t === 'sse') && d.url); return ok ? `<span class="chip ok">active in .mcp.json</span>` : r.folder ? `<span class="chip ok">from the MCP folder</span>` : `<span class="chip warn">not set up yet</span>`; };
+  const mcpSum = r => r.data.description || (r.folder && r.folder.example ? `e.g. "${r.folder.example}"` : '');
+  const mcpLine = r => { const s = !(r.data.url || r.data.command) && r.folder ? r.folder.server || {} : r.data; return s.url || [s.command, ...(s.args || [])].filter(Boolean).join(' '); };
   const cards = items.map(r => `<button type="button" class="card kcard" data-id="${esc(r.id)}" data-text="${esc(recText(r))}">
       <div class="row"><h3 style="flex:1">${esc(r.title)}</h3>${isMcp ? mcpBadge(r) : ''}</div>
-      ${isMcp ? `<div class="sum">${esc(r.data.description || '')}</div><div class="mono small faint" style="overflow-wrap:anywhere">${esc(r.data.url || [r.data.command, ...(r.data.args || [])].filter(Boolean).join(' '))}</div>`
+      ${isMcp ? `<div class="sum">${esc(mcpSum(r))}</div><div class="mono small faint" style="overflow-wrap:anywhere">${esc(mcpLine(r))}</div>`
         : `<dl class="kv">${shown.filter(f => r.data[f.name] != null && r.data[f.name] !== '').map(f => `<dt>${esc(f.label)}</dt><dd>${fmtValue(f, r.data[f.name])}</dd>`).join('')}</dl>`}</button>`).join('');
   let side = '';
   if (isMcp) {

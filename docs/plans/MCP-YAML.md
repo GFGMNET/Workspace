@@ -1,6 +1,6 @@
 # Plan: MCPs for programs: from YAML files
 
-**Draft** (1 Dec 2026) — not approved, nothing is built. An upgrade of the MCPs for programs
+**Ready 2 Deploy** (approved by the maintainer 2026-12-01) — issue #128. An upgrade of the MCPs for programs
 (plans [BLENDER](BLENDER.md), [UNITY](UNITY.md), [UNREAL](UNREAL.md), [GODOT](GODOT.md), [OPENSCAD](OPENSCAD.md), [FREECAD](FREECAD.md))
 and of the feature "MCP".
 
@@ -14,23 +14,20 @@ MCPs for programs: from YAML files
 
 ## 3) Feasible? Checked per function, with the result
 
-Not checked yet in the way the plan rules ask for: "Plan checks" on GitHub, plan = mcp-yaml, on Windows and Linux
-(decision 11). The check is `docs/plans/checks/mcp-yaml-check.js`.
+Checked with the 1.0 app server, its own YAML reader and a data folder like a real one, on Windows and Linux.
+Check: `docs/plans/checks/mcp-yaml-check.js` — GitHub Actions "Plan checks", plan = mcp-yaml (run 46654979545,
+1 Dec 2026: 52 steps on each system, none failed).
 
-A first run by Claude on 1 Dec 2026, on Linux only and with the old 0.x server (the 1.0 app can't be built in Claude's
-environment): 50 of 50 steps OK. One part could not run there: comparing the six files with what the 1.0 app really
-passes to the Claude CLI today. That part runs on GitHub. This first run does not count as the check.
+- A new MCP is added with a new YAML file in `data/mcp/`; it is found without a new version of the app — **OK**
+- A project with the feature MCP uses an MCP from the folder by its name; only the named ones — **OK**
+- The app reads an MCP's information from its file: the six files give exactly what the 1.0 app passes to the Claude CLI today — **OK**
+- The six MCPs of today come with the app as files — **OK**
+- Projects that have `programs:` today keep working: their names move under the feature MCP, comments stay (decision 18) — **OK**
+- A missing built-in file is added; a file is only replaced when its `version:` number went up — **OK**
+- A key an MCP needs comes from the Secrets (`${secret:name}`) and never lands in `.mcp.json` — **OK**
+- A broken or incomplete file is left out, with a note — **OK**
 
-- A new MCP is added with a new YAML file in `data/mcp/`; the app finds it without a new version of the app — **not checked yet**
-- A project with the feature MCP uses an MCP from the folder by its name — **not checked yet**
-- The app reads an MCP's information from its file — **not checked yet**
-- The six MCPs of today come with the app as files — **not checked yet**
-- Projects that have `programs:` today keep working: their names move under the feature MCP (decision 18) — **not checked yet**
-- A missing built-in file is added; a file is only replaced when its `version:` number went up — **not checked yet**
-- A key an MCP needs comes from the Secrets (`${secret:name}`) — **not checked yet**
-- A broken or incomplete file is left out, with a note in the chat — **not checked yet**
-
-Checked: 0 · Failed: 0 · Unchecked: 8
+Checked: 8 · Failed: 0 · Unchecked: 0
 
 ## 4) Description
 

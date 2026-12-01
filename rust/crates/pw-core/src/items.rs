@@ -241,7 +241,23 @@ impl Workspace {
         let p = self.load_project(slug)?; let f = p.feature(key)?;
         Ok(match stores(f) {
             "markdown" => json!({ "items": w::list_markdown(&p, def(f), &feature_dir(&p, f)?) }),
-            "records" => { let mut r = json!({ "items": list_records(&p, f) }); if def(f)["layout"] == "map" { r["mapImage"] = find_map_image(&p, f); } r }
+            "records" => {
+                let mut items = list_records(&p, f);
+                if def(f)["for_claude"] == "mcp" {
+                    // a connection that says nothing itself and is named like a file in the MCP folder: the card shows where it
+                    // comes from (plan MCP-YAML, decision 20); .mcp.json is brought up to date, so a new file is found right away
+                    let folder = self.mcp_folder();
+                    for it in items.iter_mut() {
+                        if crate::mcps::server_entry(&it["data"]).is_some() { continue; }
+                        let name = crate::mcps::card_name(it);
+                        if let Some(m) = folder.find(&name) { it["folder"] = json!({ "name": m.name, "example": m.example, "keep": m.keep, "server": m.server }); }
+                    }
+                    self.write_mcp_json(&p);
+                }
+                let mut r = json!({ "items": items });
+                if def(f)["layout"] == "map" { r["mapImage"] = find_map_image(&p, f); }
+                r
+            }
             "diagram" => json!({ "items": list_diagrams(&p, f) }),
             "chat" => json!({ "items": list_chats(&p, f) }),
             _ => list_folder(&p, f, folder, all)?,
@@ -374,30 +390,21 @@ impl Workspace {
     pub fn file_path(&self, slug: &str, rel: &str) -> Result<PathBuf> { safe_join(&self.load_project(slug)?.dir, rel) }
 
     /// .mcp.json in the project folder (read by Claude CLI). ${secret:x} becomes ${PW_SECRET_X}.
+    /// A connection that says nothing itself about how it is started or reached takes the file with its name in the MCP
+    /// folder (`data/mcp/`, plan MCP-YAML); what the connection says itself counts.
     pub fn write_mcp_json(&self, p: &Project) {
         let feats: Vec<&ProjectFeature> = p.features.iter().filter(|f| f.def.as_ref().map(|d| d["for_claude"] == "mcp").unwrap_or(false)).collect();
         if feats.is_empty() { return; }
+        let folder = self.mcp_folder();
         let mut servers = Map::new();
         for f in feats {
             for it in list_records(p, f) {
-                let r = &it["data"];
-                let name = w::slugify(&r.get("name").map(str_of).filter(|s| !s.is_empty()).unwrap_or_else(|| str_of(&it["id"])));
-                let transport = r.get("transport").or(r.get("type")).map(str_of).filter(|s| !s.is_empty())
-                    .or_else(|| if r.get("url").map(|v| !v.is_null()).unwrap_or(false) { Some("http".into()) } else if r.get("command").map(|v| !v.is_null()).unwrap_or(false) { Some("stdio".into()) } else { None });
-                let mut s = Map::new();
-                match transport.as_deref() {
-                    Some("stdio") if r.get("command").map(|v| !v.is_null()).unwrap_or(false) => {
-                        let args: Vec<Value> = match r.get("args") { Some(Value::Array(a)) => a.iter().map(|x| json!(str_of(x))).collect(), Some(v) if !v.is_null() => str_of(v).split_whitespace().map(|x| json!(x)).collect(), _ => vec![] };
-                        s.insert("type".into(), json!("stdio")); s.insert("command".into(), json!(str_of(&r["command"]))); s.insert("args".into(), json!(args));
-                    }
-                    Some(t @ ("http" | "sse")) if r.get("url").map(|v| !v.is_null()).unwrap_or(false) => {
-                        s.insert("type".into(), json!(t)); s.insert("url".into(), json!(str_of(&r["url"])));
-                        if let Some(h) = r.get("headers").filter(|h| h.is_object()) { s.insert("headers".into(), h.clone()); }
-                    }
-                    _ => continue,
-                }
-                if let Some(e) = r.get("env").and_then(|e| e.as_object()).filter(|e| !e.is_empty()) { s.insert("env".into(), Value::Object(e.clone())); }
-                servers.insert(name, Value::Object(s));
+                let name = crate::mcps::card_name(&it);
+                let entry = match crate::mcps::server_entry(&it["data"]) {
+                    Some(own) => own,
+                    None => match folder.find(&name) { Some(m) => m.server.clone(), None => continue },
+                };
+                servers.insert(name, entry);
             }
         }
         let json = serde_json::to_string_pretty(&json!({ "mcpServers": crate::secrets::to_env_refs(&Value::Object(servers)) })).unwrap() + "\n";

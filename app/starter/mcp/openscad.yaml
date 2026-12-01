@@ -1,0 +1,7 @@
+# OpenSCAD (wiki: MCP-OpenSCAD). The name of this file is the name a project writes under mcp:.
+name: OpenSCAD
+transport: stdio
+command: uvx
+args: [openscad-mcp]
+keep: the .scad models and STL files
+example: Build me a wall bracket for a 30 mm pipe in OpenSCAD, ready for 3D printing

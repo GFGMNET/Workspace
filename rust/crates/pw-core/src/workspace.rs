@@ -8,7 +8,8 @@ use std::time::UNIX_EPOCH;
 
 pub const STORES: [&str; 10] = ["markdown", "images", "files", "records", "diagram", "chat", "github", "glpi", "comfyui", "vcs"];
 pub const FIELD_TYPES: [&str; 13] = ["text", "longtext", "number", "date", "datetime", "select", "bool", "url", "email", "tags", "list", "keyvalue", "link"];
-// `programs` (MCPs of programs like Blender) is a project setting, not a feature (plans BLENDER … FREECAD, decision 11)
+// `programs` was the 1.0.1 way to switch on the MCPs of programs like Blender. Since 1.0.2 its names are moved under the
+// feature MCP at the start (plan MCP-YAML, decision 18); the key stays here so a leftover never turns into a tab.
 // `dashboard` (the Overview's blocks) is a project setting too (plan DASHBOARD, decision 10)
 pub(crate) const META_KEYS: [&str; 13] = ["name", "description", "icon", "color", "tags", "status", "owner", "created", "overview", "location", "hide_tabs", "programs", "dashboard"];
 
@@ -252,6 +253,7 @@ impl Workspace {
     pub fn ensure(&self) -> Vec<String> {
         let mut notes = vec![];
         let _ = fs::create_dir_all(self.projects_dir());
+        let _ = fs::create_dir_all(self.mcp_dir());
         let fd = self.features_dir();
         let _ = fs::create_dir_all(&fd);
         let sf = self.root.join(".workspace.json");
@@ -281,6 +283,9 @@ impl Workspace {
         }
         st.insert("version".into(), json!(env!("CARGO_PKG_VERSION")));
         let _ = fs::write(&sf, serde_json::to_string_pretty(&st).unwrap() + "\n");
+        // the MCP files that come with the app, then projects of 1.0.1 that still have `programs:` (plan MCP-YAML)
+        notes.extend(self.install_mcp_files());
+        notes.extend(self.move_programs());
         notes
     }
     pub fn list_examples(&self) -> Vec<String> {
@@ -434,7 +439,7 @@ impl Project {
     }
     /// The answer of GET /api/projects/<p> (server.js projectView).
     pub fn view(&self) -> Value {
-        json!({ "slug": self.slug, "name": self.name, "meta": self.meta, "programs": crate::programs::for_project(&self.meta), "yaml": self.yaml, "error": self.error, "warning": self.warning,
+        json!({ "slug": self.slug, "name": self.name, "meta": self.meta, "yaml": self.yaml, "error": self.error, "warning": self.warning,
             "path": self.dir.to_string_lossy(), "external": self.external, "yamlPath": self.file.to_string_lossy(),
             "features": self.features.iter().map(|f| json!({ "key": f.key, "feature": f.feature, "missing": f.missing, "def": f.def, "overrides": f.overrides })).collect::<Vec<_>>() })
     }

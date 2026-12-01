@@ -1,0 +1,6 @@
+# Unity (wiki: MCP-Unity). The name of this file is the name a project writes under mcp:.
+name: Unity
+transport: http
+url: http://localhost:8080/mcp
+keep: the Unity project
+example: Build me a small medieval village scene in Unity, use Low Poly

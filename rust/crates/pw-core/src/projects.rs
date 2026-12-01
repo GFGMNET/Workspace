@@ -104,23 +104,6 @@ impl Workspace {
         write_text(&p.file, &format!("{}\n{block}", p.yaml.trim_end()))?;
         self.sync_project(slug)
     }
-    /// Sets `programs:` in project.yaml (the MCPs of programs like Blender; only known names), keeping comments.
-    /// An empty list removes the key. Creates the folder of each program for its results.
-    pub fn set_programs(&self, slug: &str, list: &[String]) -> Result<Project> {
-        let p = self.load_project(slug)?;
-        if let Some(e) = &p.error { return Err(err(400, format!("Fix project.yaml first: {e}"))); }
-        let mut keep: Vec<Value> = vec![];
-        for k in list {
-            let k = k.trim().to_lowercase();
-            if crate::programs::find(&k).is_none() { return Err(err(400, format!("Unknown program \"{k}\""))); }
-            if !keep.contains(&json!(k)) { keep.push(json!(k)); }
-        }
-        let mut data = p.data.clone();
-        if keep.is_empty() { data.remove("programs"); } else { data.insert("programs".into(), Value::Array(keep.clone())); }
-        write_text(&p.file, &yaml::update_mapping(&p.yaml, &data))?;
-        for k in &keep { let _ = fs::create_dir_all(p.dir.join(k.as_str().unwrap_or(""))); }
-        self.sync_project(slug)
-    }
     /// Saves the Overview's dashboard (plan DASHBOARD) as `dashboard:` in project.yaml, keeping comments; an empty list removes it.
     /// A block: what (a feature key of the project), show (number | list), filter, count, x, y, w (1–4), h (1–3).
     pub fn set_dashboard(&self, slug: &str, blocks: &Value) -> Result<Project> {
@@ -232,6 +215,8 @@ impl Workspace {
         let slug = unique_name(&self.projects_dir(), archived, "");
         let _ = fs::remove_file(from.join(".archived"));
         io(fs::rename(&from, self.projects_dir().join(&slug)))?;
+        // archived with 1.0.1: its `programs:` moves under the feature MCP now (plan MCP-YAML, decision 18)
+        self.move_programs_in(&slug);
         self.load_project(&slug)
     }
     /// Deletes the project's folder in data/projects/ (or in the archive) for good.

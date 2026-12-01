@@ -78,7 +78,6 @@ pub fn router(ws: Workspace) -> Router {
         .route("/api/projects/{p}/yaml", put(project_yaml))
         .route("/api/projects/{p}/features", post(project_add_feature))
         .route("/api/projects/{p}/features/{k}", axum::routing::delete(project_remove_feature))
-        .route("/api/projects/{p}/programs", put(project_programs))
         .route("/api/projects/{p}/f/{f}/vcs/files", get(|State(ws): S, Path((p, f)): Path<(String, String)>, Query(q): Q| async move { vcs::files(&ws, &p, &f, qs(&q, "refresh") == "1").await.map(Json).map_err(ApiError::from) }))
         .route("/api/projects/{p}/f/{f}/vcs/file", get(|State(ws): S, Path((p, f)): Path<(String, String)>, Query(q): Q| async move { vcs::file(&ws, &p, &f, qs(&q, "path")).await.map(Json).map_err(ApiError::from) }))
         .route("/api/projects/{p}/f/{f}/vcs/history", get(|State(ws): S, Path((p, f)): Path<(String, String)>, Query(q): Q| async move { vcs::history(&ws, &p, &f, Some(qs(&q, "path"))).await.map(Json).map_err(ApiError::from) }))
@@ -237,11 +236,6 @@ async fn help_picture(State(ws): S, Path(f): Path<String>) -> Response {
     }
 }
 async fn project_dashboard(State(ws): S, Path(p): Path<String>, b: Bytes) -> ApiResult { let body = body_json(&b)?; Ok(Json(ws.set_dashboard(&p, &body["blocks"])?.view())) }
-async fn project_programs(State(ws): S, Path(p): Path<String>, b: Bytes) -> ApiResult {
-    let body = body_json(&b)?;
-    let list: Vec<String> = body["programs"].as_array().map(|a| a.iter().filter_map(|x| x.as_str().map(|s| s.to_string())).collect()).unwrap_or_default();
-    Ok(Json(ws.set_programs(&p, &list)?.view()))
-}
 async fn github_issues(State(ws): S, Path((p, f)): Path<(String, String)>, Query(q): Q) -> ApiResult {
     let pr = ws.load_project(&p)?;
     let feat = pr.feature(&f)?;

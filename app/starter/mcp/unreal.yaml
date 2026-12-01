@@ -1,0 +1,6 @@
+# Unreal Engine (wiki: MCP-Unreal). The name of this file is the name a project writes under mcp:.
+name: Unreal
+transport: http
+url: http://127.0.0.1:8000/mcp
+keep: the Unreal project
+example: Build me a medieval market square in Unreal, use Low Poly

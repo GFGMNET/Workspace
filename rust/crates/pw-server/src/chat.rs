@@ -299,7 +299,9 @@ pub fn run_turn(ws: Arc<Workspace>, slug: &str, key: &str, body: &Value) -> Resu
     let mut args: Vec<String> = ["-p", "--output-format", "stream-json", "--verbose", "--include-partial-messages"].iter().map(|s| s.to_string()).collect();
     if let Some(s) = &session { args.extend(["--resume".into(), s.clone()]); }
     if let Some(m) = def["model"].as_str().filter(|m| !m.is_empty()) { args.extend(["--model".into(), m.chars().filter(|c| c.is_alphanumeric() || "_.-".contains(*c)).collect()]); }
-    // headless runs don't show the "trust project MCP servers" prompt: pass the project's servers explicitly
+    // headless runs don't show the "trust project MCP servers" prompt: pass the project's servers explicitly.
+    // .mcp.json is written again first, so an MCP file that is new in data/mcp/ is found without a restart (plan MCP-YAML)
+    ws.write_mcp_json(&p);
     let mcp_text = std::fs::read_to_string(p.dir.join(".mcp.json")).unwrap_or_default();
     let mut configs: Vec<String> = vec![];
     if serde_json::from_str::<Value>(&mcp_text).ok().and_then(|v| v["mcpServers"].as_object().map(|o| !o.is_empty())).unwrap_or(false) { configs.push(".mcp.json".into()); }
@@ -320,26 +322,17 @@ pub fn run_turn(ws: Arc<Workspace>, slug: &str, key: &str, body: &Value) -> Resu
             }
         }
     }
-    // programs of the project (`programs:` in project.yaml, e.g. Blender): their MCP servers, and a note where to keep the results
-    let mut prog_file: Option<PathBuf> = None;
-    let (mut servers, mut notes, mut unknown) = (serde_json::Map::new(), Vec::<String>::new(), Vec::<String>::new());
-    for k in pw_core::programs::listed(&p.meta) {
-        match pw_core::programs::find(&k) {
-            Some(pg) => {
-                servers.insert(pg.key.to_string(), (pg.server)());
-                let _ = std::fs::create_dir_all(p.dir.join(pg.key));
-                notes.push(format!("{} (through its MCP server; keep {} in the folder {}/ of this project)", pg.name, pg.keep, pg.key));
-            }
-            None => unknown.push(k),
-        }
-    }
-    if !servers.is_empty() {
-        let pf = std::env::temp_dir().join(format!("pw-programs-{turn_id}.json"));
-        if write_private(&pf, &json!({ "mcpServers": servers }).to_string()).is_ok() { configs.push(pf.to_string_lossy().to_string()); prog_file = Some(pf); }
+    // MCPs from the MCP folder that this project names (plan MCP-YAML): the folder for their results and a note for Claude
+    // where to keep them (decision 8); a file that is broken or incomplete is left out, with a note in the chat (decision 10)
+    let (used, left_out) = ws.project_mcps(&p);
+    let mut notes: Vec<String> = vec![];
+    for m in &used {
+        let _ = std::fs::create_dir_all(p.dir.join(&m.key));
+        notes.push(format!("{} (through its MCP server; keep {} in the folder {}/ of this project)", m.name, if m.keep.is_empty() { "what you make with it" } else { m.keep.as_str() }, m.key));
     }
     if !notes.is_empty() { prompt = format!("(Workspace note: in this project you can work with {}.)\n\n{prompt}", notes.join("; ")); }
-    let notice = if unknown.is_empty() { String::new() } else {
-        format!("*Note: {} in `programs:` of project.yaml {} not known and is ignored.*\n\n", unknown.iter().map(|u| format!("\"{u}\"")).collect::<Vec<_>>().join(", "), if unknown.len() == 1 { "is" } else { "are" })
+    let notice = if left_out.is_empty() { String::new() } else {
+        format!("*Note: {}.*\n\n", left_out.iter().map(|(k, why)| format!("\"{k}\" in the MCP folder {why} and is left out")).collect::<Vec<_>>().join("; "))
     };
     if !configs.is_empty() { args.push("--mcp-config".into()); args.extend(configs); }
     let mut all_allowed: Vec<String> = def["allowed_tools"].as_array().map(|a| a.iter().filter_map(|x| x.as_str().map(|s| s.to_string())).collect()).unwrap_or_default();
@@ -359,7 +352,6 @@ pub fn run_turn(ws: Arc<Workspace>, slug: &str, key: &str, body: &Value) -> Resu
                 for (_, (_, s)) in t.pending { let _ = s.send(json!({ "allow": false, "message": "The chat turn ended." })); }
             }
             if let Some(f) = perm_file { let _ = std::fs::remove_file(f); }
-            if let Some(f) = &prog_file { let _ = std::fs::remove_file(f); }
         };
         let mut reply = json!({ "role": "assistant", "text": "", "tools": [], "time": now_iso() });
         let finish = |reply: &mut Value, extra: Value| {

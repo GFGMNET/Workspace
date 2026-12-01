@@ -1,0 +1,8 @@
+# FreeCAD (wiki: MCP-FreeCAD). The name of this file is the name a project writes under mcp:.
+name: FreeCAD
+transport: stdio
+command: freecad-mcp
+env:
+  FREECAD_MODE: xmlrpc
+keep: the FreeCAD files (.FCStd) and exports
+example: Build me a mounting plate 80×40 mm with four M4 holes in FreeCAD and export it as STL

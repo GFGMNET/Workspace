@@ -77,6 +77,28 @@ impl Workspace {
         out
     }
 
+    /// At start: the MCP files that come with the app (`app/starter/mcp/`; plan MCP-YAML, decisions 6 and 7). A file that
+    /// is missing in `data/mcp/` is added; one that is there is only replaced when the shipped `version:` is higher (none = 1).
+    pub(crate) fn install_mcp_files(&self) -> Vec<String> {
+        let src = self.starter_dir().join("mcp");
+        let mut names: Vec<String> = fs::read_dir(&src).map(|rd| rd.flatten().map(|e| e.file_name().to_string_lossy().to_string()).filter(|n| n.ends_with(".yaml")).collect()).unwrap_or_default();
+        names.sort();
+        let mut notes = vec![];
+        let dst = self.mcp_dir();
+        for n in names {
+            let Ok(new) = fs::read_to_string(src.join(&n)) else { continue };
+            let target = dst.join(&n);
+            let key = n.trim_end_matches(".yaml").to_string();
+            if !target.exists() {
+                if fs::write(&target, &new).is_ok() { notes.push(format!("added MCP {key}")); }
+                continue;
+            }
+            let Ok(old) = fs::read_to_string(&target) else { continue };
+            if version_of(&new) > version_of(&old) && fs::write(&target, &new).is_ok() { notes.push(format!("updated MCP {key}")); }
+        }
+        notes
+    }
+
     /// At start: built-in features with a higher `version:` in the program than in data/features are updated
     /// (only ones that are there; a deleted one stays deleted). Returns the notes for the screen.
     pub(crate) fn update_builtins(&self) -> Vec<String> {

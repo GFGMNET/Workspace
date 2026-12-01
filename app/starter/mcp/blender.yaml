@@ -1,0 +1,7 @@
+# Blender (wiki: MCP-Blender). The name of this file is the name a project writes under mcp:.
+name: Blender
+transport: stdio
+command: uvx
+args: [blender-mcp]
+keep: the .blend files and exports
+example: Build me a Medieval Tavern in Blender, use Low Poly

@@ -1,0 +1,7 @@
+# Godot (wiki: MCP-Godot). The name of this file is the name a project writes under mcp:.
+name: Godot
+transport: stdio
+command: uvx
+args: [godot-ai, attach]
+keep: the Godot project
+example: Build me a small medieval village level in Godot, use Low Poly
