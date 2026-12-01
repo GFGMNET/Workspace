@@ -37,7 +37,7 @@ that is **already over**. They are history, **not tasks**:
 | "`app/` — today's version 0.x: Node.js server …, desktop app (Electron, `app/electron/`)" | The Electron app was removed (#125). `app/public` + `app/starter` are the screens and built-in features of the Rust app; `app/server.js` + `app/lib/` are only the old reference for the contract tests. |
 | "exception: beta pre-releases `v1.0.0-beta.N`" | Betas were numbered 0.9.0.N / 0.9.1.N. For the next version, ask the maintainer how betas are numbered. |
 | "only two releases — 1.0 on 27 Nov … and 1.0.1 with ALL remaining plans … Building starts on 27 Nov" | 1.0.0 **and** 1.0.1 were both released on **26 Nov 2026**, at the maintainer's request, 1.0.1 as a final release **without a beta and without test days**. |
-| "Test betas for 1.0.1 are numbered 0.9.2.N" | No 0.9.2.N beta was made. |
+| "Test betas for 1.0.1 are numbered 0.9.2.N" | No 0.9.2.N beta was made. The betas of **1.0.2 are numbered 0.9.3.N** (first: 0.9.3.1, 1 Dec 2026) — chosen by Claude as the next in line (0.9.0.N, 0.9.1.N, 0.9.2.N) and told to the maintainer; he can change it for the next beta. |
 | "1.0 timing (2026-11-25): pre-flight check on 26 Nov 12:00 … CODE FREEZE … Release 27 Nov 06:00 … building 1.0.1 starts 27 Nov 07:00" | **Over. No pre-flight, no code freeze, no release on 27 Nov.** Nothing is scheduled. |
 | "#59 closes with the 1.0 release" | Closed. |
 | "Release timing: 1.0 on 27 Nov 2026; then 1.0.1 …" (plan section) | Over (see above). |
@@ -55,18 +55,19 @@ under "Rules". The next open version is **1.0.2**.
 | Latest release | **v1.0.1** (26 Nov 2026, full release, signed): Version Control, ComfyUI, Forgejo, 6 text layouts, Dashboard, Help in the app, LM Studio, MCPs (Blender, Unity, Unreal, Godot, OpenSCAD, FreeCAD), restore built-in features |
 | Before that | **v1.0.0** (26 Nov 2026) — first Rust + Tauri release. 0.x (Electron) is deprecated; last 0.x release 0.6.3 |
 | How 1.0.1 was released | at the maintainer's request (26 Nov): 1.0 and then 1.0.1 **final, without a beta** and without the 5 test days. The release rules in `CLAUDE.md` were **not** changed — they still apply to the next versions |
-| `main` | clean; tests, Rust (Windows + Linux), CodeQL, Rust security check: **all green** |
-| Milestones | *v1.0 (Rust)* and *1.0.1* closed. *1.0.2* … *1.0.5* exist and are empty |
+| `main` | has everything of 1.0.2 since 1 Dec 2026 (the maintainer asked for the beta; the work was done on the branch `check/mcp-yaml` first and put on `main` when tests and Rust were green there on Windows and Linux) |
+| Milestones | *v1.0 (Rust)* and *1.0.1* closed. *1.0.2* holds #128, #129, #130 (GitHub shows the milestone as closed; the issues were attached anyway). *1.0.3* … *1.0.5* exist and are empty |
 | Open bugs | **none** · open security issues: **none** · open pull requests: **none** |
-| In work for 1.0.2 (1 Dec 2026) | **MCPs from YAML files** (plan `docs/plans/MCP-YAML.md`, #128): built on the branch `check/mcp-yaml`, tests and Rust green there on Windows and Linux. **Not on `main`**: it goes there only with the maintainer's OK. The new screen text (a card "from the MCP folder") was never seen in the real app. |
-| Higgsfield (1 Dec 2026) | Plan `docs/plans/HIGGSFIELD.md` approved: the file `app/starter/mcp/higgsfield.yaml` and the wiki article are on the branch `check/mcp-yaml` too. Not tried with a real Higgsfield account (MCP rule: no checks). It needs a one-time sign-in in a terminal. |
+| **1.0.2** (1 Dec 2026) | The maintainer closed the version on 1 Dec 2026: "schedule the release from today +5 days and build a beta". Four plans, all Ready 2 Deploy and built: MCPs from YAML files (#128), Higgsfield, Skills from the Skills folder (#129), "Download default" (#130). **Release rule:** complete beta → 5 test days → release on **6 Dec 2026** when no issue with the label `bug` was reported; with a bug the release moves once by 5 days (11 Dec) and brings all fixes. Security gate before the release. |
+| MCPs from YAML files (1 Dec 2026) | Plan `docs/plans/MCP-YAML.md`, #128. The new screen text (a card "from the MCP folder") was never seen in the real app. |
+| Higgsfield (1 Dec 2026) | Plan `docs/plans/HIGGSFIELD.md` approved: the file `app/starter/mcp/higgsfield.yaml` and the wiki article. Not tried with a real Higgsfield account (MCP rule: no checks). It needs a one-time sign-in in a terminal. |
 | MCP documentation for agents (1 Dec 2026) | `docs/AGENT-GUIDE.md` §9: how the MCP folder works and the maintainer's rule for adding an MCP (plan, YAML file, documentation; after his approval done; only two open questions). |
-| Skills from the Skills folder (1 Dec 2026) | Plan `docs/plans/SKILLS-FOLDER.md` approved (#129) and built on the branch `check/mcp-yaml`: `data/skills/<name>/SKILL.md`, copied into the project that names it, copied again on a change unless it was changed in the project. No screen changed. No default skills. `docs/AGENT-GUIDE.md` §10 says how it works. |
-| "Download default" (1 Dec 2026) | Plan `docs/plans/DOWNLOAD-DEFAULT.md` approved (#130) and built on the branch `check/mcp-yaml`: a button in the MCP tab and in the Skills tab gets the defaults from `app/starter/mcp/` and `app/starter/skills/` of the branch `main` on GitHub. No plan checks (his decision); one normal test with a stand-in for GitHub. Never tried against the real GitHub from the real app. |
+| Skills from the Skills folder (1 Dec 2026) | Plan `docs/plans/SKILLS-FOLDER.md` approved (#129) and built: `data/skills/<name>/SKILL.md`, copied into the project that names it, copied again on a change unless it was changed in the project. No screen changed. No default skills. `docs/AGENT-GUIDE.md` §10 says how it works. |
+| "Download default" (1 Dec 2026) | Plan `docs/plans/DOWNLOAD-DEFAULT.md` approved (#130) and built: a button in the MCP tab and in the Skills tab gets the defaults from `app/starter/mcp/` and `app/starter/skills/` of the branch `main` on GitHub. No plan checks (his decision); one normal test with a stand-in for GitHub. Never tried against the real GitHub from the real app. |
 | Open issues | #62 (VS Code tab: focused layout, later) · vote ideas #118, #122, #124 |
-| Plans | all in `docs/plans/` are released (status line "Released in …"). No plan is waiting |
-| Wiki | `docs/wiki/` is current for 1.0.1; `docs/wiki-next/` has no waiting pages |
-| README | `README.md` = `docs/readme-next/README.md` (current; "Upcoming changes": nothing planned) |
+| Plans | MCP-YAML, HIGGSFIELD, SKILLS-FOLDER and DOWNLOAD-DEFAULT are **Ready 2 Deploy** and built (1.0.2); the release sets them to "Released in 1.0.2". All others are released. No plan is waiting |
+| Wiki | `docs/wiki/` is current for 1.0.1; the pages of 1.0.2 wait in `docs/wiki-next/v1.0.2/` and are moved by the release (so the beta's help inside the app still shows the 1.0.1 pages) |
+| README | `README.md` is the one of 1.0.1; `docs/readme-next/README.md` has the 1.0.2 lines and is copied over by the release |
 
 ## What comes next
 
