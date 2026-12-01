@@ -61,7 +61,7 @@ under "Rules". The next open version is **1.0.2**.
 | In work for 1.0.2 (1 Dec 2026) | **MCPs from YAML files** (plan `docs/plans/MCP-YAML.md`, #128): built on the branch `check/mcp-yaml`, tests and Rust green there on Windows and Linux. **Not on `main`**: it goes there only with the maintainer's OK. The new screen text (a card "from the MCP folder") was never seen in the real app. |
 | Higgsfield (1 Dec 2026) | Plan `docs/plans/HIGGSFIELD.md` approved: the file `app/starter/mcp/higgsfield.yaml` and the wiki article are on the branch `check/mcp-yaml` too. Not tried with a real Higgsfield account (MCP rule: no checks). It needs a one-time sign-in in a terminal. |
 | MCP documentation for agents (1 Dec 2026) | `docs/AGENT-GUIDE.md` §9: how the MCP folder works and the maintainer's rule for adding an MCP (plan, YAML file, documentation; after his approval done; only two open questions). |
-| Next, in the maintainer's order (1 Dec 2026) | 1) the same rework for the feature Skills (own plan; no default skills) · 2) close 1.0.2 |
+| Skills from the Skills folder (1 Dec 2026) | Plan `docs/plans/SKILLS-FOLDER.md` approved (#129) and built on the branch `check/mcp-yaml`: `data/skills/<name>/SKILL.md`, copied into the project that names it, copied again on a change unless it was changed in the project. No screen changed. No default skills. `docs/AGENT-GUIDE.md` §10 says how it works. |
 | Open issues | #62 (VS Code tab: focused layout, later) · vote ideas #118, #122, #124 |
 | Plans | all in `docs/plans/` are released (status line "Released in …"). No plan is waiting |
 | Wiki | `docs/wiki/` is current for 1.0.1; `docs/wiki-next/` has no waiting pages |

@@ -240,7 +240,12 @@ impl Workspace {
     pub fn list_items(&self, slug: &str, key: &str, folder: &str, all: bool) -> Result<Value> {
         let p = self.load_project(slug)?; let f = p.feature(key)?;
         Ok(match stores(f) {
-            "markdown" => json!({ "items": w::list_markdown(&p, def(f), &feature_dir(&p, f)?) }),
+            "markdown" => {
+                // the Skills tab: a skill of this project that changed in the Skills folder is copied again first, unless it
+                // was changed inside the project (plan SKILLS-FOLDER, decision 6)
+                if def(f)["for_claude"] == "skills" { self.sync_skills(&p); }
+                json!({ "items": w::list_markdown(&p, def(f), &feature_dir(&p, f)?) })
+            }
             "records" => {
                 let mut items = list_records(&p, f);
                 if def(f)["for_claude"] == "mcp" {
@@ -310,6 +315,8 @@ impl Workspace {
             "markdown" if d["for_claude"] == "skills" => {
                 let id = unique_name(&dir, &base, "");
                 write_text(&dir.join(&id).join("SKILL.md"), &content.map(|c| c.to_string()).unwrap_or_else(|| skill_stub(&id, &title, body["data"]["description"].as_str())))?;
+                // a new skill named like one in the Skills folder: the folder's skill takes the place of the empty start text
+                self.sync_skills(&p);
                 Ok(json!({ "id": id }))
             }
             "markdown" => {

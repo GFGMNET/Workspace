@@ -302,6 +302,9 @@ pub fn run_turn(ws: Arc<Workspace>, slug: &str, key: &str, body: &Value) -> Resu
     // headless runs don't show the "trust project MCP servers" prompt: pass the project's servers explicitly.
     // .mcp.json is written again first, so an MCP file that is new in data/mcp/ is found without a restart (plan MCP-YAML)
     ws.write_mcp_json(&p);
+    // the same for the skills: one that changed in data/skills/ is copied into the project again before Claude CLI loads
+    // it, unless it was changed inside the project (plan SKILLS-FOLDER)
+    ws.sync_skills(&p);
     let mcp_text = std::fs::read_to_string(p.dir.join(".mcp.json")).unwrap_or_default();
     let mut configs: Vec<String> = vec![];
     if serde_json::from_str::<Value>(&mcp_text).ok().and_then(|v| v["mcpServers"].as_object().map(|o| !o.is_empty())).unwrap_or(false) { configs.push(".mcp.json".into()); }

@@ -1,7 +1,7 @@
 # Plan: Skills: from the Skills folder
 
-**Draft** (1 Dec 2026) — not approved, nothing is built. An upgrade of the feature Skills, done like the MCP rework
-(plan [MCPs for programs: from YAML files](MCP-YAML.md)).
+**Ready 2 Deploy** (approved by the maintainer on 1 Dec 2026: "Skill is approved") — issue #129. An upgrade of the feature
+Skills, done like the MCP rework (plan [MCPs for programs: from YAML files](MCP-YAML.md)).
 
 ## 1) Name
 

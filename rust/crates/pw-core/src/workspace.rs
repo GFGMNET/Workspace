@@ -254,6 +254,7 @@ impl Workspace {
         let mut notes = vec![];
         let _ = fs::create_dir_all(self.projects_dir());
         let _ = fs::create_dir_all(self.mcp_dir());
+        let _ = fs::create_dir_all(self.skills_dir());
         let fd = self.features_dir();
         let _ = fs::create_dir_all(&fd);
         let sf = self.root.join(".workspace.json");

@@ -153,7 +153,8 @@ impl Workspace {
         write_text(&p.file, &text)?;
         self.sync_project(slug)
     }
-    /// Creates the feature folders and seed items listed in project.yaml, and .mcp.json.
+    /// Creates the feature folders and seed items listed in project.yaml, and .mcp.json. A named skill that is in the
+    /// Skills folder (`data/skills/`) is copied into the project (plan SKILLS-FOLDER).
     pub fn sync_project(&self, slug: &str) -> Result<Project> {
         let p = self.load_project(slug)?;
         if p.error.is_some() { return Ok(p); }
@@ -163,6 +164,7 @@ impl Workspace {
             if let Ok(dir) = items::feature_dir(&p, f) { let _ = fs::create_dir_all(&dir); }
             for seed in &f.seeds { let _ = seed_item(&p, f, seed); }
         }
+        self.sync_skills(&p);
         self.write_mcp_json(&p);
         self.load_project(slug)
     }

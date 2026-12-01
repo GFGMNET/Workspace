@@ -152,3 +152,26 @@ YAML file and the documentation. After his approval it is done.** Nothing in the
    (The app's normal tests still run by themselves on GitHub when files change — nothing to do for that.)
 
 A user who adds an MCP for himself only places a file in `data/mcp/` — see the wiki page `MCP-Add-your-own`.
+
+## 10. Skills: the Skills folder (since 1.0.2)
+
+**How it works.** A skill for more than one project is one folder in the Skills folder `data/skills/`, with its `SKILL.md`
+(plan `docs/plans/SKILLS-FOLDER.md`). A project names the skills it uses: a name under `skills:` in `project.yaml`, or
+"New skill" with that name. The Claude CLI only finds a skill inside the project folder, so the app **copies** a named
+skill into `.claude/skills/<name>/` of that project — that is the difference to the MCPs, where the app only writes one
+line. Only the named skills are copied. No skills come with the app for now.
+
+**The one rule that must never break:** the app replaces a skill in a project only when it is exactly what the app itself
+put there — the empty start text of a new skill, or the last copy from the folder. The last copy is remembered in
+`.from-skills-folder.json` next to it. Anything a person changed in the project (text, an added file) is the project's
+own and is never overwritten.
+
+| You want to … | Go to |
+|---|---|
+| see how the folder is read and when a skill is copied or left alone | `rust/crates/pw-core/src/skills.rs` (`sync_skills`) |
+| see where the app looks again (project set up, new skill, Skills tab, chat turn) | `sync_project` in `projects.rs`, `create_item` and `list_items` in `items.rs`, `chat.rs` |
+| see the empty start text of a new skill | `skill_stub` in `rust/crates/pw-core/src/items.rs` — when it changes, change `is_start_text` in `skills.rs` too |
+| see the tests | `tests/contract/skills-folder.test.js`, and the unit tests in `skills.rs` |
+| read what users are told | wiki pages `Feature-Skills`, `Skills-Add-your-own` |
+
+A user who adds a skill for himself only places a folder in `data/skills/` — see the wiki page `Skills-Add-your-own`.

@@ -26,6 +26,7 @@ Instead of Claude the chat can also use a local model in **LM Studio** (`engine:
 ## Skills and MCP
 
 - **Skills** feature: each skill is `.claude/skills/<name>/SKILL.md` in the project. Claude CLI uses them automatically.
+- **Skills from the Skills folder:** a skill for more than one project is a folder in `data/skills/`. A project that names it gets a copy; a change in the folder arrives in the project unless the skill was changed there. See [[Add your own skill|Skills-Add-your-own]].
 - **MCP** feature: each connection is a record; the app writes them to `.mcp.json`, which Claude CLI loads.
   - A local server needs `command` + `args`. On Windows, `npx` usually needs command `cmd` and args `/c`, `npx`, …
   - A remote server needs a `url`.

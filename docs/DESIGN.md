@@ -43,13 +43,14 @@ Workspace/                   ← the program (the release zip): replaced on upda
     .desktop.json  .window.json   desktop app: tray/reminder settings, window size
     features/                what each feature means — one YAML file per feature
     mcp/                     the MCP folder — one YAML file per MCP (§6, 1.0.2)
+    skills/                  the Skills folder — one folder per skill, with its SKILL.md (§6, 1.0.2)
     templates/               project templates (7f)
     projects/                one folder per project
       _archive/              archived projects
       <project>/
         project.yaml         which features this project has
         <feature folder>/... the content
-        .claude/skills/...   written by the skills feature (read by Claude CLI)
+        .claude/skills/...   written by the skills feature (read by Claude CLI); a named skill of the Skills folder is copied here
         .mcp.json            written by the mcp feature (read by Claude CLI)
         .version-control/    Git copy of the Version Control tab (file list + history)
         blender/ unity/ …    what Claude makes with an MCP from the MCP folder (named under mcp:)
@@ -283,7 +284,7 @@ The CLI command is `claude` by default. Set `CLAUDE_COMMAND` to use another path
 
 ### Skills and MCP
 
-- The **skills** feature stores each skill as `.claude/skills/<name>/SKILL.md`, which Claude CLI loads automatically in that folder.
+- The **skills** feature stores each skill as `.claude/skills/<name>/SKILL.md`, which Claude CLI loads automatically in that folder. A skill named like a folder in `data/skills/` is copied from there (see *The Skills folder* below).
 - The **mcp** feature stores each connection as a record and regenerates `.mcp.json` after every change. A stdio server needs `command` + `args`; a remote server needs `url` (`transport: http|sse`).
 - **Open in Claude CLI** copies `cd <project> && claude`, and the same setup applies in the terminal.
 
@@ -315,6 +316,30 @@ the name a project uses and the name of the project folder for the results. The 
 
 Every MCP that comes with the app has a wiki page (`MCP-<Program>.md`) with what it needs and how to connect; `MCP-Add-your-own.md`
 says how to add a file.
+
+### The Skills folder (`data/skills/`, `pw-core::skills`, 1.0.2 — plan SKILLS-FOLDER)
+
+One folder per skill in `data/skills/`, with its `SKILL.md` (the form the Claude CLI uses) and the skill's other files. The
+folder's name (as a slug) is the name a project uses. The folder is read each time it is needed, so a new skill is found
+without a new program or a restart. No skills come with the app.
+
+- **A project names a skill** — a name under `skills:` in `project.yaml`, or "New skill" with that name. The Claude CLI only
+  finds a skill inside the project folder, so the app **copies** the skill into `.claude/skills/<name>/` of that project
+  (`Workspace::sync_skills`). Only the named skills are copied. A name that is not in the folder gets the empty start text,
+  as before.
+- **When it looks:** when a project is set up (`sync_project`), when a skill is made (`create_item`), when the item list of the
+  skills feature is asked for (the Skills tab) and at each chat turn.
+- **What is replaced:** only a skill that is exactly what the app itself put there — the empty start text (`items::skill_stub`,
+  with any title and description), or the last copy. The last copy is remembered next to it in `.from-skills-folder.json`
+  (`{ "files": { "<path>": "<fingerprint>" } }`; the fingerprint is FNV-1a 64 bit plus the length — to see a change, not for
+  security). A skill whose files differ from that note — text changed, a file added or removed — is the project's own and is
+  never touched. So is a skill written in the project when the folder gets one with the same name later.
+- **A change in the folder** (text, a new file, a file that is gone) is copied the next time the app looks. A `.git` folder
+  inside a skill and links are not copied. When a file could not be copied, the note says what is there, and the copy is
+  tried again next time.
+- **No screen changes:** a copied skill is shown like every other skill; the note starts with a dot and is not an item.
+
+The wiki pages `Feature-Skills.md` and `Skills-Add-your-own.md` say how to use the folder.
 
 ### LM Studio (`engine: lmstudio`, 1.0.1)
 
@@ -624,7 +649,8 @@ crates/
   pw-core     yaml (+ lenient reader, comment-keeping updates), workspace (features, projects, STORES, layouts, META_KEYS),
               items (all storage types, uploads, photo dates, media), files (explorer), links (search, backlinks, overview, due),
               projects (create, rename, archive, templates, dashboard), secrets (AES-256-GCM; DPAPI / keyring),
-              builtin (restore and update built-in features, the MCP files that come with the app), mcps (the MCP folder)
+              builtin (restore and update built-in features, the MCP files that come with the app), mcps (the MCP folder),
+              skills (the Skills folder)
   pw-server   axum + tokio: routes (lib.rs); live refresh (live.rs); chat (Claude CLI + permission helper, LM Studio);
               VS Code proxy incl. WebSockets (ide.rs); updater; GitHub + Forgejo issues (github.rs); GLPI (glpi.rs);
               ComfyUI (comfyui.rs); Version Control (vcs.rs); help (help.rs); the workspace MCP server (mcp.rs).

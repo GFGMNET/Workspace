@@ -1,0 +1,111 @@
+# Skills
+
+Agent skills for Claude: each skill is a `SKILL.md` file that tells Claude how to do a task. Claude CLI loads them automatically when it runs in the project folder (the **Chat** tab, or `claude` in a terminal).
+
+## What you need
+
+- [Claude CLI](https://docs.claude.com/en/docs/claude-code) installed and signed in — skills are used by Claude.
+
+| | |
+|---|---|
+| Stores | `markdown` |
+| Layout | `pages` |
+| Definition | `data/features/skills.yaml` |
+
+## Add it to a project
+
+```yaml
+skills:
+  - title: release
+    description: Use this when asked to publish a new version.
+```
+
+Or click **+ Feature** in the project's tab row.
+
+## Skills from the Skills folder
+
+A skill you want in more than one project goes into the **Skills folder** `data/skills/` — one folder per skill, with
+its `SKILL.md`. A project uses it by naming it:
+
+```yaml
+skills:
+  - release
+```
+
+Or click **New skill** in the Skills tab and enter the name of the skill (`release`).
+
+- The app copies the skill into the project (`.claude/skills/release/`), the whole skill with its other files. Claude CLI
+  only finds a skill there.
+- **Only the skills a project names** are copied, not everything in the folder.
+- When the skill changes in the folder later, the project gets the change the next time you open the Skills tab or start
+  a chat.
+- **A skill you change inside the project is yours:** the app never overwrites it, also when the folder changes.
+- A name that is not in the folder starts as an empty skill, as before.
+
+How to add a skill to the folder: [[Add your own skill|Skills-Add-your-own]].
+
+## The definition
+
+This is the starter definition. Change it under **Features** in the app, or in the file, and every project that uses it follows.
+
+```yaml
+# Agent skills for Claude. Each skill is .claude/skills/<name>/SKILL.md
+# Claude CLI loads them automatically when it runs in the project folder.
+name: Skills
+icon: puzzle
+stores: markdown
+layout: pages
+for_claude: skills
+new_item: Skill
+aliases: [skils, skill]
+```
+
+## Settings
+
+Every setting can also be set **for one project only**, under the feature key in that project's `project.yaml`.
+
+| Setting | What it does | Default |
+|---|---|---|
+| `name` | Name shown on the tab | from the key |
+| `icon` | Tab icon: book, lightbulb, image, folder, puzzle, plug, chat, kanban, calendar, users, map, diagram, contact, server, table, list, cards, file, terminal, issue | by layout |
+| `folder` | Folder inside the project where the content goes | the key |
+| `search` | Show the search box | true |
+| `new_item` | Label of the **+ New** button | Skill |
+| `aliases` | Other keys in project.yaml that mean this feature | none |
+| `for_claude` | `skills`: store pages as `.claude/skills/<name>/SKILL.md` | `skills` |
+| `folder` | | `.claude/skills` |
+
+## Writing a skill
+
+```markdown
+---
+name: release
+description: Use this when asked to publish a new version.
+---
+
+# Release a new version
+
+1. ...
+```
+
+The **description** decides when Claude uses the skill — write it as "Use this when …".
+
+## On disk
+
+```
+skills/                                 the Skills folder (for all projects)
+  release/
+    SKILL.md
+projects/<project>/.claude/skills/      the skills of one project
+  release/
+    SKILL.md
+    .from-skills-folder.json            only next to a copy from the Skills folder: what the app copied
+```
+
+## Tips
+
+- Also accepts the keys `skils` and `skill`.
+- To get the folder's version of a skill back after you changed it in the project: delete the skill in the project and
+  add it again with the same name.
+
+See also: [[Add your own skill|Skills-Add-your-own]] · [[Features]] · [[Building Blocks|Building-Blocks]] · [[Projects]]

@@ -22,6 +22,7 @@
 - [[Devices|Feature-Devices]]
 - [[Chat|Feature-Chat]]
 - [[Skills|Feature-Skills]]
+- [[Add your own skill|Skills-Add-your-own]]
 - [[Issues|Feature-Issues]]
 - [[Ticket (GLPI)|Feature-Ticket]]
 - [[ComfyUI|Feature-ComfyUI]]
