@@ -13,20 +13,17 @@ Skills: from the Skills folder
 
 ## 3) Feasible? Checked per function, with the result
 
-Not checked yet in the way the plan rules ask for: "Plan checks" on GitHub, plan = skills-folder, on Windows and Linux.
-The check is `docs/plans/checks/skills-folder-check.js`. This plan changes the app, so it gets a check like the MCP
-rework did.
+Checked with the 1.0 app server and a data folder like a real one, on Windows and Linux.
+Check: `docs/plans/checks/skills-folder-check.js` — GitHub Actions "Plan checks", plan = skills-folder (run 46669078030,
+1 Dec 2026: 19 steps on each system, none failed).
 
-A first run by Claude on 1 Dec 2026, on Linux only and with the old 0.x server: 19 of 19 steps OK. It does not count as
-the check.
+- A new skill is added by placing it in the Skills folder, without a new version of the app — **OK**
+- A project with the feature Skills gets a skill from the folder by naming it, the whole skill with its other files; only the named ones — **OK**
+- A skill that was written or changed in the project stays as it is — **OK**
+- A skill that changed in the folder is copied again, unless it was changed inside the project — **OK**
+- The skills that projects have today work as before — **OK**
 
-- A new skill is added by placing it in the Skills folder, without a new version of the app — **not checked yet**
-- A project with the feature Skills gets a skill from the folder by naming it; only the named ones — **not checked yet**
-- A skill that was written or changed in the project stays as it is — **not checked yet**
-- A skill that changed in the folder is copied again, unless it was changed inside the project — **not checked yet**
-- The skills that projects have today work as before — **not checked yet**
-
-Checked: 0 · Failed: 0 · Unchecked: 5
+Checked: 5 · Failed: 0 · Unchecked: 0
 
 ## 4) Description
 
