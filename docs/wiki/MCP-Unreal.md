@@ -15,15 +15,18 @@ Claude builds things in Unreal for you, from the project's chat. Example: *"Buil
 
 ## Switch it on
 
-1. Open the project → **gear (Manage project)** → section **MCP**.
-2. Tick **Unreal**. The app writes `programs:` into `project.yaml`:
+The project needs the [[MCP|Feature-MCP]] feature: **+ Feature → MCP** in the project's tab row.
+
+1. Open the project's **MCP** tab → **New connection**, enter the name `unreal` and save. Nothing else has to be filled in:
+   the card says **from the MCP folder**, because the rest comes from the file `data/mcp/unreal.yaml`, which comes with the app.
+   You can also write the name in `project.yaml`:
 
    ```yaml
-   programs:
+   mcp:
      - unreal
    ```
 
-3. Open the **Chat** tab and write what you want. The app gives Claude the Unreal MCP and tells it to keep
+2. Open the **Chat** tab and write what you want. The app gives Claude the Unreal MCP and tells it to keep
    the Unreal project in the folder **`unreal/`** of your project.
 
 Claude asks before it uses the Unreal tools (unless the chat's `permissions:` say otherwise).
@@ -40,4 +43,9 @@ Claude works in Unreal; the files land in `unreal/` of your project. The app its
 - `uvx` / the program is not found → install it (see *What you need*) and start Workspace again.
 - Unreal MCP is experimental and can change between Unreal versions.
 
-See also: [[About MCP|MCP]] · [[Chat|Feature-Chat]]
+## Coming from 1.0.1?
+
+There you ticked **Unreal** under *Manage → MCP* (`programs:` in `project.yaml`). The first start of 1.0.2 moves the name
+under `mcp:` by itself; you don't have to do anything. To switch Unreal off in a project, delete its card in the MCP tab.
+
+See also: [[About MCP|MCP]] · [[MCP connections|Feature-MCP]] · [[Add your own MCP|MCP-Add-your-own]] · [[Chat|Feature-Chat]]

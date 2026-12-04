@@ -26,10 +26,11 @@ Instead of Claude the chat can also use a local model in **LM Studio** (`engine:
 ## Skills and MCP
 
 - **Skills** feature: each skill is `.claude/skills/<name>/SKILL.md` in the project. Claude CLI uses them automatically.
+- **Skills from the Skills folder:** a skill for more than one project is a folder in `data/skills/`. A project that names it gets a copy; a change in the folder arrives in the project unless the skill was changed there. See [[Add your own skill|Skills-Add-your-own]].
 - **MCP** feature: each connection is a record; the app writes them to `.mcp.json`, which Claude CLI loads.
   - A local server needs `command` + `args`. On Windows, `npx` usually needs command `cmd` and args `/c`, `npx`, …
   - A remote server needs a `url`.
-- **MCP programs:** Blender, Unity, Unreal Engine, Godot, OpenSCAD, FreeCAD — tick them under **Manage → MCP** (`programs:` in `project.yaml`). See [[MCP]].
+- **MCPs from the MCP folder:** Blender, Unity, Unreal Engine, Godot, OpenSCAD, FreeCAD and Higgsfield come with the app as files in `data/mcp/`. In a project, add a connection with just the name (`blender`). A new file in that folder is a new MCP. See [[MCP]].
 
 ![MCP](https://raw.githubusercontent.com/GFGMNET/Workspace/main/docs/screenshots/mcp.png)
 

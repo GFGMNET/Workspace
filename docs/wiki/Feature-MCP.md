@@ -2,6 +2,10 @@
 
 Connections to MCP servers for Claude. Each connection is a record; the app writes them to `.mcp.json` in the project folder, which Claude CLI loads (Chat tab or `claude` in a terminal).
 
+A connection is either **filled in by hand** (the command or the address of any MCP server), or it only has a **name** and
+takes the rest **from the MCP folder** `data/mcp/` — that is how Blender, Unity and the other MCPs that come with the app
+are used. See [[About MCP|MCP]] and [[Add your own MCP|MCP-Add-your-own]].
+
 ## What you need
 
 - [Claude CLI](https://docs.claude.com/en/docs/claude-code) installed and signed in — the connections are used by Claude.
@@ -19,7 +23,8 @@ Connections to MCP servers for Claude. Each connection is a record; the app writ
 
 ```yaml
 mcp:
-  - name: filesystem
+  - blender                      # from the MCP folder: data/mcp/blender.yaml
+  - name: filesystem             # filled in by hand
     transport: stdio
     command: npx
     args: [-y, "@modelcontextprotocol/server-filesystem", "."]
@@ -71,7 +76,17 @@ Every setting can also be set **for one project only**, under the feature key in
 | `env` | stdio | `KEY=value` lines |
 | `headers` | http / sse | `Authorization=Bearer …` |
 
-A connection without command/url is shown as **not set up yet** and left out of `.mcp.json`.
+A connection without command/url takes its information from the file with its name in the MCP folder (`data/mcp/<name>.yaml`)
+and is shown as **from the MCP folder**. If there is no such file, it is shown as **not set up yet** and left out of `.mcp.json`.
+What a connection says itself always counts: the file is only used when the connection has no command and no url.
+
+What Claude makes with an MCP from the folder is saved in the project folder named after it (`blender/`, …).
+
+## Download default
+
+The button **Download default** in the MCP tab gets the default MCP files from the Workspace repository on GitHub into
+`data/mcp/`: missing ones are added, and one that is there is only replaced by a newer version. Your own files stay, and
+nothing is added to the project — you use an MCP by adding a connection with its name. See [[MCP]].
 
 ## On disk
 

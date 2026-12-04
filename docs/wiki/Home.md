@@ -26,8 +26,8 @@ What a project can have. Every feature page starts with **what you need** for it
 
 How Claude uses other programs. Every MCP page starts with **what you need** for it.
 
-- [[About MCP|MCP]] · [[MCP connections|Feature-MCP]]
-- Programs: [[Blender|MCP-Blender]] · [[Unity|MCP-Unity]] · [[Unreal Engine|MCP-Unreal]] · [[Godot|MCP-Godot]] · [[OpenSCAD|MCP-OpenSCAD]] · [[FreeCAD|MCP-FreeCAD]]
+- [[About MCP|MCP]] · [[MCP connections|Feature-MCP]] · [[Add your own MCP|MCP-Add-your-own]]
+- The MCPs that come with the app: [[Blender|MCP-Blender]] · [[Unity|MCP-Unity]] · [[Unreal Engine|MCP-Unreal]] · [[Godot|MCP-Godot]] · [[OpenSCAD|MCP-OpenSCAD]] · [[FreeCAD|MCP-FreeCAD]] · [[Higgsfield|MCP-Higgsfield]]
 
 ## More
 

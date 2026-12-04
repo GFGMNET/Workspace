@@ -17,15 +17,18 @@ Claude builds things in FreeCAD for you, from the project's chat. Example: *"Bui
 
 ## Switch it on
 
-1. Open the project → **gear (Manage project)** → section **MCP**.
-2. Tick **FreeCAD**. The app writes `programs:` into `project.yaml`:
+The project needs the [[MCP|Feature-MCP]] feature: **+ Feature → MCP** in the project's tab row.
+
+1. Open the project's **MCP** tab → **New connection**, enter the name `freecad` and save. Nothing else has to be filled in:
+   the card says **from the MCP folder**, because the rest comes from the file `data/mcp/freecad.yaml`, which comes with the app.
+   You can also write the name in `project.yaml`:
 
    ```yaml
-   programs:
+   mcp:
      - freecad
    ```
 
-3. Open the **Chat** tab and write what you want. The app gives Claude the FreeCAD MCP and tells it to keep
+2. Open the **Chat** tab and write what you want. The app gives Claude the FreeCAD MCP and tells it to keep
    the FreeCAD files (`.FCStd`) and exports in the folder **`freecad/`** of your project.
 
 Claude asks before it uses the FreeCAD tools (unless the chat's `permissions:` say otherwise).
@@ -42,4 +45,9 @@ Claude works in FreeCAD; the files land in `freecad/` of your project. The app i
 - `uvx` / the program is not found → install it (see *What you need*) and start Workspace again.
 - It can run Python inside FreeCAD and change the FreeCAD files. It is still *beta*.
 
-See also: [[About MCP|MCP]] · [[Chat|Feature-Chat]]
+## Coming from 1.0.1?
+
+There you ticked **FreeCAD** under *Manage → MCP* (`programs:` in `project.yaml`). The first start of 1.0.2 moves the name
+under `mcp:` by itself; you don't have to do anything. To switch FreeCAD off in a project, delete its card in the MCP tab.
+
+See also: [[About MCP|MCP]] · [[MCP connections|Feature-MCP]] · [[Add your own MCP|MCP-Add-your-own]] · [[Chat|Feature-Chat]]

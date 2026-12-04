@@ -1,6 +1,6 @@
 # Plan: Download default MCPs and skills
 
-**Ready 2 Deploy** (approved by the maintainer on 1 Dec 2026, after he saw the two screens: "screens approved") — issue #130.
+**Released in 1.0.2** (4 Dec 2026) · was **Ready 2 Deploy** (approved by the maintainer on 1 Dec 2026, after he saw the two screens: "screens approved") — issue #130.
 
 ## 1) Name
 

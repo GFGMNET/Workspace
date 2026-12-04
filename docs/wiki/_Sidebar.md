@@ -22,6 +22,7 @@
 - [[Devices|Feature-Devices]]
 - [[Chat|Feature-Chat]]
 - [[Skills|Feature-Skills]]
+- [[Add your own skill|Skills-Add-your-own]]
 - [[Issues|Feature-Issues]]
 - [[Ticket (GLPI)|Feature-Ticket]]
 - [[ComfyUI|Feature-ComfyUI]]
@@ -40,12 +41,14 @@
 
 - [[About MCP|MCP]]
 - [[MCP connections|Feature-MCP]]
+- [[Add your own MCP|MCP-Add-your-own]]
 - [[Blender|MCP-Blender]]
 - [[Unity|MCP-Unity]]
 - [[Unreal Engine|MCP-Unreal]]
 - [[Godot|MCP-Godot]]
 - [[OpenSCAD|MCP-OpenSCAD]]
 - [[FreeCAD|MCP-FreeCAD]]
+- [[Higgsfield|MCP-Higgsfield]]
 
 **More**
 

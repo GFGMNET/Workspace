@@ -22,6 +22,41 @@ skills:
 
 Or click **+ Feature** in the project's tab row.
 
+## Skills from the Skills folder
+
+A skill you want in more than one project goes into the **Skills folder** `data/skills/` — one folder per skill, with
+its `SKILL.md`. A project uses it by naming it:
+
+```yaml
+skills:
+  - release
+```
+
+Or click **New skill** in the Skills tab and enter the name of the skill (`release`).
+
+- The app copies the skill into the project (`.claude/skills/release/`), the whole skill with its other files. Claude CLI
+  only finds a skill there.
+- **Only the skills a project names** are copied, not everything in the folder.
+- When the skill changes in the folder later, the project gets the change the next time you open the Skills tab or start
+  a chat.
+- **A skill you change inside the project is yours:** the app never overwrites it, also when the folder changes.
+- A name that is not in the folder starts as an empty skill, as before.
+
+How to add a skill to the folder: [[Add your own skill|Skills-Add-your-own]].
+
+## Download default
+
+The button **Download default** in the Skills tab gets the default skills from the Workspace repository on GitHub
+(`GFGMNET/Workspace`) into the Skills folder `data/skills/`:
+
+- A default skill that is missing in the folder is added.
+- One that is there is only replaced when the repository has a newer version of it.
+- Your own skills in the folder are not touched, and nothing is added to the project: you use a default skill by naming
+  it, as described above.
+
+**There are no default skills yet**, so for now the button says so. It needs internet; when GitHub can't be reached, a
+short message says so and nothing is changed.
+
 ## The definition
 
 This is the starter definition. Change it under **Features** in the app, or in the file, and every project that uses it follows.
@@ -71,13 +106,19 @@ The **description** decides when Claude uses the skill — write it as "Use this
 ## On disk
 
 ```
-projects/<project>/.claude/skills/
+skills/                                 the Skills folder (for all projects)
   release/
     SKILL.md
+projects/<project>/.claude/skills/      the skills of one project
+  release/
+    SKILL.md
+    .from-skills-folder.json            only next to a copy from the Skills folder: what the app copied
 ```
 
 ## Tips
 
 - Also accepts the keys `skils` and `skill`.
+- To get the folder's version of a skill back after you changed it in the project: delete the skill in the project and
+  add it again with the same name.
 
-See also: [[Features]] · [[Building Blocks|Building-Blocks]] · [[Projects]]
+See also: [[Add your own skill|Skills-Add-your-own]] · [[Features]] · [[Building Blocks|Building-Blocks]] · [[Projects]]
