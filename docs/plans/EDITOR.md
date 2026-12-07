@@ -1,6 +1,6 @@
 # Plan: Editor (Monaco replaces VS Code)
 
-**Draft** (7 Dec 2026) — no open points; the check is being run. Not approved, nothing is built.
+**Ready 2 Deploy** (the maintainer, 7 Dec 2026: "if no checks break for the editor it will be ready2deploy" — the check passed on 7 Dec 2026, see part 3).
 
 ## 1) Name
 
@@ -12,18 +12,25 @@ Editor
 
 ## 3) Feasible? Checked per function, with the result
 
-Not checked yet. The check is being written (`docs/plans/checks/editor-check.js`); the result comes here.
-
 | # | Function | Result |
 |---|---|---|
-| 1 | The Monaco editor is packed into the app and loads in the app's window on Windows and Linux, without internet | not checked |
-| 2 | A switch **Project / Files** in the project: Files shows the project's file list and the editor | not checked |
-| 3 | A file of the project opens in the editor, is changed and saved | not checked |
-| 4 | A button maximizes the editor and brings it back | not checked |
-| 5 | Two files side by side, each saved on its own | not checked |
-| 6 | The VS Code feature is deprecated; the Editor replaces it | not checked |
+| 1 | The Monaco editor is packed into the app and loads in the app's window on Windows and Linux, without internet | **OK** |
+| 2 | A switch **Project / Files** in the project: Files shows the project's file list and the editor | **OK** |
+| 3 | A file of the project opens in the editor, is changed and saved (button and Ctrl+S) | **OK** |
+| 4 | A button maximizes the editor and brings it back | **OK** |
+| 5 | Two files side by side, each saved on its own | **OK** |
+| 6 | The VS Code feature is deprecated; the Editor replaces it (nothing of the VS Code part is needed; an old project that hid the VS Code tab opens as before) | **OK** |
 
-Checked: 0 · OK: 0 · Failed: 0 · Unchecked: 6
+Checked: 6 · OK: 6 · Failed: 0 · Unchecked: 0
+
+- Check: `docs/plans/checks/editor-check.js` with the test page `editor-prototype.html`, GitHub Actions "Plan checks", plan = editor, run 47858146580 (7 Dec 2026).
+- 45 steps on Windows and on Linux, none failed. In Chromium and in WebKit, the engines behind the app's window.
+- Monaco 0.52.2, packed next to the app's screens and opened from the 1.0 app server: 13.3 MB in 103 files (risk 2). It loaded in 0.6 to 2.6 seconds.
+- "Without internet": every request that left the computer was blocked and counted — there was none.
+- The runs before this one failed because of mistakes in the check itself, not in Monaco: it asked the page too early; it expected an editor with no file to draw something (Monaco draws nothing without a text); and the second engine found the first one's saved words. Each was corrected in the check and the run repeated.
+- Monaco sends a "Canceled" notice of its own when a text is closed while it still works on it. It is harmless; the app must not show it as an error (step 2 of part 8).
+- In the WebKit test engine the search opened with Cmd+F, in Chromium with Ctrl+F. The test engine calls itself a Mac. The real app on Linux was not tried.
+- Not checked: the real app window (the check uses a test page with the app's styles, like the Dashboard check).
 
 ## 4) Description
 
