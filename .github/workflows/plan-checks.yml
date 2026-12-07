@@ -697,6 +697,10 @@ jobs:
       - name: Build the app server (1.0)
         working-directory: rust
         run: cargo build -p pw-server --release --locked
+      - name: Browsers (Chromium + WebKit)
+        run: |
+          npm i --no-save --no-audit --no-fund playwright@1.49.1 > /dev/null
+          if [ "$RUNNER_OS" = Linux ]; then npx playwright install --with-deps chromium webkit > /dev/null; else npx playwright install chromium webkit > /dev/null; fi
       - name: Check (the folder named in project.yaml for features and MCPs, shared folders, Files and Scripts in the root folder)
         env:
           PW_INSTALL: ${{ github.workspace }}

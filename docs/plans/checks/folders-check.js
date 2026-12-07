@@ -4,12 +4,16 @@
 //  3) features and MCPs that name the same folder share it
 //  4) without folder: everything saves where it does today
 //  5) Files shows the project's root folder    6) Scripts has no folder of its own: its scripts are in the root folder
+//  7) the screens (Chromium and WebKit, the engines behind the app's window): in the Scripts tab and the Files tab a file is
+//     listed and opens — with the root folder and with a folder of their own
 // Usage: node docs/plans/checks/folders-check.js
 'use strict';
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const { startServer, ROOT } = require('../../../tests/contract/helpers.js');
+let pw = null; try { pw = require('playwright'); } catch { /* the screen part is skipped without it */ }
+const ENGINES = (process.env.CHECK_ENGINES || 'chromium,webkit').split(',');
 
 const RUST = !!process.env.PW_SERVER_CMD;
 let fails = 0;
@@ -118,6 +122,42 @@ const BIN = { 'Content-Type': 'application/octet-stream' };
     const own = await mk('Own place', 'files:\n  folder: Papers\nscripts:\n  folder: tools\n');
     await s.api('POST', `${B(own)}/f/files/upload?filename=a.txt`, { body: Buffer.from('a'), headers: BIN });
     res(ls(own, 'Papers').includes('a.txt') && !ls(own).includes('a.txt'), 'files: a project can still name another folder for Files with folder:');
+
+    // ---- 7) the screens
+    const putFile = (slug, rel, text) => { const f = path.join(dirOf(slug), rel); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, text); };
+    const scrRoot = await mk('Screen root', 'files: {}\nscripts: {}\n');
+    const scrOwn = await mk('Screen own', 'files:\n  folder: Papers\nscripts:\n  folder: tools\n');
+    for (const d of ['', 'sub/']) putFile(scrRoot, d + 'hello.ps1', `Write-Host "root ${d}"\n`), putFile(scrRoot, d + 'notes.txt', `notes ${d}\n`);
+    for (const d of ['', 'sub/']) putFile(scrOwn, 'tools/' + d + 'hello.ps1', `Write-Host "own ${d}"\n`), putFile(scrOwn, 'Papers/' + d + 'notes.txt', `own notes ${d}\n`);
+    if (!pw) res(false, 'screens: playwright is not installed, the screens were not checked');
+    else for (const engine of ENGINES) {
+      const browser = await pw[engine].launch(engine === 'chromium' && process.env.CHECK_CHANNEL ? { channel: process.env.CHECK_CHANNEL } : {});
+      try {
+        const page = await browser.newPage({ viewport: { width: 1360, height: 860 } });
+        const errors = []; page.on('pageerror', e => errors.push(e.message));
+        const U = `http://127.0.0.1:${s.port}/`;
+        for (const [slug, pre, what, where] of [[scrRoot, '', 'root', 'the root folder'], [scrOwn, 'tools/', 'own', 'a folder of its own']]) {
+          await page.goto(U + `#/p/${slug}/scripts`); await page.waitForSelector(`a.tn[data-file="${pre}hello.ps1"]`, { timeout: 15000 });
+          await page.click(`a.tn[data-file="${pre}hello.ps1"]`); await page.waitForSelector('.ce-ta', { timeout: 15000 });
+          res((await page.$eval('.ce-ta', e => e.value)).includes(`Write-Host "${what} "`), `${engine}: Scripts tab with ${where}: a script is listed and opens`);
+          await page.click(`button[data-dir="${pre}sub"]`); await page.waitForSelector(`a.tn[data-file="${pre}sub/hello.ps1"]`, { timeout: 15000 });
+          await page.click(`a.tn[data-file="${pre}sub/hello.ps1"]`); await page.waitForFunction(w => { const e = document.querySelector('.ce-ta'); return e && e.value.includes(`Write-Host "${w} sub/"`); }, what, { timeout: 15000 }).catch(() => {});
+          res((await page.$eval('.ce-ta', e => e.value).catch(() => '')).includes(`Write-Host "${what} sub/"`), `${engine}: Scripts tab with ${where}: a script in a sub folder opens`);
+        }
+        for (const [slug, what, where, body] of [[scrRoot, 'root', 'the root folder', 'notes \n'], [scrOwn, 'own', 'a folder of its own', 'own notes \n']]) {
+          await page.goto(U + `#/p/${slug}/files`); await page.waitForFunction(sl => [...document.querySelectorAll('.flist a[target="_blank"]')].some(a => a.textContent.trim() === 'notes.txt' && a.href.includes('/' + sl + '/')), slug, { timeout: 15000 }).catch(() => {});
+          const href = await page.$$eval('.flist a[target="_blank"]', (as) => { const a = as.find(x => x.textContent.trim() === 'notes.txt'); return a ? a.href : ''; });
+          const got = href ? await page.request.get(href) : null;
+          res(!!got && got.status() === 200 && (await got.text()) === body, `${engine}: Files tab with ${where}: a file is listed and opens (${href.replace(U, '/')})`);
+          await page.click('.flist a:text-is("sub")'); await page.waitForFunction(() => location.hash.endsWith('/sub') && [...document.querySelectorAll('.flist a[target="_blank"]')].some(a => a.textContent.trim() === 'notes.txt' && a.href.includes('sub/')), null, { timeout: 15000 }).catch(() => {});
+          const inner = await page.$$eval('.flist a[target="_blank"]', (as) => { const a = as.find(x => x.textContent.trim() === 'notes.txt'); return a ? a.href : ''; });
+          const got2 = inner ? await page.request.get(inner) : null;
+          res(!!got2 && got2.status() === 200 && (await got2.text()).includes('sub/'), `${engine}: Files tab with ${where}: a sub folder opens and its file too`);
+        }
+        res(errors.length === 0, `${engine}: no errors on the pages${errors.length ? ' — ' + errors.join(' | ') : ''}`);
+      } catch (er) { res(false, `${engine}: ${er.message.split('\n')[0]}`); }
+      finally { await browser.close(); }
+    }
   } catch (er) { res(false, 'check: ' + (er.stack || er.message)); }
   finally { await s.stop(); }
 
