@@ -145,7 +145,7 @@ function runTurn({ slug, key, chatId, message, allowTools = [] }, emit) {
     turns.set(turnId, turn);
     permFile = path.join(os.tmpdir(), `pw-permission-${turnId}.json`);
     fs.writeFileSync(permFile, JSON.stringify({ mcpServers: { pw_permission: { type: 'stdio', command: process.execPath, args: [path.join(__dirname, 'permission-mcp.js')],
-      env: { PW_PERMISSION_URL: `http://127.0.0.1:${process.env.PW_PORT}/api/chat-permission/${turnId}`, PW_PERMISSION_TOKEN: turn.token, ELECTRON_RUN_AS_NODE: '1' } } } }), { mode: 0o600 });
+      env: { PW_PERMISSION_URL: `http://127.0.0.1:${process.env.PW_PORT}/api/chat-permission/${turnId}`, PW_PERMISSION_TOKEN: turn.token } } } }), { mode: 0o600 });
     mcpConfigs.push(permFile);
     args.push('--permission-prompt-tool', 'mcp__pw_permission__approve');
   }

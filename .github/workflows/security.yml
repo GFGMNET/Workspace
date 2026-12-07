@@ -1,6 +1,5 @@
 # Weekly check of the libraries the app bundles (tools/vendor.json: Mermaid, highlight.js …): newer versions and known
-# vulnerabilities → issue. (The Electron part was removed with the old 0.x app, #125; the Rust libraries are checked by
-# rust-security.yml.) Run by hand: Actions → "Security check" → Run workflow.
+# vulnerabilities → issue. (The Rust libraries are checked by rust-security.yml.) Run by hand: Actions → "Security check" → Run workflow.
 name: Security check
 
 on:

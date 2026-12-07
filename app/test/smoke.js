@@ -76,12 +76,6 @@ ok('secrets: encrypted, ${secret:x} → env reference in .mcp.json, private to t
   assert(txt.includes('Bearer ${PW_SECRET_GH_TOKEN}') && !txt.includes('s3cr3t'));
   assert.deepStrictEqual(sec.envFor(txt).env, { PW_SECRET_GH_TOKEN: 's3cr3t-value' });
   assert.throws(() => require('../lib/files').readFile('workspace', '.secrets.json'), /private/);
-  // with an OS store (the desktop app), the key gets protected
-  global.pwSafeStorage = { isEncryptionAvailable: () => true, encryptString: s => Buffer.from('X' + s), decryptString: b => b.toString().slice(1) };
-  assert.strictEqual(sec.get('gh-token'), 's3cr3t-value');
-  assert.strictEqual(sec.status().protection, 'os');
-  delete global.pwSafeStorage;
-  assert(sec.status().locked);
   sec.removeAll(); assert.strictEqual(sec.status().items.length, 0);
 });
 ok('templates: save with content (no chats, no location), new project from it', () => {

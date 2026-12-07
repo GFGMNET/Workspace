@@ -86,7 +86,7 @@ function unzip(buf, dest) {
     const out = method === 0 ? data : method === 8 ? zlib.inflateRawSync(data) : null;
     if (!out) throw new Error(`Unsupported zip method ${method} for ${name}`);
     fs.mkdirSync(path.dirname(target), { recursive: true }); fs.writeFileSync(target, out); n++;
-    // keep the executable bit of files zipped on Linux/macOS (Electron's binaries need it)
+    // keep the executable bit of files zipped on Linux/macOS
     const mode = (attr >>> 16) & 0o777;
     if (made === 3 && mode && process.platform !== 'win32') { try { fs.chmodSync(target, mode); } catch {} }
   }
@@ -137,7 +137,6 @@ async function checkSum(buf, latest) {
 // The old app's own "start with the computer" entry would point to a program that is gone: remove it.
 // (1.0 reads the same setting from data/.desktop.json and makes its own entry.)
 function oldAutostartOff() {
-  try { if (process.versions.electron) require('electron').app.setLoginItemSettings({ openAtLogin: false, path: process.execPath, args: ['--hidden'] }); } catch {}
   try { fs.rmSync(path.join(process.env.XDG_CONFIG_HOME || path.join(require('os').homedir(), '.config'), 'autostart', 'project-workspace.desktop'), { force: true }); } catch {}
 }
 // After this app has quit: the old program files go into the backup folder, 1.0 is moved in and started.
@@ -146,7 +145,7 @@ function runHandover(src, backup, unpacked = src) {
   const install = ws.INSTALL_DIR; const pid = process.pid;
   const { spawn } = require('child_process');
   const env = { ...process.env, PW_RESTARTED: '1' };
-  delete env.PW_EXE; delete env.ELECTRON_RUN_AS_NODE;
+  delete env.PW_EXE;
   if (IS_WIN) {
     const script = path.join(install, '.update', 'handover.cmd');
     fs.writeFileSync(script, ['@echo off',
@@ -168,36 +167,6 @@ function runHandover(src, backup, unpacked = src) {
 }
 const readJson = f => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch { return null; } };
 
-// The desktop app (Electron): runtime.json lists the runtime's own files (exe, libraries, resources/).
-// They are in use while the app runs, so they are only replaced when the Electron version changes,
-// and then after the app has quit (runSwap): the program files in app/ are updated right away.
-function runtimePlan(install, src) {
-  if (!process.versions.electron && !process.env.PW_ELECTRON) return null;
-  const cur = readJson(path.join(install, 'runtime.json')), next = readJson(path.join(src, 'runtime.json'));
-  const files = new Set([...((cur && cur.files) || []), ...((next && next.files) || []), 'runtime.json']);
-  const same = !!(cur && next && cur.electron === next.electron && cur.platform === next.platform && cur.arch === next.arch);
-  return { files, same, next };
-}
-// Runs a small script that waits until the app has quit, puts the new runtime in place and starts it again.
-function runSwap(dir) {
-  const install = ws.INSTALL_DIR; const pid = process.pid;
-  // the desktop app starts its window again; the Linux server mode (project-workspace-server) its server
-  const exe = process.env.PW_SERVER ? path.join(install, 'project-workspace-server') : process.env.PW_EXE;
-  const { spawn } = require('child_process');
-  const env = { ...process.env, PW_RESTARTED: '1' };
-  if (process.platform === 'win32') {
-    const script = path.join(path.dirname(dir), 'swap.cmd');
-    fs.writeFileSync(script, ['@echo off',
-      ':wait', `tasklist /FI "PID eq ${pid}" 2>nul | find "${pid}" >nul && (ping -n 2 127.0.0.1 >nul & goto wait)`,
-      `robocopy "${dir}" "${install}" /E /MOVE /R:20 /W:1 /NFL /NDL /NJH /NJS /NP >nul`,
-      `start "" "${exe}"`, ''].join('\r\n'));
-    spawn('cmd.exe', ['/c', script], { detached: true, stdio: 'ignore', windowsHide: true, env }).unref();
-  } else {
-    const q = s => "'" + String(s).replace(/'/g, "'\\''") + "'";
-    const script = `while kill -0 ${pid} 2>/dev/null; do sleep 0.5; done; cp -a ${q(dir)}/. ${q(install)}/ && rm -rf ${q(dir)}; ${q(exe)} >/dev/null 2>&1 &`;
-    spawn('/bin/sh', ['-c', script], { detached: true, stdio: 'ignore', env }).unref();
-  }
-}
 const sameFile = (a, b) => { try { return fs.readFileSync(a).equals(fs.readFileSync(b)); } catch { return false; } };
 
 let busy = false;
@@ -229,20 +198,15 @@ async function apply() {
     }
     const pkg = JSON.parse(fs.readFileSync(path.join(src, 'package.json'), 'utf8'));
     if (pkg.name !== PKG.name) throw new Error(`Unexpected package "${pkg.name}"`);
-    const rt = runtimePlan(install, src); let swap = null;
     // 1. move the current program into the backup folder (data/ stays where it is)
     fs.mkdirSync(backup, { recursive: true });
     for (const e of fs.readdirSync(install)) {
-      if (KEEP.has(e) || LAUNCHERS.has(e) || (rt && rt.files.has(e))) continue;
+      if (KEEP.has(e) || LAUNCHERS.has(e)) continue;
       fs.renameSync(path.join(install, e), path.join(backup, e)); moved.push(e);
     }
     // 2. copy the new program in
     for (const e of fs.readdirSync(src)) {
       if (KEEP.has(e)) continue;
-      if (rt && rt.files.has(e)) {
-        if (!rt.same) { swap = swap || path.join(work, `runtime-${stamp}`); fs.mkdirSync(swap, { recursive: true }); fs.renameSync(path.join(src, e), path.join(swap, e)); }
-        continue;
-      }
       if (LAUNCHERS.has(e)) {
         const cur = path.join(install, e);
         if (fs.existsSync(cur) && !sameFile(cur, path.join(src, e))) { fs.copyFileSync(path.join(src, e), cur + '.new'); notes.push(`${e} changed: the new one is saved as ${e}.new`); }
@@ -256,8 +220,7 @@ async function apply() {
     fs.rmSync(unpacked, { recursive: true, force: true });
     writeState({ updatedFrom: PKG.version, updatedTo: pkg.version, updatedAt: Date.now(), backup: path.relative(install, backup), updateError: null, skipped: null });
     busy = false;
-    if (swap) notes.push(`The app's runtime is updated to Electron ${rt.next.electron} when it restarts.`);
-    return { ok: true, from: PKG.version, to: pkg.version, backup: path.relative(install, backup), notes, swap };
+    return { ok: true, from: PKG.version, to: pkg.version, backup: path.relative(install, backup), notes };
   } catch (e) {
     // put the old program back
     for (const m of moved) { try { fs.rmSync(path.join(install, m), { recursive: true, force: true }); fs.renameSync(path.join(backup, m), path.join(install, m)); } catch {} }
@@ -268,4 +231,4 @@ async function apply() {
   }
 }
 
-module.exports = { signatureOk, SIGNER, check, skip, later, apply, view, newer, unzip, pickAsset, runSwap, runHandover, findRoot10 };
+module.exports = { signatureOk, SIGNER, check, skip, later, apply, view, newer, unzip, pickAsset, runHandover, findRoot10 };

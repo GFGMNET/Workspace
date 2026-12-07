@@ -1,8 +1,6 @@
 // Secrets: API keys, tokens and passwords, kept out of the YAML files.
-// Stored encrypted in data/.secrets.json (AES-256-GCM). The key itself is protected by the operating
-// system when the desktop app runs (Electron safeStorage: Windows DPAPI, macOS Keychain, Linux keyring),
-// so a copied data folder doesn't reveal the values. Without it (plain Node), the key is kept next to
-// the secrets and the app says so.
+// Stored encrypted in data/.secrets.json (AES-256-GCM). This old test server keeps the key next to the
+// secrets and says so; the 1.0 app protects the key with the operating system.
 // In YAML, refer to a secret by name: ${secret:github-token}
 //  - MCP connections: .mcp.json gets ${PW_SECRET_GITHUB_TOKEN}; the chat starts Claude CLI with that variable.
 //  - settings.yaml (e.g. github: token:) is resolved by the app itself.
@@ -16,44 +14,29 @@ const FILE = () => path.join(ws.ROOT, '.secrets.json');
 const NAME = /^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$/;
 const REF = /\$\{secret:([A-Za-z0-9][A-Za-z0-9_.-]{0,63})\}/g;
 
-function store() { return global.pwSafeStorage || null; } // set by app/electron/main.js
-function osProtection() {
-  const s = store();
-  try {
-    if (!s || !s.isEncryptionAvailable()) return false;
-    if (typeof s.getSelectedStorageBackend === 'function' && s.getSelectedStorageBackend() === 'basic_text') return false;
-    return true;
-  } catch { return false; }
-}
 function read() { try { const j = JSON.parse(fs.readFileSync(FILE(), 'utf8')); return j && typeof j === 'object' ? { items: {}, ...j } : { items: {} }; } catch { return { items: {} }; } }
 function write(j) {
   fs.mkdirSync(path.dirname(FILE()), { recursive: true });
   fs.writeFileSync(FILE(), JSON.stringify(j, null, 2) + '\n', { mode: 0o600 });
 }
 
-// The master key: created on first use, protected by the OS when possible (and upgraded when it becomes possible).
+// The master key: created on first use.
 function key(j, create) {
   if (!j.key) {
     if (!create) return null;
     const k = crypto.randomBytes(32);
-    j.key = osProtection() ? { protected: 'os', data: store().encryptString(k.toString('base64')).toString('base64') } : { protected: 'none', data: k.toString('base64') };
+    j.key = { protected: 'none', data: k.toString('base64') };
     return k;
   }
-  if (j.key.protected === 'os') {
-    if (!osProtection()) throw ws.httpError(423, 'The secrets are protected by the operating system of the desktop app; open the workspace with the app to use them.');
-    try { return Buffer.from(store().decryptString(Buffer.from(j.key.data, 'base64')), 'base64'); }
-    catch { throw ws.httpError(423, 'The secrets were saved by another computer or Windows user and cannot be read here. Remove them and enter them again.'); }
-  }
-  const k = Buffer.from(j.key.data, 'base64');
-  if (osProtection()) { j.key = { protected: 'os', data: store().encryptString(k.toString('base64')).toString('base64') }; try { write(j); } catch {} }
-  return k;
+  if (j.key.protected === 'os') throw ws.httpError(423, 'The secrets are protected by the operating system of the desktop app; open the workspace with the app to use them.');
+  return Buffer.from(j.key.data, 'base64');
 }
 
 function status() {
   const j = read(); let locked = null;
   try { if (Object.keys(j.items).length) key(j, false); } catch (e) { locked = e.message; }
   return {
-    protection: j.key ? j.key.protected : (osProtection() ? 'os' : 'none'), available: osProtection(), locked,
+    protection: j.key ? j.key.protected : 'none', available: false, locked,
     items: Object.entries(j.items).map(([name, v]) => ({ name, env: envName(name), updated: v.updated || null })).sort((a, b) => a.name.localeCompare(b.name)),
   };
 }

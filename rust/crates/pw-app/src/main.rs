@@ -1,6 +1,6 @@
 //! Workspace desktop app (Tauri): runs the server in the same program and shows it in a
 //! window that uses the system's browser engine (WebView2 on Windows, WebKitGTK on Linux).
-//! Like the 0.x app (app/electron/main.js + desktop.js):
+//! Like the 0.x desktop app:
 //!   Workspace                   open the window (starts the server, or uses one already running on the port)
 //!   Workspace        4322       use another port
 //!   Workspace        --browser  open in the normal browser instead of the app window
