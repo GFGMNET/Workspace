@@ -172,7 +172,7 @@ ok('VS Code redirects stay under /ide', () => {
 });
 ok('UI scripts have no syntax errors', () => {
   const vm = require('vm');
-  for (const f of ['core.js', 'views.js', 'explorer.js', 'app.js']) new vm.Script(fs.readFileSync(path.join(__dirname, '..', 'public', f), 'utf8'), { filename: f });
+  for (const f of ['core.js', 'views.js', 'explorer.js', 'editor.js', 'app.js']) new vm.Script(fs.readFileSync(path.join(__dirname, '..', 'public', f), 'utf8'), { filename: f });
 });
 ok('search finds content', () => assert(ws.search('wireguard').length >= 1));
 

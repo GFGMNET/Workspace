@@ -1,6 +1,6 @@
 # Plan: Editor (Monaco replaces VS Code)
 
-**Ready 2 Deploy** (the maintainer, 7 Dec 2026: "if no checks break for the editor it will be ready2deploy" — the check passed on 7 Dec 2026, see part 3).
+**Ready 2 Deploy** (the maintainer, 7 Dec 2026: "if no checks break for the editor it will be ready2deploy" — the check passed on 7 Dec 2026, see part 3) · built on 7 Dec 2026 for 1.0.3, not released yet. One step is still open: the VS Code part inside the program (not visible to the user) is not taken out yet — part 8, step 3.
 
 ## 1) Name
 
@@ -105,7 +105,7 @@ How it is done (so far):
 
 | id | desc |
 |---|---|
-| 1 | Monaco is packed into the app like Mermaid and highlight.js (`app/public/vendor/`, listed in `tools/vendor.json`, checked by the weekly library check). |
-| 2 | The switch Project / Files and the Files view are built from the existing parts of the app (decisions 3 to 5; the pictures). |
-| 3 | The VS Code tab, the buttons "Open in VS Code" and their part in the program are taken out (decisions 1, 2, 7). `hide_tabs: [vscode]` in an old project is ignored. |
+| 1 | Monaco is packed into the app like Mermaid and highlight.js (`app/public/vendor/monaco/vs`, version 0.52.2, listed in `tools/vendor.json`, checked by the weekly library check; brought in by the workflow "Update bundled libraries", input `monaco`). It is loaded when Files is opened for the first time. |
+| 2 | The switch Project / Files and the Files view (`app/public/editor.js`, new rules at the end of `app.css`) are built from the existing parts of the app (decisions 3 to 5; the pictures). What is open stays open while the user moves around in the app, also unsaved text. Monaco's own "Canceled" notices are not shown as errors. Screen test: `tests/ui/editor.test.js` (Chromium + WebKit). |
+| 3 | The VS Code tab and the buttons "Open in VS Code" are taken out of the screens (decisions 1, 2, 7); an old link to the tab opens the Editor; `hide_tabs: [vscode]` in an old project is ignored. **Still open:** their part inside the program (`rust/crates/pw-server/src/ide.rs`, the routes `/api/ide…` and `/api/fs/vscode`, `ide:` in `data/settings.yaml`, the tests and workflows for it) is not used by the screens any more but is still in the program. Taking it out changes nothing the user sees; it was left for a step of its own, so that the beta for the maintainer's meeting of 8 Dec 2026 did not depend on it. |
 | 4 | Tests, wiki page *Editor* (replaces *VS Code and Explorer*), DESIGN.md, REQUIREMENTS.md, release notes, `docs/readme-next/README.md`. |

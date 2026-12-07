@@ -598,3 +598,23 @@ button.ilabel.on{background:var(--lc);color:#fff}
 /* Dashboard: the old Overview parts as blocks (plan DASHBOARD-OVERVIEW-BLOCKS): a part fills its block and scrolls inside it */
 .dblk.dpart>.ovlist,.dblk.dpart>.ovtiles{flex:1;min-height:0;overflow:auto}
 .dblk.dtiles>.ovtiles{margin-bottom:0;align-content:start}
+/* Editor (plan EDITOR): the switch Project / Files, and the Files view — file list, Monaco, two sides, maximize */
+.pswitch{flex:none}
+.pbody.editing .pside{display:none}
+:root.layout-top .pbody.editing{grid-template-columns:minmax(0,1fr)}
+.edwrap{display:flex;gap:14px;height:calc(100vh - 170px);min-height:420px;margin-top:18px}
+.edwrap.max{position:fixed;inset:10px;z-index:45;height:auto;margin:0;background:var(--bg)}
+.edwrap.max .edtree{display:none}
+.edtree{width:250px;flex:none;position:static;max-height:none;overflow:auto}
+.edtree .tree-root{max-height:none}
+.edhint{padding:8px}
+.edpanes{display:flex;gap:14px;flex:1;min-width:0}
+.edpane{flex:1;min-width:0;min-height:0;overflow:hidden}
+.edpane.active{border-color:var(--accent)}
+.edpane .edbar{padding:8px 12px 8px 16px;gap:6px;flex-wrap:nowrap}
+.edpanes.two [data-lang]{display:none}
+.ednm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.edtool.on{border-color:var(--accent);color:var(--accent-text);background:var(--accent-soft)}
+.edhost{flex:1;min-height:0}
+.edfoot{display:flex;gap:16px;padding:5px 14px;border-top:1px solid var(--line);white-space:nowrap;overflow:hidden}
+@media (max-width:900px){.edwrap{flex-direction:column;height:auto}.edtree{width:auto;max-height:220px}.edpanes{flex-direction:column}.edpane{height:60vh}}

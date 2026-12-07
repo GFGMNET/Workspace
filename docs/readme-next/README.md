@@ -24,7 +24,7 @@ Download the zip for your system from the [latest release](https://github.com/GF
 
 ## Upcoming changes
 
-**1.0.3** (no date yet): the Overview shows only your dashboard — the tiles, *Coming up*, *Open tasks* and *Recently changed* become blocks you add yourself; `project.yaml` says where a feature or an MCP saves (`folder:`), and Files and Scripts use the project's own folder; every new project gets a `.gitignore`. Ideas you can vote for: [Vote for features](https://github.com/GFGMNET/Workspace/wiki/Vote-for-features). What came with each version: [releases](https://github.com/GFGMNET/Workspace/releases).
+**1.0.3** (no date yet): the Overview shows only your dashboard — the tiles, *Coming up*, *Open tasks* and *Recently changed* become blocks you add yourself; `project.yaml` says where a feature or an MCP saves (`folder:`), and Files and Scripts use the project's own folder; every new project gets a `.gitignore`; the VS Code tab is replaced by the Editor (the switch Project / Files). Ideas you can vote for: [Vote for features](https://github.com/GFGMNET/Workspace/wiki/Vote-for-features). What came with each version: [releases](https://github.com/GFGMNET/Workspace/releases).
 
 ## How it works
 
@@ -51,7 +51,7 @@ Each feature key becomes a tab on the project page. The content lives in the pro
 
 **Building blocks:** pages · cards · list · journal · book · sticky notes · board · blog · picture and video grid · files · scripts (code editor) · table · kanban · calendar · org chart · offline map (your own image with pins) · Mermaid diagrams · chat with Claude CLI or LM Studio · ComfyUI · Version Control (Git, SVN).
 
-Every project also has an **Overview** (with its own dashboard), an **Explorer** with all its files, and the full **VS Code** in a tab. The gear icon (**Manage**) holds the project folder (copy path, Claude CLI command, open in the installed VS Code), rename, features, templates, archive and delete. Tabs that don't fit go into **More**. A project can live in an existing folder (`location:`), so the workspace can even manage itself: see the example *Workspace (development)*.
+Every project also has an **Overview** (with its own dashboard), an **Explorer** with all its files, and an **editor** for every file of the project (the switch **Project / Files**: two files side by side, maximize, nothing to install). The gear icon (**Manage**) holds the project folder (copy path, Claude CLI command, open in the installed VS Code), rename, features, templates, archive and delete. Tabs that don't fit go into **More**. A project can live in an existing folder (`location:`), so the workspace can even manage itself: see the example *Workspace (development)*.
 
 **Also:** projects can be renamed, archived and saved as **templates**; the home page shows what's **coming up in all projects**; API keys and passwords are kept as encrypted **secrets** (`${secret:name}` in YAML); the desktop app has a **tray icon, reminders** and can start with the computer.
 

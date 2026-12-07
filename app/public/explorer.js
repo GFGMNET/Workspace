@@ -1,4 +1,4 @@
-// File explorer, code editor and VS Code buttons.
+// File explorer and code editor.
 // Used by the project "Explorer" tab, the workspace explorer and the "code" layout (Scripts).
 'use strict';
 const LANG_BY_EXT = {
@@ -64,19 +64,6 @@ function codeEditor(el, { value = '', lang = 'plaintext', readOnly = false, onSa
   return { get value() { return ta.value; }, set value(v) { ta.value = v; paint(); }, focus: () => ta.focus(), el: ta };
 }
 
-async function openVSCode(scope, p) {
-  try {
-    const r = await api(`/api/fs/vscode?scope=${enc(scope)}&path=${enc(p || '')}`, { method: 'POST', body: {} });
-    if (r.ok) { toast('Opening in VS Code…'); return; }
-    // fall back to the vscode:// link (works when VS Code is installed but "code" is not on the PATH)
-    const target = String(r.path).replace(/\\/g, '/');
-    location.href = 'vscode://file/' + (target.startsWith('/') ? target.slice(1) : target);
-    toast('Asked the browser to open VS Code. If nothing happens, install VS Code and enable “code” on the PATH.');
-  } catch (e) { toast(e.message); }
-}
-
-// ---------- explorer ----------
-// opts: { scope, root, title, sub, href(path), templates (bool), newLabel }
 async function explorer(el, opts) {
   const scope = opts.scope, root = opts.root || '';
   const key = 'pw-exp-' + scope + '|' + root;
@@ -105,7 +92,7 @@ async function explorer(el, opts) {
       <label class="finput">${icon('search', 14)}<input type="search" data-tf placeholder="Filter files" aria-label="Filter files"></label>
       <ul class="tree-root" data-tree>${data.children.map(n => node(n, 0)).join('') || '<li class="faint small" style="padding:8px">Empty folder.</li>'}</ul>
       ${data.truncated ? '<div class="faint small" style="padding:6px 8px">Showing the first 5000 entries.</div>' : ''}
-      <div class="tree-foot"><button class="btn sm" type="button" data-vsroot>${icon('terminal', 14)} Open folder in VS Code</button></div></div>
+</div>
     <div class="pane" data-fpane></div></div>`;
   fillIcons(el);
   const pane = $('[data-fpane]', el);
@@ -119,7 +106,6 @@ async function explorer(el, opts) {
     const hits = flat.filter(n => !n.dir && n.path.toLowerCase().includes(q)).slice(0, 300);
     $('[data-tree]', el).innerHTML = hits.map(n => `<li><a class="tn ${n.path === sel ? 'active' : ''}" href="${opts.href(n.path)}" style="padding-left:8px">${fileIcon(n.name)}<span class="nm">${esc(shortPath(n.path))}</span></a></li>`).join('') || '<li class="faint small" style="padding:8px">No match.</li>';
   };
-  $('[data-vsroot]', el).onclick = () => openVSCode(scope, root);
   $('[data-up]', el).onchange = async e => {
     let n = 0; for (const f of e.target.files) { try { await api(`/api/fs/upload?scope=${enc(scope)}&path=${enc(curDir)}&filename=${enc(f.name)}`, { body: f }); n++; } catch (er) { toast(f.name + ': ' + er.message); } }
     if (n) { toast(`Uploaded ${n} file(s) to ${curDir || 'the top folder'}`); explorer(el, opts); }
@@ -158,10 +144,8 @@ async function explorer(el, opts) {
   const header = extra => `<div class="bar"><span class="path" title="${esc(f.path)}">${esc(f.path)}</span><span class="faint small">${kb(f.size)} · ${esc(ago(f.modified))}</span>
     <button class="btn sm ghost" type="button" data-ren title="Rename or move">Rename</button>
     <button class="btn sm ghost danger" type="button" data-del aria-label="Delete">${icon('trash', 14)}</button>
-    <a class="btn sm ghost" href="${raw(f.path)}&download=1" title="Download">${icon('upload', 14).replace('M12 16V4M7 9l5-5 5 5M4 20h16', 'M12 4v12M7 11l5 5 5-5M4 20h16')}</a>
-    <button class="btn sm" type="button" data-vs>${icon('terminal', 14)} Open in VS Code</button>${extra}</div>`;
+    <a class="btn sm ghost" href="${raw(f.path)}&download=1" title="Download">${icon('upload', 14).replace('M12 16V4M7 9l5-5 5 5M4 20h16', 'M12 4v12M7 11l5 5 5-5M4 20h16')}</a>${extra}</div>`;
   const wireCommon = () => {
-    $('[data-vs]', pane).onclick = () => openVSCode(scope, f.path);
     $('[data-del]', pane).onclick = async () => { if (!confirm(`Delete ${f.name}? It is moved to the .trash folder.`)) return; await api(`/api/fs/trash?scope=${enc(scope)}&path=${enc(f.path)}`, { body: {} }); App.dirty = false; location.hash = opts.href(f.path.split('/').slice(0, -1).join('/')); };
     $('[data-ren]', pane).onclick = () => modal({ title: 'Rename or move', ok: 'Rename', body: `<div class="field"><label for="rn">New path</label><input id="rn" name="p" value="${esc(f.path)}"></div>`,
       onOk: async fm => { const to = fm.p.value.trim(); if (!to || to === f.path) return; await api(`/api/fs/rename?scope=${enc(scope)}`, { body: { from: f.path, to } }); App.dirty = false; location.hash = opts.href(to); } });

@@ -67,13 +67,14 @@ This is every requirement for Project Workspace, in the order it was raised. It 
 |---|---|---|---|
 | B30 | Folders: the project says where a feature or an MCP saves (`folder:` in project.yaml); the same folder is shared; Files and Scripts use the project's own folder | 🚧 built for 1.0.3, not released — docs/plans/FOLDERS.md | |
 | B31 | A `.gitignore` in every new project (blank, from a template, example projects): chats, deleted items, the Version Control copy and personal Claude settings stay out of Git; never changed afterwards | 🚧 built for 1.0.3, not released — docs/plans/GITIGNORE.md | #124 |
+| B32 | Editor: Monaco (the editor part of VS Code) packed into the app replaces the VS Code tab — switch Project / Files, file list and editor, maximize, two files side by side; the buttons "Open in VS Code" are gone | 🚧 built for 1.0.3, not released — docs/plans/EDITOR.md | |
 | W1 | Project overview page (counts, coming up, open tasks, recent changes) | ✅ — from 1.0.3 as blocks of the dashboard (B26a) | #18 |
 | W2 | Paste and drop pictures into wiki pages | ✅ | #20 |
 | W3 | Links between features + "mentioned in" | ✅ | #19 |
 | W4 | Explorer to view all files of the projects (and the whole workspace) | ✅ | #22 |
-| W5 | Open projects and files in VS Code | ✅ | #21 |
-| W6 | Full VS Code inside the app (browser VS Code via `code serve-web`, or code-server / OpenVSCode Server) | ✅ | #24 |
-| W6b | VS Code tab: focused layout with just explorer and editor | 📋 | #62 |
+| W5 | Open projects and files in VS Code | ✅ until 1.0.2 — taken out in 1.0.3 (B32) | #21 |
+| W6 | Full VS Code inside the app (browser VS Code via `code serve-web`, or code-server / OpenVSCode Server) | ✅ until 1.0.2 — replaced by the Editor in 1.0.3 (B32) | #24 |
+| W6b | VS Code tab: focused layout with just explorer and editor | ❌ dropped with the VS Code tab (B32) | #62 |
 | W6c | VS Code tab opens the editor by itself (no button), shows "VS Code is starting…", only the editor; "VS Code is not installed" with download link — plan [plans/VSCODE.md](plans/VSCODE.md); starts reliably (no black window, no "port in use", #104) | ✅ built and tested; release with 1.0 (moved from 1.0.1, maintainer's decision 2026-11-24) | |
 | W6a | VS Code tab must work without changing browser settings (served through the app's own address) | ✅ checked on a runner (Chromium + Electron) · to re-test on Windows | #30, #33, #34, #57 |
 | W7 | Collapsible left sidebar | ✅ | #15 |

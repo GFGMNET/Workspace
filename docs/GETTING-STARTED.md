@@ -10,7 +10,7 @@ You need:
 |---|---|---|
 | **Windows 11** or **Linux (x64)** | runs the workspace | — |
 | Claude CLI *(optional)* | the Chat tab and Claude integration | https://docs.claude.com/en/docs/claude-code |
-| VS Code *(optional)* | the VS Code tab and buttons | https://code.visualstudio.com |
+| VS Code *(optional, only until 1.0.2)* | the VS Code tab and buttons | https://code.visualstudio.com |
 
 **Windows 11:** download `workspace-v…-windows-x64.zip` from the [latest release](https://github.com/GFGMNET/Workspace/releases/latest) and unzip it anywhere, for example `C:\Workspace` or a folder in OneDrive. It contains **Workspace.exe**.
 
@@ -110,10 +110,11 @@ The layouts you can use are:
 
    The home page shows the exact command for your folder.
 
-## 8. Use VS Code
+## 8. Edit the files
 
-- **VS Code** button in a project, or **Open in VS Code** on a file: opens it in your installed VS Code.
-- **VS Code tab:** the full VS Code inside the app. It starts by itself when you open the tab; the first start downloads its web part once and needs internet that time.
+- **Files** (the switch **Project / Files** at the top right of a project, since 1.0.3): every file of the project with the
+  editor that is part of the app — two files side by side, maximize, search and replace. Nothing to install.
+- Until 1.0.2 this was the **VS Code tab** and the buttons **Open in VS Code** (they needed VS Code installed). They are gone in 1.0.3.
 - **Explorer tab:** every file of the project, with a built-in code editor.
 - **Scripts feature:** PowerShell, batch, Bash, Python, … with templates.
 

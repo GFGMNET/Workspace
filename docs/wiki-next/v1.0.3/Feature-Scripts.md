@@ -1,11 +1,10 @@
 # Scripts
 
-Script files with a code editor: syntax colours, line numbers, Tab indents, Ctrl+S saves. **+ Script** starts from a template; **Open in VS Code** opens a script in the full VS Code.
+Script files with a code editor: syntax colours, line numbers, Tab indents, Ctrl+S saves. **+ Script** starts from a template. For the bigger editor — two scripts side by side, maximize, search and replace — use **Files** of the switch at the top right of the project ([[Editor]]).
 
 ## What you need
 
-- Nothing extra for the editor.
-- For **Open in VS Code**: VS Code installed.
+- Nothing extra.
 
 | | |
 |---|---|
@@ -32,7 +31,7 @@ This is the starter definition. Change it under **Features** in the app, or in t
 
 ```yaml
 # Scripts with a code editor (PowerShell, batch, Bash, Python, ...). Each script is a normal file;
-# "Open in VS Code" opens it in the full editor.
+# the switch Project / Files at the top right opens the bigger editor.
 name: Scripts
 icon: terminal
 stores: files
@@ -57,7 +56,7 @@ Every setting can also be set **for one project only**, under the feature key in
 
 **+ Script** asks for a name and a type and starts from a small template: PowerShell (`.ps1`), batch (`.bat`), Bash (`.sh`), Python (`.py`), JavaScript (`.js`), SQL (`.sql`), Markdown or text. Any other file name works too — the editor colours it by its extension.
 
-Running scripts from the app isn't built in; use the terminal in the **VS Code** tab.
+Running scripts from the app isn't built in; use a terminal of your computer in the project's folder.
 
 ## On disk
 

@@ -217,7 +217,7 @@ function renderTabs() {
   const tabs = [];
   if (p.meta.overview !== false) tabs.push(tab('_overview', `${icon('cards', 15)} Overview`));
   for (const f of p.features) tabs.push(tab(f.key, `${f.missing ? icon('warn', 14) : featureIcon(f.def, 15)} ${esc(f.def ? f.def.name : f.key)}${!f.missing && counts[f.key] != null && f.def.stores !== 'chat' ? ` <span class="n">${counts[f.key]}</span>` : ''}`, f.missing ? 'missing' : ''));
-  tabs.push(tab('_files', `${icon('folder', 15)} Explorer`), tab('_ide', `${icon('terminal', 15)} VS Code`));
+  tabs.push(tab('_files', `${icon('folder', 15)} Explorer`));
   // project.yaml lives in the gear (Manage) menu (#87); it shows as a tab only while it is open
   if (currentTab === '_yaml') tabs.push(tab('_yaml', `<span class="mono" style="font-size:12.5px">project.yaml</span>`));
   // tabs the user switched off for this project (hide_tabs: in project.yaml, #89); the open tab always stays
@@ -248,8 +248,9 @@ function renderTabs() {
   }
 }
 // ---------- choose the tabs per project (#89) ----------
-// Saved as  hide_tabs: [key, …]  in project.yaml (feature keys, plus overview, explorer, vscode).
-const TAB_NAME = { _overview: 'overview', _files: 'explorer', _ide: 'vscode' };
+// Saved as  hide_tabs: [key, …]  in project.yaml (feature keys, plus overview, explorer). `vscode` from before 1.0.3 is
+// ignored: the VS Code tab is gone, the Editor replaces it (plan EDITOR).
+const TAB_NAME = { _overview: 'overview', _files: 'explorer' };
 const tabKeyName = k => TAB_NAME[k] || k;
 function hiddenTabs(p) { const h = p.meta.hide_tabs; return (Array.isArray(h) ? h : h ? [h] : []).map(x => String(x).toLowerCase()); }
 function setHideTabs(yaml, keys) {
@@ -286,29 +287,35 @@ function chooseTabs(btn, tabs) {
   box.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
   const first = $('input', box); if (first) first.focus();
 }
+const lastProjectTab = {};   // where "Project" of the switch Project / Files goes back to
 let tabsResize; window.addEventListener('resize', () => { clearTimeout(tabsResize); tabsResize = setTimeout(renderTabs, 150); });
 async function renderProject(tab, sub, query) {
   const p = S.project;
   if (!tab) { tab = p.meta.overview !== false ? '_overview' : p.features.length ? p.features[0].key : '_yaml'; history.replaceState(null, '', projectHref(tab)); }
+  if (tab === '_ide') { tab = '_editor'; history.replaceState(null, '', projectHref(tab)); }   // old links to the VS Code tab
+  const editing = tab === '_editor';                 // the switch Project / Files (plan EDITOR): Files is the Editor
+  if (!editing) lastProjectTab[p.slug] = location.hash;
   currentTab = tab;
   $('#main').innerHTML = `<div class="wrap">
     <div class="phead">${menuBtn}${avatar(p.name, p.meta.icon, p.meta.color, p.slug)}
       <div class="title"><h1>${esc(p.name)}</h1><div class="muted small">${esc(p.meta.description || '')}</div>${p.external ? `<div class="faint small" title="location: in project.yaml">${icon('folder', 12)} <span class="mono">${esc(p.path)}</span></div>` : ''}
         ${(Array.isArray(p.meta.tags) && p.meta.tags.length) || p.meta.status ? `<div class="chips" style="margin-top:6px">${(p.meta.tags || []).map(t => `<span class="chip accent">#${esc(t)}</span>`).join('')}${p.meta.status ? `<span class="chip">${esc(p.meta.status)}</span>` : ''}</div>` : ''}</div>
+      <div class="seg pswitch" role="group" aria-label="Project or its files"><button type="button" data-pview="project" class="${editing ? '' : 'on'}" aria-pressed="${!editing}">Project</button><button type="button" data-pview="files" class="${editing ? 'on' : ''}" aria-pressed="${editing}">Files</button></div>
       <button class="btn ghost icon-btn" type="button" data-manage title="Manage project: project.yaml, rename, features, template, archive, delete" aria-label="Manage project">${icon('gear', 18)}</button></div>
     ${p.error ? `<div class="err" style="margin-top:12px" role="alert">project.yaml has an error: ${esc(p.error)}. <a href="${projectHref('_yaml')}">Open project.yaml</a> (also in the gear menu).</div>` : ''}
     ${!p.error && p.warning ? `<div class="note" style="margin-top:12px;background:var(--warn-bg)" role="status">${icon('warn', 14)} project.yaml: ${esc(p.warning)} <a href="${projectHref('_yaml')}">Open project.yaml</a></div>` : ''}
-    <div class="pbody"><div class="pside"><nav class="tabs" id="ptabs" role="tablist" aria-label="Features of ${esc(p.name)}"></nav>
+    <div class="pbody ${editing ? 'editing' : ''}"><div class="pside"><nav class="tabs" id="ptabs" role="tablist" aria-label="Features of ${esc(p.name)}"></nav>
       <button type="button" class="fcoll" data-fcoll aria-expanded="true"><span class="ar" aria-hidden="true">«</span><span class="txt">Collapse</span></button></div>
     <div class="pmain"><div id="fnote"></div><section id="fbody"></section></div></div></div>`;
   $('[data-manage]').onclick = () => manageProject(p);
+  $$('[data-pview]').forEach(b => b.onclick = () => { if ((b.dataset.pview === 'files') === editing) return; location.hash = b.dataset.pview === 'files' ? projectHref('_editor') : (lastProjectTab[p.slug] || projectHref('')); });
   $('[data-fcoll]').onclick = () => setFeaturesCollapsed(!document.documentElement.classList.contains('ftabs-collapsed'));
   setFeaturesCollapsed(document.documentElement.classList.contains('ftabs-collapsed'));
   renderTabs();
   const body = $('#fbody');
   if (tab === '_yaml') return renderProjectYaml(body);
   if (tab === '_overview') return renderOverview(body);
-  if (tab === '_ide') return renderIde(body);
+  if (editing) return renderEditor(body);
   if (tab === '_files') return explorer(body, { scope: 'p/' + p.slug, root: '', title: p.name, sub, query, href: x => projectHref('_files', x) });
   const f = p.features.find(x => x.key === tab);
   if (!f) { body.innerHTML = `<div class="err">“${esc(tab)}” is not in this project.</div>`; return; }
@@ -335,35 +342,6 @@ async function renderProject(tab, sub, query) {
   const view = VIEWS[f.def.layout] || VIEWS.pages;
   await view(ctx);
   fillIcons(body);
-}
-
-// Full VS Code (browser version) embedded for this project: it starts by itself when the tab is opened and only the
-// editor is shown (docs/plans/VSCODE.md, 1.0.0.5).
-const VSCODE_DOWNLOAD = 'https://code.visualstudio.com/download';
-const ideMissing = log => /not recognized as an internal or external command|: not found|command not found|cannot find|ENOENT/i.test((log || []).join('\n'));
-async function renderIde(body) {
-  const p = S.project;
-  let st = await api(`/api/projects/${enc(p.slug)}/ide`);
-  const show = s => {
-    const src = s.url.replace('{host}', location.hostname).replace('{folder}', s.folder); // normally a same-origin /ide/... address (proxied)
-    body.innerHTML = `<iframe class="ide ide-full" src="${esc(src)}" title="VS Code — ${esc(p.name)}" allow="clipboard-read; clipboard-write"></iframe>`;
-  };
-  if (st.running) return show(st);
-  body.innerHTML = `<div class="empty" data-ide-wait>${icon('terminal')} VS Code is starting…</div>`;
-  let r;
-  try { r = await api('/api/ide/start', { body: {} }); } catch (er) { r = { running: false, log: [er.message] }; }
-  if (!S.project || S.project.slug !== p.slug || !body.isConnected) return;   // the user left the tab meanwhile
-  if (r.running) { st = await api(`/api/projects/${enc(p.slug)}/ide`); return show(st); }
-  if (ideMissing(r.log)) {
-    body.innerHTML = `<div class="card" style="max-width:640px"><h2>${icon('warn')} VS Code is not installed</h2>
-      <p class="muted">The VS Code tab uses the VS Code installed on this computer.</p>
-      <a class="btn primary" href="${VSCODE_DOWNLOAD}" target="_blank" rel="noopener">Download VS Code</a></div>`;
-    return;
-  }
-  body.innerHTML = `<div class="card" style="max-width:760px"><h2>${icon('warn')} VS Code did not start</h2>
-    <pre class="code">${esc((r.log || []).join('\n') || 'No message.')}</pre>
-    <button class="btn" type="button" data-retry>Try again</button></div>`;
-  $('[data-retry]', body).onclick = () => renderIde(body);
 }
 
 // ---------- Help & wiki in the app (plan HELP) ----------
@@ -583,7 +561,7 @@ function manageProject(p) {
       <div class="mgsec"><b>project.yaml</b><span class="muted small">Which features this project has, and their settings.</span>
         <div><button class="btn" type="button" data-myaml><span class="mono" style="font-size:12.5px">project.yaml</span> — open and edit</button></div></div>
       <div class="mgsec"><b>Folder</b><span class="mono small" style="word-break:break-all">${esc(p.path)}</span>
-        <div class="row" style="gap:6px"><button class="btn sm" type="button" data-mpath>${icon('copy', 14)} Copy path</button><button class="btn sm" type="button" data-mcli>${icon('terminal', 14)} Copy Claude CLI command</button><button class="btn sm" type="button" data-mcode>${icon('terminal', 14)} Open in VS Code</button></div></div>
+        <div class="row" style="gap:6px"><button class="btn sm" type="button" data-mpath>${icon('copy', 14)} Copy path</button><button class="btn sm" type="button" data-mcli>${icon('terminal', 14)} Copy Claude CLI command</button></div></div>
       <div class="mgsec"><b>Features</b><div class="mgfeat">${p.features.map(f => `<div class="row"><span style="flex:1">${esc(f.def ? f.def.name : f.key)} <span class="mono faint small">${esc(f.key)}</span></span><button class="btn sm ghost danger" type="button" data-rmf="${esc(f.key)}">Remove</button></div>`).join('') || '<span class="faint small">None</span>'}</div>
         <span class="faint small">Removing a feature takes it out of project.yaml; its files stay in the folder.</span></div>
       <div class="mgsec"><b>Template</b><span class="muted small">Start new projects like this one: saves its project.yaml and, if you like, its pages, records and files.</span>
@@ -598,7 +576,6 @@ function manageProject(p) {
     } });
   const cli = S.info.platform === 'win32' ? `cd /d "${p.path}" && claude` : `cd "${p.path}" && claude`;
   $('[data-mpath]', m.el).onclick = () => copy(p.path); $('[data-mcli]', m.el).onclick = () => copy(cli);
-  $('[data-mcode]', m.el).onclick = () => openVSCode('p/' + p.slug, '');
   $$('[data-rmf]', m.el).forEach(b => b.onclick = async () => {
     if (!confirm(`Remove “${b.dataset.rmf}” from this project? Its files stay in the folder.`)) return;
     S.project = await api(`/api/projects/${enc(p.slug)}/features/${enc(b.dataset.rmf)}`, { method: 'DELETE' }); m.close(); await App.refreshProjects(); go('#/p/' + enc(p.slug)); toast('Feature removed');
@@ -900,8 +877,8 @@ function listen() {
       if (App.dirty || $('#overlay .modal-bg')) return; // never disturb someone editing
       if (ev.type === 'project' && S.project && S.project.slug === ev.slug) {
         S.project = await api(`/api/projects/${enc(ev.slug)}`).catch(() => S.project);
-        // the VS Code tab stays as it is: rebuilding it reloads the editor (black window) and starts VS Code a second time (#102)
-        if (document.querySelector('iframe.ide, [data-ide-wait]')) return;
+        // the Editor stays as it is (open files, cursor): only its file list is read again
+        if (document.querySelector('[data-editor]')) { if (ED.refreshTree) ED.refreshTree(); return; }
         route();
       }
       else if (ev.type === 'features' && location.hash.startsWith('#/features')) route();

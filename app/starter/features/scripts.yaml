@@ -1,5 +1,5 @@
 # Scripts with a code editor (PowerShell, batch, Bash, Python, ...). Each script is a normal file;
-# "Open in VS Code" opens it in the full editor.
+# the switch Project / Files at the top right of a project opens the bigger editor.
 name: Scripts
 version: 2
 # the project's own folder (since 1.0.3); a project can name another one with folder: in project.yaml

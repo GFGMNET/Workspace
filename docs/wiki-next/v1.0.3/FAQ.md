@@ -31,7 +31,7 @@ Not supported:
 - ARM computers (e.g. Raspberry Pi, Windows on ARM)
 - Older Linux, e.g. Ubuntu 22.04, Linux Mint 21, Debian 12 — Workspace does not start there, also not `workspace-server`
 
-Optional: internet and the Claude CLI for the chat; VS Code for the VS Code tab.
+Optional: internet and the Claude CLI for the chat.
 
 ### Do I need a database or a server?
 No. The program runs a small local app on your PC (`localhost`), and everything is files in `data/`.
@@ -46,7 +46,7 @@ Each person runs Workspace on their own PC. You **can** put the `data` folder on
 Real teamwork is not built in. Want it? Vote for it: [Working together in a shared folder](https://github.com/GFGMNET/Workspace/issues/122).
 
 ### Does it need internet?
-No, except for the Claude chat, the first start of the in-app VS Code, MCP servers that are online, the Issues tab with github.com, and the weekly update check (which simply fails quietly when offline). The help (**Help & wiki** in the side bar) works offline. LM Studio, ComfyUI, Forgejo, GLPI and Version Control only need your own network, if they run on another PC.
+No, except for the Claude chat, MCP servers that are online, the Issues tab with github.com, and the weekly update check (which simply fails quietly when offline). The help (**Help & wiki** in the side bar) works offline. LM Studio, ComfyUI, Forgejo, GLPI and Version Control only need your own network, if they run on another PC.
 
 ### How do I get new versions?
 The app tells you: once a week it checks GitHub and shows *Version X is available* with an **Update now** button. See [[Data and Updates|Data-and-Updates]].
@@ -141,35 +141,23 @@ One with **tool support** (the hammer symbol in LM Studio), e.g. a Qwen Coder mo
 ### Can I use LM Studio on another computer in my network?
 Yes: put that computer's address in `url:` (e.g. `http://192.168.1.20:1234`). LM Studio has **no password** — do this only in your own network.
 
-## VS Code
+## Editor
+
+### Where is the VS Code tab?
+Gone since 1.0.3. The switch **Project / Files** at the top right of a project replaces it: **Files** shows every file of the
+project with an editor that is part of the app — see [[Editor and Explorer|Editor]]. The buttons **Open in VS Code** are gone too.
 
 ### Do I need VS Code installed?
-Yes — for the **Open in VS Code** button and for the **VS Code tab**. Download: https://code.visualstudio.com
+No. The editor is packed into the app and works without internet.
 
-### What is the difference between "Open in VS Code" and the VS Code tab?
-**Open in VS Code** (gear icon → Manage) opens the project in your normal VS Code window. The **VS Code tab** shows VS Code inside the app, opened on the project — with extensions, terminal and Git.
+### What can the editor not do that the VS Code tab could?
+It has no terminal, no extensions and no Git panel. Use a terminal of your computer in the project's folder for that.
 
-### The VS Code button does nothing
-The `code` command isn't on the PATH. Reinstall VS Code with *Add to PATH*, or set `VSCODE_COMMAND`.
+### Can I work on two files at the same time?
+Yes: the button with the two halves next to **Save** opens a second file beside the first.
 
-### The VS Code tab stays blank
-VS Code needs internet the first time it starts (it downloads its web part once). If it says *VS Code is not installed*, install it from the link shown.
-
-### The VS Code tab is slow the first time
-The first start downloads VS Code's web part once (needs internet, about 10–40 seconds). After that it starts in a few seconds.
-
-### "VS Code did not start" or a black window
-1. Wait a moment — the tab says *VS Code is starting…* while it starts.
-2. Switch to another tab and back to the VS Code tab.
-3. Still nothing: close Workspace completely (tray → Quit) and start it again.
-4. Another program may use port 8740. Close it, or change the port in `data/settings.yaml` (`ide:` → `port:`).
-5. Still not working: report a bug ([[Known bugs|Known-bugs]] first).
-
-### Can others reach my VS Code tab?
-No. VS Code runs only on your own computer (`127.0.0.1`) with a secret access token, and the app shows it through its own address. Other computers and other websites can't reach it.
-
-### Can I use code-server instead of VS Code?
-Yes, or OpenVSCode Server. Change `ide:` in `data/settings.yaml` — the example is on [[VS Code and Explorer|VS-Code-and-Explorer]].
+### My old project has `hide_tabs: [vscode]`
+It does nothing any more. You can delete the word.
 
 ## Files & YAML
 
@@ -181,7 +169,7 @@ It has a YAML error; the message names the line. A common cause is indentation: 
 
 
 ### Can I put a project on Git?
-Yes. A project is a normal folder (`data/projects/<name>/`). Open the project's **VS Code tab** (Source Control on the left) or a terminal in the project folder, set up Git, commit and push. Only one project folder — never the whole `data` folder.
+Yes. A project is a normal folder (`data/projects/<name>/`). Open a terminal of your computer in the project folder (**Manage** → *Copy path*), set up Git, commit and push. Only one project folder — never the whole `data` folder.
 
 Your secrets are never in the project folder (only placeholders like `${PW_SECRET_…}`). Your chats and deleted items should stay out. **A project made with 1.0.3 or later already has a `.gitignore` file for that** (the name starts with a dot, so on Linux it is hidden). The app writes it once when the project is created and never changes it afterwards; a project with `location:` gets none. For an older project, save this as `.gitignore` in the project folder:
 

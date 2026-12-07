@@ -54,3 +54,4 @@ jobs:
         run: |
           node tests/ui/layout.test.js
           node tests/ui/search.test.js
+          node tests/ui/editor.test.js
