@@ -81,6 +81,8 @@ impl Workspace {
             let _ = fs::remove_file(dest.join("template.json"));
         }
         write_text(&dest.join("project.yaml"), &with_nl(&text))?;
+        // plan GITIGNORE: every new project gets a .gitignore; a project with location: lives in a folder that is not ours
+        if !data.contains_key("location") { w::write_project_gitignore(&dest); }
         self.sync_project(&slug)
     }
     pub fn save_project_yaml(&self, slug: &str, text: &str) -> Result<Project> {

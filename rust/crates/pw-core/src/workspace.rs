@@ -300,6 +300,9 @@ impl Workspace {
         for name in self.list_examples() {
             let slug = crate::items::unique_name(&self.projects_dir(), &name, "");
             if copy_dir(&self.starter_dir().join("examples").join(&name), &self.projects_dir().join(&slug)).is_ok() {
+                let dest = self.projects_dir().join(&slug);
+                let has_location = fs::read_to_string(dest.join("project.yaml")).map(|t| t.lines().any(|l| l.starts_with("location:"))).unwrap_or(false);
+                if !has_location { write_project_gitignore(&dest); }
                 let _ = self.sync_project(&slug);
                 added.push(slug);
             }
@@ -536,6 +539,15 @@ pub(crate) fn latest_mtime(dir: &Path, depth: usize) -> f64 {
         if p.is_dir() { if depth < 3 { m = m.max(latest_mtime(&p, depth + 1)); } } else { m = m.max(mtime_ms(&p)); }
     }
     m
+}
+/// The `.gitignore` every new project gets (plan GITIGNORE, #124): a project put on Git leaves out the chats, deleted
+/// items, the Version Control copy and personal settings. Comments stand on their own lines — behind a name Git reads
+/// them as part of the name.
+pub(crate) const PROJECT_GITIGNORE: &str = "# Workspace project — what should not go to Git\n# your Claude conversations\nchats/\n# deleted items\n.trash/\n# local Git copy of the Version Control tab\n.version-control/\n# personal Claude CLI settings\n.claude/settings.local.json\n# system junk\nThumbs.db\ndesktop.ini\n.DS_Store\n";
+/// Written once, when a project is created. A `.gitignore` that is already there is never changed.
+pub(crate) fn write_project_gitignore(dir: &Path) {
+    let f = dir.join(".gitignore");
+    if !f.exists() { let _ = fs::write(&f, PROJECT_GITIGNORE); }
 }
 pub(crate) fn copy_dir(from: &Path, to: &Path) -> std::io::Result<()> {
     fs::create_dir_all(to)?;
