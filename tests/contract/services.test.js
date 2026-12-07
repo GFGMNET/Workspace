@@ -126,6 +126,13 @@ test('VS Code: start, status with a URL under /ide, proxy passes the token, redi
   fs.writeFileSync(sf, fs.readFileSync(sf, 'utf8').replace(/^(\s*url:).*$/m, '$1 {base}/?tkn={token}&folder={folder}'));
   assert.match((await s.api('GET', '/api/ide')).body.url, /^\/ide\/\?tkn=/);
   assert.equal((await s.api('POST', '/api/ide/stop', { body: {} })).status, 200);
+  // the VS Code the app started is really stopped — and only that (#131: on Linux the stop reached every program of the
+  // user, or nothing at all)
+  let after;
+  for (let i = 0; i < 50; i++) { after = (await s.api('GET', '/api/ide')).body; if (!after.running && !after.managed) break; await new Promise(r => setTimeout(r, 100)); }
+  assert.equal(after.running, false, 'VS Code is stopped');
+  assert.equal(after.managed, false);
+  assert.equal((await s.api('GET', '/api/info')).status, 200, 'the app itself keeps running');
 });
 
 test('workspace MCP server: initialize, list tools, call one', async () => {

@@ -221,10 +221,15 @@ pub fn stop() -> Value {
         { use std::os::windows::process::CommandExt; c.creation_flags(0x0800_0000); }
         let _ = c.status();
     } else {
-        let _ = std::process::Command::new("kill").args(["-TERM", &format!("-{pid}")]).stdout(Stdio::null()).stderr(Stdio::null()).status();
+        let _ = std::process::Command::new("kill").args(stop_args(pid)).stdout(Stdio::null()).stderr(Stdio::null()).status();
     }
     json!({ "ok": true })
 }
+/// What the system's `kill` is given to end the group of the VS Code the app started (not on Windows).
+/// The `--` before the number is needed: without it the `kill` of many systems (procps before 4.0.5, e.g. Ubuntu 24.04)
+/// reads only the first digit of a negative number — "-12345" became -1, which is every program of the user, and
+/// "-2345" became a group that doesn't exist, so VS Code kept running (#131).
+fn stop_args(pid: u32) -> [String; 4] { ["-s".to_string(), "TERM".to_string(), "--".to_string(), format!("-{pid}")] }
 
 // ---------- reverse proxy ----------
 pub fn is_ide_path(base: &str, path: &str) -> bool { path == base || path.starts_with(&format!("{base}/")) }
@@ -335,4 +340,16 @@ async fn upgrade(mut req: Request<Body>, s: &Settings, tkn: &str, pq: &str, app:
         }
     });
     res
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn stopping_names_the_whole_group_after_two_dashes() {
+        // "--" must stand before the negative number, see stop_args (#131)
+        assert_eq!(stop_args(12345), ["-s", "TERM", "--", "-12345"]);
+        assert_eq!(stop_args(2345), ["-s", "TERM", "--", "-2345"]);
+    }
 }

@@ -1,6 +1,6 @@
 # Plan: MCPs for programs: from YAML files
 
-**Released in 1.0.2** (4 Dec 2026) · was **Ready 2 Deploy** (approved by the maintainer 2026-12-01) — issue #128. An upgrade of the MCPs for programs
+**Released in 1.0.2** (7 Dec 2026) · was **Ready 2 Deploy** (approved by the maintainer 2026-12-01) — issue #128. An upgrade of the MCPs for programs
 (plans [BLENDER](BLENDER.md), [UNITY](UNITY.md), [UNREAL](UNREAL.md), [GODOT](GODOT.md), [OPENSCAD](OPENSCAD.md), [FREECAD](FREECAD.md))
 and of the feature "MCP".
 

@@ -1,6 +1,6 @@
 # Plan: Higgsfield
 
-**Released in 1.0.2** (4 Dec 2026) · was **Ready 2 Deploy** (approved by the maintainer 2026-12-01).
+**Released in 1.0.2** (7 Dec 2026) · was **Ready 2 Deploy** (approved by the maintainer 2026-12-01).
 
 ## 1) Name
 

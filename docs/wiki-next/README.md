@@ -10,4 +10,4 @@ is **not released yet** wait here, so they don't go online too early (maintainer
 
 Edit wiki text for a coming version here, not in `docs/wiki/`.
 
-1.0.1 is out (26 Nov 2026) and 1.0.2 is out (4 Dec 2026): their pages are in `docs/wiki/`. Nothing is waiting here now.
+1.0.1 is out (26 Nov 2026) and 1.0.2 is out (7 Dec 2026): their pages are in `docs/wiki/`. Nothing is waiting here now.

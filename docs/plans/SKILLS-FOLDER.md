@@ -1,6 +1,6 @@
 # Plan: Skills: from the Skills folder
 
-**Released in 1.0.2** (4 Dec 2026) · was **Ready 2 Deploy** (approved by the maintainer on 1 Dec 2026: "Skill is approved") — issue #129. An upgrade of the feature
+**Released in 1.0.2** (7 Dec 2026) · was **Ready 2 Deploy** (approved by the maintainer on 1 Dec 2026: "Skill is approved") — issue #129. An upgrade of the feature
 Skills, done like the MCP rework (plan [MCPs for programs: from YAML files](MCP-YAML.md)).
 
 ## 1) Name
