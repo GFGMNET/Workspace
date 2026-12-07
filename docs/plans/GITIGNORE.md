@@ -1,6 +1,6 @@
 # Plan: A .gitignore in every new project
 
-**Draft** (7 Dec 2026) — open points answered; not checked yet, not approved, nothing is built. From the vote idea #124.
+**Draft** (7 Dec 2026) — checked, waiting for the maintainer's approval. Nothing is built. From the vote idea #124.
 
 ## 1) Name
 
@@ -12,13 +12,17 @@ A .gitignore in every new project
 
 ## 3) Feasible? Checked per function, with the result
 
-Not checked yet. The check is being written (`docs/plans/checks/gitignore-check.js`); the result comes here.
+Checked with a real Git, and with the 1.0 app server and a data folder like a real one, on Windows and Linux.
+Check: `docs/plans/checks/gitignore-check.js` — GitHub Actions "Plan checks", plan = gitignore (run 47833686816,
+7 Dec 2026: 18 steps on each system, none failed). The app's part was checked with the change of steps 1 and 2 in
+part 8c, which is on the branch `check/gitignore`, not on `main`.
 
-- Every new project gets a ready `.gitignore` file automatically, also the example projects and a project made from a template — **not checked**
-- With it, a project put on Git leaves out the chats, deleted items and personal settings — **not checked**
-- A `.gitignore` that is already there is never changed; existing projects get nothing — **not checked**
+- Every new project gets a ready `.gitignore` file automatically, also the example projects and a project made from a template — **OK**
+- With it, a project put on Git leaves out the chats, deleted items and personal settings (and the old FAQ template did not) — **OK**
+- A `.gitignore` that is already there is never changed; existing projects get nothing; a project with `location:` gets none — **OK**
+  (a template does not carry a `.gitignore` today, so "already there" was checked with a file the user changed, and one he deleted)
 
-Checked: 0 · Failed: 0 · Unchecked: 3
+Checked: 3 · Failed: 0 · Unchecked: 0
 
 ## 4) Description
 
