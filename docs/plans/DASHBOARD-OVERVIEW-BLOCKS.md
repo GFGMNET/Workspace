@@ -1,6 +1,6 @@
 # Plan: Dashboard: the old Overview parts as blocks
 
-**Draft** (7 Dec 2026) — not approved, nothing is built. An upgrade of the feature Dashboard (plan [Dashboard](DASHBOARD.md), released in 1.0.1).
+**Draft** (7 Dec 2026) — checked, waiting for the maintainer's approval. Nothing is built. An upgrade of the feature Dashboard (plan [Dashboard](DASHBOARD.md), released in 1.0.1).
 
 ## 1) Name
 
@@ -12,15 +12,22 @@ Dashboard: the old Overview parts as blocks
 
 ## 3) Feasible? Checked per function, with the result
 
-Not checked yet. The check is being written (`docs/plans/checks/dashboard-overview-blocks-check.js`); the result comes here.
+Checked on a test page with the app's real styles, in Chromium and WebKit, and with the 1.0 app server and the example
+projects, on Windows and Linux. Check: `docs/plans/checks/dashboard-overview-blocks-check.js` — GitHub Actions
+"Plan checks", plan = dashboard-overview-blocks (run 47824540133, 7 Dec 2026: 57 steps on each system, none failed).
+Saving was checked with the small change of step 4 in part 8c, which is on the branch `check/dashboard-overview-blocks`,
+not on `main`.
 
-- The four old parts are in the drop-down of "Add block" — **not checked**
-- Each one looks and works exactly as it does today — **not checked**
-- They are added, moved, resized and removed like every block — **not checked**
-- They are saved with the dashboard and loaded again — **not checked**
-- The old dashboard is gone from the Overview; the dashboard is empty by default — **not checked**
+- The four old parts are in the drop-down of "Add block" — **OK**
+- Each one looks and works exactly as it does today (same entries, same texts, same links; no settings) — **OK**
+- They are added, moved, resized and removed like every block — **OK**
+- They are saved with the dashboard and loaded again; a feature block next to them works as before — **OK**
+- The old dashboard is gone from the Overview; the dashboard is empty by default — **OK** on the test page (the app's own screen is changed only when it is built)
 
-Checked: 0 · Failed: 0 · Unchecked: 5
+Checked: 5 · Failed: 0 · Unchecked: 0
+
+Pictures from the test page: the window "Add block" — [dashboard-overview-add.png](img/dashboard-overview-add.png);
+the Overview with the four parts and one feature block — [dashboard-overview-blocks.png](img/dashboard-overview-blocks.png).
 
 ## 4) Description
 
@@ -115,7 +122,7 @@ A feature can't be called `overview` (it is a project setting), so nothing can c
 |---|---|
 | 1 | Overview tab (`app/public/app.js`, `renderOverview`): the tiles and the three lists are no longer drawn below the dashboard (decision 1). The small line about `overview: false` stays (decision 6). |
 | 2 | "Add block": the list **What** gets the four entries above the project's features; for them the fields Show as, Filter and How many are not shown (decisions 2, 3). |
-| 3 | A block of an old part is drawn with the same code and the same data as the old part (decision 3). Size when added: Tiles 4 wide and 2 high, the lists 2 wide and 3 high (Claude's choice); it can be changed like every block (decision 4). |
+| 3 | A block of an old part is drawn with the same code and the same data as the old part (decision 3). Size when added: Tiles 4 wide and 2 high (3 high with more than 6 features), the lists 2 wide and 3 high (Claude's choice); it can be changed like every block (decision 4). |
 | 4 | Saving (`set_dashboard` in `rust/crates/pw-core/src/projects.rs`): a block `what: overview` with `show:` one of the four is accepted; everything else as before. |
 | 5 | Two new style rules at the end of `app.css` (the content of such a block scrolls inside it — risk 4). No existing rule changes. |
 | 6 | Contract test in `tests/contract/dashboard.test.js`; tests of risk 3 looked at. |
