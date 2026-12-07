@@ -1,6 +1,6 @@
 # Plan: Dashboard: the old Overview parts as blocks
 
-**Draft** (7 Dec 2026) — checked, waiting for the maintainer's approval. Nothing is built. An upgrade of the feature Dashboard (plan [Dashboard](DASHBOARD.md), released in 1.0.1).
+**Ready 2 Deploy** (approved by the maintainer on 7 Dec 2026: "yes ready 2 deploy"). An upgrade of the feature Dashboard (plan [Dashboard](DASHBOARD.md), released in 1.0.1).
 
 ## 1) Name
 
