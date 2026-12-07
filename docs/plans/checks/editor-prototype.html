@@ -55,8 +55,9 @@ function drawPanes() {
     <div class="edhost" data-host></div></div>`).join('');
   panes.forEach((p, i) => {
     const el = $(`[data-pane="${i}"]`);
-    p.editor = monaco.editor.create($('[data-host]', el), { model: p.model || null, automaticLayout: true, fontSize: 13, minimap: { enabled: true }, scrollBeyondLastLine: false, theme: matchMedia('(prefers-color-scheme: dark)').matches ? 'vs-dark' : 'vs' });
-    p.editor.onDidChangeModelContent(() => { p.dirty = p.model.getValue() !== p.saved; $('[data-dirty]', el).textContent = p.dirty ? '· changed' : ''; });
+    // Monaco draws nothing without a text: a side with no file open gets an empty one
+    p.editor = monaco.editor.create($('[data-host]', el), { model: p.model || monaco.editor.createModel('', 'plaintext'), readOnly: !p.model, automaticLayout: true, fontSize: 13, minimap: { enabled: true }, scrollBeyondLastLine: false, theme: matchMedia('(prefers-color-scheme: dark)').matches ? 'vs-dark' : 'vs' });
+    p.editor.onDidChangeModelContent(() => { if (!p.model) return; p.dirty = p.model.getValue() !== p.saved; $('[data-dirty]', el).textContent = p.dirty ? '· changed' : ''; });
     p.editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.KeyS, () => save(i));
     el.addEventListener('pointerdown', () => { if (active !== i) { active = i; $$('.edpane').forEach((x, k) => x.classList.toggle('active', k === i && panes.length > 1)); } }, true);
     el.ondragover = e => e.preventDefault();
@@ -76,9 +77,9 @@ function split(on) {
 }
 async function openFile(path, i) {
   const f = await api(`/api/fs/file?scope=${enc(scope)}&path=${enc(path)}`);
-  const p = panes[i]; if (p.model) p.model.dispose();
+  const p = panes[i];
   p.path = path; p.saved = f.content; p.dirty = false; p.model = monaco.editor.createModel(f.content, langOf(path));
-  p.editor.setModel(p.model);
+  const empty = p.editor.getModel(); p.editor.setModel(p.model); p.editor.updateOptions({ readOnly: false }); if (empty && empty !== p.model) empty.dispose();
   const el = $(`[data-pane="${i}"]`); $('[data-name]', el).textContent = path; $('[data-dirty]', el).textContent = '';
   drawTree();
 }
