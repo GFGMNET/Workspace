@@ -1,6 +1,6 @@
 # Plan: Folders: the project says where a feature saves
 
-**Draft** (7 Dec 2026) — no open points; not checked, not approved, nothing is built.
+**Draft** (7 Dec 2026) — one part added after the check (decision 10: the Scripts screen); that part is not checked yet. Not approved, nothing is built.
 
 ## 1) Name
 
@@ -12,16 +12,32 @@ Folders: the project says where a feature saves
 
 ## 3) Feasible? Checked per function, with the result
 
-Not checked yet. The check is not started; it is written when the maintainer says so.
+Checked with the 1.0 app server and a data folder like a real one, on Windows and Linux.
+Check: `docs/plans/checks/folders-check.js` — GitHub Actions "Plan checks", plan = folders (run 47840273161,
+7 Dec 2026: 32 steps on each system, **31 OK, 1 failed**). The app's part was checked with the changes of part 8c,
+which are on the branch `check/folders`, not on `main`.
 
-- Where a feature saves is written in `project.yaml` as `folder:` — for every kind of feature — **not checked**
-- Where an MCP saves is written in `project.yaml` as `folder:` too — **not checked**
-- Features and MCPs that name the same folder share it — **not checked**
-- Without `folder:` everything saves where it does today — **not checked**
-- Files shows the project's root folder — **not checked**
-- Scripts has no folder of its own — **not checked**
+- Where a feature saves is written in `project.yaml` as `folder:` — **OK** (all 16 built-in features that keep files; an entry of each kind — page, record, diagram, picture, file, script — lands in the named folder)
+- Where an MCP saves is written in `project.yaml` as `folder:` too — **OK** (also when it is added later; a folder outside the project is refused)
+- Features and MCPs that name the same folder share it — **OK**
+- Without `folder:` everything saves where it does today — **OK** (features, MCPs, ComfyUI)
+- Files shows the project's root folder — **OK** for new projects
+- Scripts has no folder of its own — **OK** for new projects
 
-Checked: 0 · Failed: 0 · Unchecked: 6
+**The failed step (existing projects):** the new Files and Scripts come as a new version of these built-in features. The
+app then keeps existing projects on the old version until the user clicks "Use the new version" — but only when the
+feature stands in `project.yaml` the way the app writes it (`files:` on a line of its own). A project where someone
+wrote `files: {}` by hand is **not** kept on the old version: after the update its Files tab shows the root folder at
+once. Nothing is moved or lost (checked), the files are still in `files/`. This gap is in the update of built-in
+features since 1.0.1 (`retarget` in `rust/crates/pw-core/src/builtin.rs`), not new in this plan. The maintainer, 7 Dec 2026:
+the check is passed; the release notes tell users to migrate (decision 9). The gap is not closed in this plan.
+
+- In the Scripts tab and the Files tab, files can be opened when the folder is the root folder — **not checked yet**.
+  Found on 7 Dec 2026 after the check, by trying the screens in Chrome with the old test server: with the root folder the
+  Scripts tab lists everything, but a click on a script does not open it (with its own folder, as today, it opens). The
+  check had only tested where things are stored, not the two screens. The repair is part of this plan (decision 10).
+
+Checked: 6 · Failed: 0 of the six functions, 1 step about existing projects · Unchecked: 1
 
 ## 4) Description
 
@@ -83,6 +99,8 @@ about Scripts was not needed: without a folder of its own it stores in the root 
 | 6 | Files shows the project's root folder, not a folder `files/` of its own. |
 | 7 | Scripts gets no folder of its own: its scripts are stored in the project's root folder. |
 | 8 | This plan changes only where things are stored. Nothing else about any feature is touched. |
+| 10 | The repair of the Scripts screen is part of this plan: with the root folder, a script must open in the Scripts tab as it does today (maintainer, 7 Dec 2026). |
+| 9 | The check counts as passed. Existing projects are not migrated by the app: the release notes say that the user has to move the `files` folder to the root folder, and the `scripts` folder inside the files folder (maintainer, 7 Dec 2026). For Scripts it does not matter whether he moves the folder or its content: the folder or its content must be inside the root folder, that is all. |
 
 ## 7) Risks
 
@@ -93,6 +111,7 @@ about Scripts was not needed: without a folder of its own it stores in the root 
 | 3 | When `folder:` is added or changed later, the files already saved stay in the old folder. | The app moves nothing; the wiki says to move them. |
 | 4 | Existing projects have their files in `files/` and their scripts in `scripts/`. After the change the Files tab shows the root, where `files/` and `scripts/` are two folders among the others. Nothing is lost, but it looks different. | Say it in the release notes. |
 | 5 | With Files on the root folder, the Files tab and the built-in Explorer tab show the same folder. | Only to know; no change to the Explorer in this plan. |
+| 6 | Found by the check: an existing project with `files: {}` or `scripts: {}` written by hand jumps to the new version at the update (see part 3). | Accepted by the maintainer (decision 9): not closed here; the release notes tell users to migrate. |
 
 ## 8) Detail workflow
 
@@ -128,8 +147,9 @@ mcp:
 | 1 | Normal features: `folder:` under the feature in `project.yaml` already decides the folder (see part 4). Nothing changes; the check proves it for every kind of feature, and a test keeps it that way. |
 | 2 | MCPs (`rust/crates/pw-server/src/chat.rs`, `rust/crates/pw-core/src/mcps.rs`): the folder for an MCP's results is the `folder:` of its entry under `mcp:`; without it, the MCP's name as today. The note the chat gives Claude names that folder. |
 | 3 | ComfyUI (`rust/crates/pw-server/src/comfyui.rs`): with `folder:` its pictures are saved in that folder. Without `folder:` nothing changes (today: the Gallery's album `KI_Pictures` if the project has a Gallery, else `comfyui/results/`) — decision 4. |
-| 4 | Files (decision 6): the built-in feature Files uses the project's root folder. Scripts (decision 7): the built-in feature Scripts uses the project's root folder too. Nothing else about the two tabs changes (decision 8). |
-| 4a | No screen changes. |
+| 4 | Files (decision 6) and Scripts (decision 7): the built-in feature files `app/starter/features/files.yaml` and `scripts.yaml` get `folder: .` (the project's root folder) and `version: 2`. Nothing in the program changes for this, and nothing else about the two tabs (decision 8). Existing projects keep the old version until the user switches ("Use the new version"). |
+| 4a | Scripts screen (`app/public/explorer.js`, the part for the layout `code`): repaired so that a file opens when the feature's folder is the root folder (decision 10). Nothing in the look changes. |
+| 4b | The check gets a screen part: in the Scripts tab and in the Files tab, with the root folder and with a folder of their own, a file is listed and opens. |
 | 5 | Contract tests for 1 to 3 (only the 1.0 app server). |
 | 6 | Docs for 1.0.3: wiki pages *Projects* (the line `folder:`), *Features*, *MCP*, *ComfyUI* in `docs/wiki-next/v1.0.3/`, DESIGN.md, REQUIREMENTS.md, release notes, `docs/readme-next/README.md`. |
 
