@@ -1,6 +1,6 @@
 # Plan: Folders: the project says where a feature saves
 
-**Draft** (7 Dec 2026) — one open point; not checked, not approved, nothing is built.
+**Draft** (7 Dec 2026) — no open points; not checked, not approved, nothing is built.
 
 ## 1) Name
 
@@ -68,12 +68,8 @@ their own, and the description for users.
 
 ## 5) Open points, only about this feature
 
-The maintainer confirmed the goal and the way an MCP's folder is written (his example); the other points Claude had
-asked were not needed. One point is open:
-
-| id | question | suggestion |
-|---|---|---|
-| 1 | Scripts has no folder of its own (decision 7): where do the scripts live then, and does the Scripts tab stay? | The tab stays and uses the project's root folder, like Files. |
+None (7 Dec 2026). The maintainer confirmed the goal and the way an MCP's folder is written (his example). The question
+about Scripts was not needed: without a folder of its own it stores in the root folder, and nothing else is touched.
 
 ## 6) Decisions, only about this feature
 
@@ -85,7 +81,8 @@ asked were not needed. One point is open:
 | 4 | Without `folder:` everything saves where it does today (maintainer, 7 Dec 2026: "yes" to this point) — except Files and Scripts, decisions 6 and 7. |
 | 5 | Version 1.0.3. |
 | 6 | Files shows the project's root folder, not a folder `files/` of its own. |
-| 7 | Scripts gets no folder of its own. |
+| 7 | Scripts gets no folder of its own: its scripts are stored in the project's root folder. |
+| 8 | This plan changes only where things are stored. Nothing else about any feature is touched. |
 
 ## 7) Risks
 
@@ -131,7 +128,7 @@ mcp:
 | 1 | Normal features: `folder:` under the feature in `project.yaml` already decides the folder (see part 4). Nothing changes; the check proves it for every kind of feature, and a test keeps it that way. |
 | 2 | MCPs (`rust/crates/pw-server/src/chat.rs`, `rust/crates/pw-core/src/mcps.rs`): the folder for an MCP's results is the `folder:` of its entry under `mcp:`; without it, the MCP's name as today. The note the chat gives Claude names that folder. |
 | 3 | ComfyUI (`rust/crates/pw-server/src/comfyui.rs`): with `folder:` its pictures are saved in that folder. Without `folder:` nothing changes (today: the Gallery's album `KI_Pictures` if the project has a Gallery, else `comfyui/results/`) — decision 4. |
-| 4 | Files (decision 6): the built-in feature Files uses the project's root folder. Scripts (decision 7): after open point 1. |
+| 4 | Files (decision 6): the built-in feature Files uses the project's root folder. Scripts (decision 7): the built-in feature Scripts uses the project's root folder too. Nothing else about the two tabs changes (decision 8). |
 | 4a | No screen changes. |
 | 5 | Contract tests for 1 to 3 (only the 1.0 app server). |
 | 6 | Docs for 1.0.3: wiki pages *Projects* (the line `folder:`), *Features*, *MCP*, *ComfyUI* in `docs/wiki-next/v1.0.3/`, DESIGN.md, REQUIREMENTS.md, release notes, `docs/readme-next/README.md`. |
