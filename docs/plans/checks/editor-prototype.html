@@ -34,6 +34,8 @@ const SPLIT = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" strok
 const MAX = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';
 let panes = [], active = 0, maximized = false, open = new Set();
 window.loaded = false; window.loadError = ''; window.stage = 'start';
+// Monaco stops its own background work with a "Canceled" notice when a text is closed; that is no error
+addEventListener('unhandledrejection', e => { if (e.reason && (e.reason.name === 'Canceled' || e.reason.message === 'Canceled')) e.preventDefault(); });
 
 // ---- the file list (the app's own route)
 async function drawTree() {
@@ -56,7 +58,7 @@ function drawPanes() {
   panes.forEach((p, i) => {
     const el = $(`[data-pane="${i}"]`);
     // Monaco draws nothing without a text: a side with no file open gets an empty one
-    p.editor = monaco.editor.create($('[data-host]', el), { model: p.model || monaco.editor.createModel('', 'plaintext'), readOnly: !p.model, automaticLayout: true, fontSize: 13, minimap: { enabled: true }, scrollBeyondLastLine: false, theme: matchMedia('(prefers-color-scheme: dark)').matches ? 'vs-dark' : 'vs' });
+    p.editor = monaco.editor.create($('[data-host]', el), { model: p.model || monaco.editor.createModel('', 'plaintext'), readOnly: !p.model, automaticLayout: true, fontSize: 13, minimap: { enabled: true }, dropIntoEditor: { enabled: false }, scrollBeyondLastLine: false, theme: matchMedia('(prefers-color-scheme: dark)').matches ? 'vs-dark' : 'vs' });
     p.editor.onDidChangeModelContent(() => { if (!p.model) return; p.dirty = p.model.getValue() !== p.saved; $('[data-dirty]', el).textContent = p.dirty ? '· changed' : ''; });
     p.editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.KeyS, () => save(i));
     el.addEventListener('pointerdown', () => { if (active !== i) { active = i; $$('.edpane').forEach((x, k) => x.classList.toggle('active', k === i && panes.length > 1)); } }, true);
@@ -95,6 +97,7 @@ $$('#view [data-view]').forEach(b => b.onclick = () => { $$('#view button').forE
 
 // ---- for the check
 window.state = () => ({ panes: panes.map(p => ({ path: p.path, dirty: p.dirty, lang: p.model ? p.model.getLanguageId() : '', value: p.model ? p.model.getValue() : '' })), active, maximized });
+window.find = i => panes[i].editor.getAction('actions.find').run();
 window.setValue = (i, text) => panes[i].editor.executeEdits('check', [{ range: panes[i].model.getFullModelRange(), text }]);
 
 (async () => {
