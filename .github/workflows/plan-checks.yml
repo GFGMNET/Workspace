@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       plan:
-        description: "Which plan to check: all, git-svn, vscode, signing, glpi, dashboard, comfyui, lmstudio, help, forgejo, builtin, layouts, skills, opengame, mcp-yaml, skills-folder, dashboard-overview-blocks, gitignore or folders"
+        description: "Which plan to check: all, git-svn, vscode, signing, glpi, dashboard, comfyui, lmstudio, help, forgejo, builtin, layouts, skills, opengame, mcp-yaml, skills-folder, dashboard-overview-blocks, gitignore, folders or editor"
         default: all
 
 permissions:
@@ -706,3 +706,45 @@ jobs:
           PW_INSTALL: ${{ github.workspace }}
           PW_SERVER_CMD: ${{ github.workspace }}/rust/target/release/workspace-server {port}
         run: node docs/plans/checks/folders-check.js
+
+  # Editor: Monaco replaces VS Code (1.0.3) — Monaco packed into a copy of the app's screens, opened from the 1.0 app
+  # server in Chromium and WebKit. Pictures of the run: the artifact editor-check.
+  editor:
+    if: inputs.plan == 'all' || inputs.plan == 'editor'
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-latest]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: rust
+      - name: Build the app server (1.0)
+        working-directory: rust
+        run: cargo build -p pw-server --release --locked
+      - name: Browsers (Chromium + WebKit) and Monaco
+        run: |
+          npm i --no-save --no-audit --no-fund playwright@1.49.1 monaco-editor@0.52.2 > /dev/null
+          if [ "$RUNNER_OS" = Linux ]; then npx playwright install --with-deps chromium webkit > /dev/null; else npx playwright install chromium webkit > /dev/null; fi
+      - name: Editor plan — Monaco loads packed in, file list, open, change, save, maximize, two files side by side
+        env:
+          PW_SERVER_CMD: ${{ github.workspace }}/rust/target/release/workspace-server {port}
+          MONACO_DIR: ${{ github.workspace }}/node_modules/monaco-editor/min
+          SHOT_DIR: ${{ runner.temp }}/editor-shots
+        run: |
+          mkdir -p "$SHOT_DIR"
+          node docs/plans/checks/editor-check.js
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: editor-check-${{ matrix.os }}
+          path: ${{ runner.temp }}/editor-shots
+          if-no-files-found: ignore
