@@ -46,7 +46,7 @@ that is **already over**. They are history, **not tasks**:
 
 **Still valid** for every version from now on: the release rule (complete beta → 5 test days → release, once 5 days later on a
 bug), urgent fixes with four numbers, the security gate, the plan rules, the bug/hiccup rules, the vote rules and everything
-under "Rules". The next open version is **1.0.2**.
+under "Rules". The next open version is **1.0.3**.
 
 ## Where things stand
 
@@ -77,7 +77,7 @@ under "Rules". The next open version is **1.0.2**.
 Nothing is scheduled. When the maintainer asks for something:
 
 1. **A new feature or an upgrade** → skill `write-plan` (functions from him, open points as questions, checks) → he approves
-   (*Ready 2 Deploy*) → skill `build-feature` → it goes into the open version (1.0.2) until he says "close 1.0.2"
+   (*Ready 2 Deploy*) → skill `build-feature` → it goes into the open version (1.0.3) until he says "close 1.0.3"
    → complete beta → 5 test days → release (rules in `CLAUDE.md`; skill `release`).
 2. **A bug** (he sets the label `bug`) → fix it in the next version; a serious one or a security hole → urgent fix version
    with four numbers (1.0.1.1) as soon as possible.
