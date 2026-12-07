@@ -12,13 +12,15 @@ Dashboard: the old Overview parts as blocks
 
 ## 3) Feasible? Checked per function, with the result
 
-Not checked yet. The check is written when the open points in part 5 are answered, because it depends on the answers.
+Not checked yet. The check is being written (`docs/plans/checks/dashboard-overview-blocks-check.js`); the result comes here.
 
-- The old dashboard is gone from the Overview — **not checked**
-- The four old parts can be chosen in the dynamic dashboard — **not checked**
-- The dynamic dashboard works as before and is empty by default — **not checked**
+- The four old parts are in the drop-down of "Add block" — **not checked**
+- Each one looks and works exactly as it does today — **not checked**
+- They are added, moved, resized and removed like every block — **not checked**
+- They are saved with the dashboard and loaded again — **not checked**
+- The old dashboard is gone from the Overview; the dashboard is empty by default — **not checked**
 
-Checked: 0 · Failed: 0 · Unchecked: 3
+Checked: 0 · Failed: 0 · Unchecked: 5
 
 ## 4) Description
 
@@ -27,13 +29,15 @@ The maintainer, 7 Dec 2026:
 - In 1.0.1 a dynamic dashboard for the project was added. This part is working.
 - Under Overview there is on top the new dashboard, which is empty by default (which is what he wanted), and below it the old dashboard.
 - Remove the old dashboard, but add the widgets which are in there, to be able to select them in the dynamic dashboard.
+- On the dynamic dashboard there is a drop-down: add an entry for every one of the old ones.
+- "I want them as they are, just in the dynamic section to add to the dashboard, nothing more." As they are now they have no filter.
 
 How Claude understood it (told to the maintainer the same day, his answer: "correct"):
 
-- Remove the old dashboard (all four parts) from the Overview.
-- Make these four selectable as blocks under "Add block" in the dynamic dashboard.
-- The dynamic dashboard stays as it is and is still empty by default.
-- After the update the Overview is empty in every project, also in existing ones, until someone adds blocks.
+1. The drop-down in "Add block" gets four entries: **Tiles**, **Coming up**, **Open tasks**, **Recently changed**.
+2. Each one looks and works exactly as it does today. No filter, no other settings.
+3. In the dashboard they can be added, moved, resized and removed like every block.
+4. The old dashboard below is removed. Nothing more.
 
 How it is today (read from the code, for comparison). The old dashboard below the new one has four parts:
 
@@ -44,31 +48,22 @@ How it is today (read from the code, for comparison). The old dashboard below th
 | Open tasks | cards of a kanban feature that are not in the last column, with status and owner (20 at most, with "20 of N") |
 | Recently changed | the 12 entries changed last, with the feature and how long ago |
 
-Below them is one small line: "This overview is built in. Hide it with overview: false in project.yaml."
-
 ## 5) Open points, only about this feature
 
-Each one has Claude's suggestion. None of them is decided.
-
-| id | question | suggestion |
-|---|---|---|
-| 1 | How are the four parts chosen in "Add block"? | The list **What** gets four more entries above the project's features: *Tiles*, *Coming up*, *Open tasks*, *Recently changed*. |
-| 2 | Tiles: one block with all tiles together, or something else? (One feature as a number is already possible today: What = the feature, Show as = Number.) | One block that shows all tiles together, as today. |
-| 3 | What do **Show as**, **Filter** and **How many** do for these four blocks? | Show as and Filter are not used for them. How many is used for the three lists. Coming up keeps the next 30 days. |
-| 4 | Which size does such a block have when it is added? | Tiles: 4 wide, 1 high. The three lists: 2 wide, 2 high. It can be changed like every block. |
-| 5 | The small line "This overview is built in. Hide it with overview: false in project.yaml." — does it stay? | It goes away with the old dashboard. `overview: false` still hides the tab. |
-| 6 | How is such a block written in `project.yaml`? | `what: overview` and `show: tiles`, `upcoming`, `open` or `recent`. A feature can't be called `overview`, so nothing can clash. |
-| 7 | The picture of the changed "Add block" window (plans show screens as pictures). | Claude makes it together with the check, after the answers above. |
+None. The maintainer answered them on 7 Dec 2026; they are decisions 1 to 6 now. Two points he left to Claude
+("makes no sense to ask"): how such a block is written in `project.yaml`, and the pictures — see part 8.
 
 ## 6) Decisions, only about this feature
 
 | id | decision |
 |---|---|
-| 1 | The old dashboard (all four parts) is removed from the Overview. |
-| 2 | The four parts can be selected as blocks in the dynamic dashboard. |
-| 3 | The dynamic dashboard stays as it is and is empty by default. |
-| 4 | After the update the Overview is empty in every project, also in existing ones, until someone adds blocks. |
-| 5 | Version 1.0.3. |
+| 1 | The old dashboard (all four parts) is removed from the Overview. Nothing more is removed. |
+| 2 | The drop-down in "Add block" gets one entry for each old part: Tiles, Coming up, Open tasks, Recently changed. |
+| 3 | Each one looks and works exactly as it does today: no filter, no other settings. |
+| 4 | In the dashboard they are added, moved, resized and removed like every block. |
+| 5 | The dynamic dashboard stays as it is and is empty by default — after the update also in existing projects, until someone adds blocks. |
+| 6 | The setting `overview: false` (hides the Overview tab) is not touched. |
+| 7 | Version 1.0.3. |
 
 ## 7) Risks
 
@@ -77,10 +72,9 @@ Each one has Claude's suggestion. None of them is decided.
 | 1 | Someone who updates opens a project and the Overview is empty. He may think something is lost. | Say it in the release notes of 1.0.3 under "Before you update", with the steps to add the four blocks. |
 | 2 | The home page ("Coming up in all projects") and the reminders get their dates from the same part of the program as the old dashboard. | That part of the program stays. Only the old screen parts on the Overview are removed. |
 | 3 | Three test files use the Overview (`tests/ui/layout.test.js`, `tests/contract/items.test.js`, `tests/contract/services.test.js`). | Look at them when building; change only what tests the removed screen parts. |
+| 4 | An old part had as much room as it needed. A block has a fixed size, so a long list does not fit. | The content scrolls inside the block; the user can make the block bigger. |
 
 ## 8) Detail workflow
-
-Written out when the open points in part 5 are answered. What follows from the decisions so far:
 
 ### 8a) Flow diagram
 
@@ -88,17 +82,41 @@ Written out when the open points in part 5 are answered. What follows from the d
 flowchart TD
   A[Project → Overview tab] --> B[Dynamic dashboard, empty by default]
   B --> C{Edit}
-  C --> D[Add block: a feature, or one of the four old parts]
-  D --> E[Save]
-  E --> F[project.yaml: dashboard:]
-  F --> G[Overview shows only the blocks]
+  C --> D[Add block → What: Tiles, Coming up, Open tasks, Recently changed, or a feature]
+  D --> E[Move, resize, remove like every block]
+  E --> F[Save]
+  F --> G[project.yaml: dashboard:]
+  G --> H[Overview shows only the blocks]
 ```
 
-### 8b) How it is done
+### 8b) The YAML file (Claude's choice, left to it by the maintainer)
+
+```yaml
+dashboard:
+  - what: overview      # one of the four old parts
+    show: upcoming      # tiles | upcoming | open | recent
+    x: 0
+    y: 0
+    w: 2
+    h: 3
+  - what: tasks         # a feature block, as before
+    show: number
+    x: 2
+    y: 0
+    w: 1
+    h: 1
+```
+
+A feature can't be called `overview` (it is a project setting), so nothing can clash.
+
+### 8c) How it is done
 
 | id | desc |
 |---|---|
-| 1 | Overview tab (`app/public/app.js`, `renderOverview`): the tiles and the three lists are no longer drawn below the dashboard (decision 1). |
-| 2 | "Add block" offers the four old parts (decision 2) — how: open points 1 to 4 and 6. |
-| 3 | Nothing else in the dynamic dashboard changes (decision 3); no block is added by itself (decision 4). |
-| 4 | Docs: wiki page *Dashboard* for 1.0.3, DESIGN.md, REQUIREMENTS.md, release notes `docs/releases/v1.0.3.md`, `docs/readme-next/README.md`. |
+| 1 | Overview tab (`app/public/app.js`, `renderOverview`): the tiles and the three lists are no longer drawn below the dashboard (decision 1). The small line about `overview: false` stays (decision 6). |
+| 2 | "Add block": the list **What** gets the four entries above the project's features; for them the fields Show as, Filter and How many are not shown (decisions 2, 3). |
+| 3 | A block of an old part is drawn with the same code and the same data as the old part (decision 3). Size when added: Tiles 4 wide and 2 high, the lists 2 wide and 3 high (Claude's choice); it can be changed like every block (decision 4). |
+| 4 | Saving (`set_dashboard` in `rust/crates/pw-core/src/projects.rs`): a block `what: overview` with `show:` one of the four is accepted; everything else as before. |
+| 5 | Two new style rules at the end of `app.css` (the content of such a block scrolls inside it — risk 4). No existing rule changes. |
+| 6 | Contract test in `tests/contract/dashboard.test.js`; tests of risk 3 looked at. |
+| 7 | Docs: wiki page *Dashboard* for 1.0.3, DESIGN.md, REQUIREMENTS.md, release notes `docs/releases/v1.0.3.md` (risk 1), `docs/readme-next/README.md`. |
