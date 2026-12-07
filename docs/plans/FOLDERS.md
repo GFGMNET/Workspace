@@ -12,32 +12,26 @@ Folders: the project says where a feature saves
 
 ## 3) Feasible? Checked per function, with the result
 
-Checked with the 1.0 app server and a data folder like a real one, on Windows and Linux.
-Check: `docs/plans/checks/folders-check.js` — GitHub Actions "Plan checks", plan = folders (run 47843462130,
-7 Dec 2026: 50 steps on each system, **49 OK, 1 failed** — the failed one is the step about existing projects below; the first run,
-47840273161, had 32 steps without the screens). The app's part was checked with the changes of part 8c,
-which are on the branch `check/folders`, not on `main`.
+| # | Function | Result |
+|---|---|---|
+| 1 | Where a feature saves is written in `project.yaml` as `folder:` | **OK** |
+| 2 | Where an MCP saves is written in `project.yaml` as `folder:` too | **OK** |
+| 3 | Features and MCPs that name the same folder share it | **OK** |
+| 4 | Without `folder:` everything saves where it does today | **OK** |
+| 5 | Files shows the project's root folder | **OK** |
+| 6 | Scripts has no folder of its own; its scripts are in the root folder | **OK** |
+| 7 | In the Scripts tab and the Files tab a file is listed and opens (root folder and own folder) | **OK** |
+| 8 | Existing projects keep the old Files and Scripts until the user clicks "Use the new version" | **FAILED** for a project where `files: {}` was written by hand — accepted by the maintainer (decision 9) |
 
-- Where a feature saves is written in `project.yaml` as `folder:` — **OK** (all 16 built-in features that keep files; an entry of each kind — page, record, diagram, picture, file, script — lands in the named folder)
-- Where an MCP saves is written in `project.yaml` as `folder:` too — **OK** (also when it is added later; a folder outside the project is refused)
-- Features and MCPs that name the same folder share it — **OK**
-- Without `folder:` everything saves where it does today — **OK** (features, MCPs, ComfyUI)
-- Files shows the project's root folder — **OK** for new projects
-- Scripts has no folder of its own — **OK** for new projects
+Checked: 8 · OK: 7 · Failed: 1 (accepted) · Unchecked: 0
 
-**The failed step (existing projects):** the new Files and Scripts come as a new version of these built-in features. The
-app then keeps existing projects on the old version until the user clicks "Use the new version" — but only when the
-feature stands in `project.yaml` the way the app writes it (`files:` on a line of its own). A project where someone
-wrote `files: {}` by hand is **not** kept on the old version: after the update its Files tab shows the root folder at
-once. Nothing is moved or lost (checked), the files are still in `files/`. This gap is in the update of built-in
-features since 1.0.1 (`retarget` in `rust/crates/pw-core/src/builtin.rs`), not new in this plan. The maintainer, 7 Dec 2026:
-the check is passed; the release notes tell users to migrate (decision 9). The gap is not closed in this plan.
-
-- In the Scripts tab and the Files tab a file is listed and opens — with the root folder and with a folder of their own,
-  also a file in a sub folder — **OK** in Chromium and WebKit on both systems (18 steps). Before the repair of decision 10
-  a click on a script did not open it when the folder was the root folder (found on 7 Dec 2026 by trying the screens).
-
-Checked: 7 · Failed: 0 of the seven functions, 1 step about existing projects (accepted, decision 9) · Unchecked: 0
+- Check: `docs/plans/checks/folders-check.js`, GitHub Actions "Plan checks", plan = folders, run 47843462130 (7 Dec 2026).
+- 50 steps on Windows and on Linux: 49 OK, 1 failed (function 8).
+- Functions 1 to 6 and 8: with the 1.0 app server. Function 7: the screens in Chromium and WebKit.
+- The app's part was checked with the changes of part 8c on the branch `check/folders`, not on `main`.
+- Function 8, what failed: such a project jumps to the new version at the update, so its Files tab shows the root folder at once. Nothing is moved or lost.
+- Function 8, why: the gap is in the update of built-in features since 1.0.1, not new in this plan. It is not closed here; the release notes tell users to migrate.
+- Function 7 was found by trying the screens after the first check run (47840273161, 32 steps); the repair is decision 10.
 
 ## 4) Description
 
