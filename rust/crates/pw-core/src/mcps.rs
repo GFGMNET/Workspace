@@ -184,6 +184,21 @@ impl Workspace {
         (used, bad)
     }
 
+    /// The project folder for an MCP's results (plan FOLDERS): `folder:` of its entry under the feature MCP in project.yaml,
+    /// else `folder:` of its card, else the MCP's name (as before).
+    pub fn mcp_results_folder(&self, p: &Project, key: &str) -> String {
+        let named = |v: &Value| v.as_str().map(|x| x.trim().to_string()).filter(|x| !x.is_empty());
+        for f in p.features.iter().filter(|f| !f.missing && f.def.as_ref().map(|d| d["for_claude"] == "mcp").unwrap_or(false)) {
+            for seed in f.seeds.iter().filter(|x| x.is_object()) {
+                if w::slugify(&str_of(&seed["name"])) == key { if let Some(d) = named(&seed["folder"]) { return d; } }
+            }
+            for it in crate::items::list_records(p, f) {
+                if card_name(&it) == key { if let Some(d) = named(&it["data"]["folder"]) { return d; } }
+            }
+        }
+        key.to_string()
+    }
+
     /// 1.0.1 → 1.0.2 (decision 18): the names in `programs:` of one project move under its feature MCP, and their cards are
     /// made. Nothing happens when the project has no `programs:`.
     pub fn move_programs_in(&self, slug: &str) -> bool {

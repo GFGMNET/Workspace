@@ -1,5 +1,8 @@
 # Any documents (PDF, Office, ...) in folders.
 name: Files
+version: 2
+# the project's own folder (since 1.0.3); a project can name another one with folder: in project.yaml
+folder: .
 icon: folder
 stores: files
 layout: files

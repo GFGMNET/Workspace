@@ -30,6 +30,12 @@ fn url_of(p: &Project, key: &str) -> R<String> {
 /// Where the results are kept: the Gallery's album KI_Pictures, or <folder>/results/. Also moves earlier results into
 /// KI_Pictures once when a Gallery was added later (decision 14).
 pub fn results_dir(p: &Project, key: &str) -> R<(PathBuf, String)> {
+    // plan FOLDERS: when project.yaml names a folder for this feature, the results are saved there
+    if let Some(named) = p.feature(key)?.overrides["folder"].as_str().map(|x| x.trim()).filter(|x| !x.is_empty()) {
+        let d = safe_join(&p.dir, named)?;
+        let _ = std::fs::create_dir_all(&d);
+        return Ok((d, named.trim_end_matches('/').to_string()));
+    }
     let own = feature_folder(p, key)?.join("results");
     let gallery = p.features.iter().find(|f| f.def.as_ref().map(|d| d["stores"] == "images").unwrap_or(false));
     match gallery {
@@ -253,7 +259,8 @@ pub fn results(ws: &Workspace, slug: &str, key: &str) -> R<Value> {
         Some((mt, json!({ "name": n, "path": rel(&p, &e.path()), "kind": kind })))
     }).collect()).unwrap_or_default();
     list.sort_by(|a, b| b.0.partial_cmp(&a.0).unwrap_or(std::cmp::Ordering::Equal));
-    Ok(json!({ "in": if from == key { "comfyui/results".to_string() } else { format!("{from} → {ALBUM}") }, "results": list.into_iter().map(|x| x.1).collect::<Vec<_>>() }))
+    let named = p.feature(key)?.overrides["folder"].as_str().map(|x| !x.trim().is_empty()).unwrap_or(false);
+    Ok(json!({ "in": if named { from.clone() } else if from == key { "comfyui/results".to_string() } else { format!("{from} → {ALBUM}") }, "results": list.into_iter().map(|x| x.1).collect::<Vec<_>>() }))
 }
 /// POST …/comfyui/results/delete { path } → the project's .trash
 pub fn delete_result(ws: &Workspace, slug: &str, key: &str, path: &str) -> R<Value> {
