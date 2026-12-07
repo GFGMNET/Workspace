@@ -50,6 +50,7 @@ const countOf = d => fs.readdirSync(d, { withFileTypes: true }).reduce((n, e) =>
       try {
         const page = await browser.newPage({ viewport: { width: 1360, height: 860 } });
         const errors = [], outside = [], ide = [];
+        const consoleMsgs = []; page.on('console', m => { if (m.type() === 'error' || m.type() === 'warning') consoleMsgs.push(m.text().slice(0, 200)); });
         page.on('pageerror', e => errors.push(e.message));
         await page.route('**/*', r => { const u = new URL(r.request().url()); if (u.hostname !== '127.0.0.1' && u.protocol !== 'data:' && u.protocol !== 'blob:') { outside.push(u.host); return r.abort(); } if (u.pathname.startsWith('/api/ide') || u.pathname.startsWith('/ide')) ide.push(u.pathname); return r.continue(); });
         const U = `http://127.0.0.1:${s.port}/editor-prototype.html?project=home-lab`;
@@ -64,8 +65,8 @@ const countOf = d => fs.readdirSync(d, { withFileTypes: true }).reduce((n, e) =>
         res(loaded, `${engine}: Monaco is packed in and loads from the app (${Date.now() - t0} ms)${err ? ' — ' + err : ''}`);
         if (!loaded) {
           const d = await page.evaluate(async () => { const st = async u => { try { const r = await fetch(u); return `${u} ${r.status} ${r.headers.get('content-type')}`; } catch (e) { return `${u} ${e.message}`; } };
-            return [location.href, document.title, 'monaco ' + typeof window.monaco, 'require ' + typeof window.require, await st('vendor/monaco/vs/loader.js'), await st('vendor/monaco/vs/editor/editor.main.js'), await st('editor-prototype.html')].join(' · '); }).catch(e => 'no page: ' + e.message);
-          info(`${engine}: ${d}${last ? ' · last: ' + last : ''}${errors.length ? ' · page errors: ' + errors.join(' | ').slice(0, 400) : ''}`);
+            return [location.href, document.title, 'loaded ' + window.loaded, 'stage ' + window.stage, 'editors ' + document.querySelectorAll('.monaco-editor').length, 'monaco ' + typeof window.monaco, 'require ' + typeof window.require, await st('vendor/monaco/vs/loader.js'), await st('vendor/monaco/vs/editor/editor.main.js'), await st('editor-prototype.html')].join(' · '); }).catch(e => 'no page: ' + e.message);
+          info(`${engine}: ${d}${last ? ' · last: ' + last : ''}${errors.length ? ' · page errors: ' + errors.join(' | ').slice(0, 400) : ''}${consoleMsgs.length ? ' · console: ' + consoleMsgs.join(' | ').slice(0, 600) : ''}`);
           continue;
         }
         const state = () => page.evaluate(() => state());
