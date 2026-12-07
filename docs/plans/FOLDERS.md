@@ -1,6 +1,6 @@
 # Plan: Folders: the project says where a feature saves
 
-**Draft** (7 Dec 2026) — checked: 31 of 32 steps OK, one step needs the maintainer's decision (part 3, risk 6). Not approved, nothing is built.
+**Draft** (7 Dec 2026) — checked; the maintainer accepted the check as passed (7 Dec 2026, decision 9). Not approved yet, nothing is built.
 
 ## 1) Name
 
@@ -29,8 +29,8 @@ app then keeps existing projects on the old version until the user clicks "Use t
 feature stands in `project.yaml` the way the app writes it (`files:` on a line of its own). A project where someone
 wrote `files: {}` by hand is **not** kept on the old version: after the update its Files tab shows the root folder at
 once. Nothing is moved or lost (checked), the files are still in `files/`. This gap is in the update of built-in
-features since 1.0.1 (`retarget` in `rust/crates/pw-core/src/builtin.rs`), not new in this plan. The maintainer decides
-(risk 6).
+features since 1.0.1 (`retarget` in `rust/crates/pw-core/src/builtin.rs`), not new in this plan. The maintainer, 7 Dec 2026:
+the check is passed; the release notes tell users to migrate (decision 9). The gap is not closed in this plan.
 
 Checked: 6 · Failed: 0 of the six functions, 1 step about existing projects · Unchecked: 0
 
@@ -94,6 +94,7 @@ about Scripts was not needed: without a folder of its own it stores in the root 
 | 6 | Files shows the project's root folder, not a folder `files/` of its own. |
 | 7 | Scripts gets no folder of its own: its scripts are stored in the project's root folder. |
 | 8 | This plan changes only where things are stored. Nothing else about any feature is touched. |
+| 9 | The check counts as passed. Existing projects are not migrated by the app: the release notes say that the user has to move the `files` folder to the root folder, and the `scripts` folder inside the files folder (maintainer, 7 Dec 2026). |
 
 ## 7) Risks
 
@@ -104,7 +105,7 @@ about Scripts was not needed: without a folder of its own it stores in the root 
 | 3 | When `folder:` is added or changed later, the files already saved stay in the old folder. | The app moves nothing; the wiki says to move them. |
 | 4 | Existing projects have their files in `files/` and their scripts in `scripts/`. After the change the Files tab shows the root, where `files/` and `scripts/` are two folders among the others. Nothing is lost, but it looks different. | Say it in the release notes. |
 | 5 | With Files on the root folder, the Files tab and the built-in Explorer tab show the same folder. | Only to know; no change to the Explorer in this plan. |
-| 6 | Found by the check: an existing project with `files: {}` or `scripts: {}` written by hand jumps to the new version at the update (see part 3). | Close the gap in the update of built-in features, so that such a project is kept on the old version too; then run the check again. |
+| 6 | Found by the check: an existing project with `files: {}` or `scripts: {}` written by hand jumps to the new version at the update (see part 3). | Accepted by the maintainer (decision 9): not closed here; the release notes tell users to migrate. |
 
 ## 8) Detail workflow
 
