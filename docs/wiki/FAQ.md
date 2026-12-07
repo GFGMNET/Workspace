@@ -187,15 +187,22 @@ Your secrets are never in the project folder (only placeholders like `${PW_SECRE
 
 ```gitignore
 # Workspace project — what should not go to Git
-chats/                        # your Claude conversations
-.trash/                       # deleted items
-.version-control/             # local Git copy of the Version Control tab
-.claude/settings.local.json   # personal Claude CLI settings
+# your Claude conversations
+chats/
+# deleted items
+.trash/
+# local Git copy of the Version Control tab
+.version-control/
+# personal Claude CLI settings
+.claude/settings.local.json
 # system junk
 Thumbs.db
 desktop.ini
 .DS_Store
 ```
+
+(Corrected on 7 Dec 2026: before, the notes stood behind the names, and Git then did not leave these folders out. If you
+copied the old version, replace your file with this one.)
 
 Want this file in every new project automatically? [Vote for it](https://github.com/GFGMNET/Workspace/issues/124).
 
