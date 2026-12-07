@@ -697,7 +697,7 @@ jobs:
       - name: Build the app server (1.0)
         working-directory: rust
         run: cargo build -p pw-server --release --locked
-      - name: Check (folder: for features and MCPs, shared folders, as today without it, Files and Scripts in the root folder)
+      - name: Check (the folder named in project.yaml for features and MCPs, shared folders, Files and Scripts in the root folder)
         env:
           PW_INSTALL: ${{ github.workspace }}
           PW_SERVER_CMD: ${{ github.workspace }}/rust/target/release/workspace-server {port}
