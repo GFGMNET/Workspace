@@ -55,11 +55,19 @@ const countOf = d => fs.readdirSync(d, { withFileTypes: true }).reduce((n, e) =>
         const U = `http://127.0.0.1:${s.port}/editor-prototype.html?project=home-lab`;
         const t0 = Date.now();
         await page.goto(U);
-        await page.waitForFunction(() => window.loaded || window.loadError, null, { timeout: 60000 }).catch(() => {});
-        const err = await page.evaluate(() => window.loadError);
-        const loaded = await page.evaluate(() => !!window.loaded && !!window.monaco && !!document.querySelector('.monaco-editor'));
+        // the page may be loaded a second time by the app server at the start; ask again until it has settled
+        let err = '', loaded = false, last = '';
+        for (const until = Date.now() + 60000; Date.now() < until && !loaded && !err;) {
+          try { [err, loaded] = await page.evaluate(() => [window.loadError || '', !!window.loaded && !!window.monaco && !!document.querySelector('.monaco-editor')]); } catch (e) { last = String(e.message).split('\n')[0]; }
+          if (!loaded && !err) await page.waitForTimeout(250);
+        }
         res(loaded, `${engine}: Monaco is packed in and loads from the app (${Date.now() - t0} ms)${err ? ' — ' + err : ''}`);
-        if (!loaded) { if (errors.length) info(`${engine}: page errors: ${errors.join(' | ').slice(0, 400)}`); continue; }
+        if (!loaded) {
+          const d = await page.evaluate(async () => { const st = async u => { try { const r = await fetch(u); return `${u} ${r.status} ${r.headers.get('content-type')}`; } catch (e) { return `${u} ${e.message}`; } };
+            return [location.href, document.title, 'monaco ' + typeof window.monaco, 'require ' + typeof window.require, await st('vendor/monaco/vs/loader.js'), await st('vendor/monaco/vs/editor/editor.main.js'), await st('editor-prototype.html')].join(' · '); }).catch(e => 'no page: ' + e.message);
+          info(`${engine}: ${d}${last ? ' · last: ' + last : ''}${errors.length ? ' · page errors: ' + errors.join(' | ').slice(0, 400) : ''}`);
+          continue;
+        }
         const state = () => page.evaluate(() => state());
         const shot = async n => { if (SHOTS && engine === 'chromium') await page.screenshot({ path: path.join(SHOTS, n) }); };
 
