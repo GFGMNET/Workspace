@@ -1,6 +1,6 @@
 # Plan: A .gitignore in every new project
 
-**Draft** (7 Dec 2026) — not approved, not checked, nothing is built. From the vote idea #124.
+**Draft** (7 Dec 2026) — open points answered; not checked yet, not approved, nothing is built. From the vote idea #124.
 
 ## 1) Name
 
@@ -12,12 +12,13 @@ A .gitignore in every new project
 
 ## 3) Feasible? Checked per function, with the result
 
-Not checked yet. The check is written after the maintainer has answered the open points in part 5 and the plan is updated.
+Not checked yet. The check is being written (`docs/plans/checks/gitignore-check.js`); the result comes here.
 
-- Every new project gets a ready `.gitignore` file automatically — **not checked**
+- Every new project gets a ready `.gitignore` file automatically, also the example projects and a project made from a template — **not checked**
 - With it, a project put on Git leaves out the chats, deleted items and personal settings — **not checked**
+- A `.gitignore` that is already there is never changed; existing projects get nothing — **not checked**
 
-Checked: 0 · Failed: 0 · Unchecked: 2
+Checked: 0 · Failed: 0 · Unchecked: 3
 
 ## 4) Description
 
@@ -40,15 +41,7 @@ How it is today (read from the code and the wiki, for comparison):
 
 ## 5) Open points, only about this feature
 
-Each one has Claude's suggestion. None of them is decided.
-
-| id | question | suggestion |
-|---|---|---|
-| 1 | What stands in the file? | The same entries as the FAQ template (chats, deleted items, the local copy of the Version Control tab, personal Claude settings, system junk), with the comments on their own lines so that it works. |
-| 2 | Does "every new project" include the example projects ("Add the example projects") and a project made from a template? | Yes, both. |
-| 3 | A project folder that already has a `.gitignore` (from a template, or a project with `location:` that points to an existing folder). | The existing file is never changed. |
-| 4 | Existing projects. | They get nothing; the title says new projects. The FAQ keeps the template for them. |
-| 5 | The wrong template in the FAQ (see part 4): correct it now in the wiki, or with 1.0.3? | Now — it is wrong today for everyone who copies it. |
+None. The maintainer answered the five on 7 Dec 2026 ("suggestion ok, also in version 1.0.3"); they are decisions 3 to 7 now.
 
 ## 6) Decisions, only about this feature
 
@@ -56,6 +49,12 @@ Each one has Claude's suggestion. None of them is decided.
 |---|---|
 | 1 | Every new project gets a ready `.gitignore` file automatically (#124). |
 | 2 | Its purpose: a project can be put on Git without the chats, deleted items and personal settings (#124). |
+| 3 | The file has the same entries as the FAQ template (chats, deleted items, the local copy of the Version Control tab, personal Claude settings, system junk), with the comments on their own lines so that it works. |
+| 4 | "Every new project" includes the example projects ("Add the example projects") and a project made from a template. |
+| 5 | A `.gitignore` that is already in the folder is never changed. |
+| 6 | Existing projects get nothing. The FAQ keeps the template for them. |
+| 7 | The wrong template in the FAQ is corrected now in the wiki, not only with 1.0.3. |
+| 8 | Version 1.0.3. |
 
 ## 7) Risks
 
@@ -63,14 +62,47 @@ Each one has Claude's suggestion. None of them is decided.
 |---|---|---|
 | 1 | A file whose name starts with a dot is hidden on Linux and easy to miss. | The wiki says that it is there and what it does. |
 | 2 | Someone already put a project on Git with the chats in it. A `.gitignore` does not take them out again. | Not part of this feature (new projects only); a sentence in the FAQ. |
+| 3 | A project with `location:` keeps its content in a folder that already exists somewhere else (for example the example project *Workspace (development)*, which points to the app's own folder). | The app writes nothing into such a folder (decision 5 in spirit: what is already there is not changed). Such a project gets no `.gitignore`; the FAQ template is for it. |
 
 ## 8) Detail workflow
 
-Written out when the open points in part 5 are answered. What follows from the decisions so far:
+### 8a) Flow diagram
 
 ```mermaid
 flowchart TD
-  A[New project] --> B[The app creates the project folder and project.yaml]
-  B --> C[The app writes .gitignore into the project folder]
-  C --> D[The user puts the project on Git: chats, deleted items and personal settings stay out]
+  A[New project: blank, from a template, or an example project] --> B[The app creates the project folder and project.yaml]
+  B --> C{Is there a .gitignore already, or does the project use location:?}
+  C -- yes --> D[Nothing is written]
+  C -- no --> E[The app writes .gitignore into the project folder]
+  E --> F[The user puts the project on Git: chats, deleted items and personal settings stay out]
 ```
+
+### 8b) The file
+
+```gitignore
+# Workspace project — what should not go to Git
+# your Claude conversations
+chats/
+# deleted items
+.trash/
+# local Git copy of the Version Control tab
+.version-control/
+# personal Claude CLI settings
+.claude/settings.local.json
+# system junk
+Thumbs.db
+desktop.ini
+.DS_Store
+```
+
+### 8c) How it is done
+
+| id | desc |
+|---|---|
+| 1 | `rust/crates/pw-core/src/projects.rs`, `create_project`: after `project.yaml` is written, the file of 8b is written into the new project folder — only if there is none and the project has no `location:` (decisions 1, 4, 5; risk 3). A project made from a template goes the same way. |
+| 2 | `rust/crates/pw-core/src/workspace.rs`, `add_examples`: the same for each example project that is added (decision 4). |
+| 3 | Nothing else writes the file: not opening a project, not changing it, not the start of the app (decision 6). |
+| 4 | No screen changes. |
+| 5 | Contract test `tests/contract/gitignore.test.js` (only the 1.0 app server). |
+| 6 | Now: the FAQ template in `docs/wiki/FAQ.md` is corrected (decision 7). |
+| 7 | Docs for 1.0.3: FAQ ("Can I put a project on Git?") and Projects in `docs/wiki-next/v1.0.3/`, DESIGN.md, REQUIREMENTS.md, release notes `docs/releases/v1.0.3.md`, `docs/readme-next/README.md`. The commit says `Closes #124`. |
