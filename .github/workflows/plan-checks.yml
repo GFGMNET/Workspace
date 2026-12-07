@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       plan:
-        description: "Which plan to check: all, git-svn, vscode, signing, glpi, dashboard, comfyui, lmstudio, help, forgejo, builtin, layouts, skills, opengame, mcp-yaml, skills-folder or dashboard-overview-blocks"
+        description: "Which plan to check: all, git-svn, vscode, signing, glpi, dashboard, comfyui, lmstudio, help, forgejo, builtin, layouts, skills, opengame, mcp-yaml, skills-folder, dashboard-overview-blocks or gitignore"
         default: all
 
 permissions:
@@ -646,3 +646,31 @@ jobs:
         env:
           PW_SERVER_CMD: ${{ github.workspace }}/rust/target/release/workspace-server {port}
         run: node docs/plans/checks/dashboard-overview-blocks-check.js
+
+  # A .gitignore in every new project (1.0.3, #124) — a real Git, and the 1.0 app server.
+  gitignore:
+    if: inputs.plan == 'all' || inputs.plan == 'gitignore'
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-latest]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: rust
+      - name: Build the app server (1.0)
+        working-directory: rust
+        run: cargo build -p pw-server --release --locked
+      - name: Check (Git leaves the private parts out; every new project gets the file; nothing that is there is changed)
+        env:
+          PW_INSTALL: ${{ github.workspace }}
+          PW_SERVER_CMD: ${{ github.workspace }}/rust/target/release/workspace-server {port}
+        run: node docs/plans/checks/gitignore-check.js
