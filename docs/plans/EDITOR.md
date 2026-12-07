@@ -1,6 +1,6 @@
 # Plan: Editor (Monaco replaces VS Code)
 
-**Draft** (7 Dec 2026) — not approved, not checked, nothing is built.
+**Draft** (7 Dec 2026) — no open points; the check is being run. Not approved, nothing is built.
 
 ## 1) Name
 
@@ -12,7 +12,7 @@ Editor
 
 ## 3) Feasible? Checked per function, with the result
 
-Not checked yet. The check is not started; it is written when the maintainer says so.
+Not checked yet. The check is being written (`docs/plans/checks/editor-check.js`); the result comes here.
 
 | # | Function | Result |
 |---|---|---|
@@ -55,9 +55,7 @@ How it is today (read from the code, for comparison):
 
 ## 5) Open points, only about this feature
 
-| id | question | suggestion |
-|---|---|---|
-| 1 | "Deprecated": does the VS Code tab go away in the same version that brings the Editor, or does it stay one more version, marked "(deprecated)"? | It goes away in the same version; the buttons "Open in VS Code" go with it. |
+None. The maintainer answered the one point on 7 Dec 2026 ("I am fine with your suggestion"); it is decision 7.
 
 ## 6) Decisions, only about this feature
 
@@ -69,6 +67,7 @@ How it is today (read from the code, for comparison):
 | 4 | A button maximizes the editor (picture editor-max.png). |
 | 5 | Docking: two files side by side, to work on two scripts at the same time (picture editor-two.png). |
 | 6 | Version 1.0.3. |
+| 7 | The VS Code tab goes away in the same version that brings the Editor; the buttons "Open in VS Code" go with it. Old projects need no change: the tab stores nothing in a project (maintainer, 7 Dec 2026). |
 
 ## 7) Risks
 
@@ -82,7 +81,7 @@ How it is today (read from the code, for comparison):
 
 ## 8) Detail workflow
 
-Written out when the open point is answered. What follows from the decisions so far:
+What follows from the decisions:
 
 ```mermaid
 flowchart TD
@@ -101,5 +100,5 @@ How it is done (so far):
 |---|---|
 | 1 | Monaco is packed into the app like Mermaid and highlight.js (`app/public/vendor/`, listed in `tools/vendor.json`, checked by the weekly library check). |
 | 2 | The switch Project / Files and the Files view are built from the existing parts of the app (decisions 3 to 5; the pictures). |
-| 3 | The VS Code tab and its part in the program are taken out as the open point is answered (decisions 1, 2). |
+| 3 | The VS Code tab, the buttons "Open in VS Code" and their part in the program are taken out (decisions 1, 2, 7). `hide_tabs: [vscode]` in an old project is ignored. |
 | 4 | Tests, wiki page *Editor* (replaces *VS Code and Explorer*), DESIGN.md, REQUIREMENTS.md, release notes, `docs/readme-next/README.md`. |
