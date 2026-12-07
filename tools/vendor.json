@@ -14,5 +14,10 @@
     "version": "12.3.0",
     "path": "app/public/vendor/mermaid.min.js",
     "update": "copy node_modules/mermaid/dist/mermaid.min.js"
+  },
+  "monaco-editor": {
+    "version": "0.52.2",
+    "path": "app/public/vendor/monaco/vs",
+    "update": "Actions → Update bundled libraries → monaco: <version> (copies node_modules/monaco-editor/min/vs; the version must still have min/vs/loader.js)"
   }
 }

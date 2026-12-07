@@ -15,6 +15,9 @@ on:
       highlight:
         description: highlight.js version
         required: false
+      monaco:
+        description: monaco-editor version (e.g. 0.52.2) — the Editor (plan docs/plans/EDITOR.md)
+        required: false
 
 permissions:
   contents: write
@@ -32,6 +35,7 @@ jobs:
           V_YAML: ${{ inputs.yaml }}
           V_MERMAID: ${{ inputs.mermaid }}
           V_HL: ${{ inputs.highlight }}
+          V_MONACO: ${{ inputs.monaco }}
         run: |
           mkdir -p /tmp/v && cd /tmp/v && npm init -y >/dev/null
           cd "$GITHUB_WORKSPACE"
@@ -54,7 +58,18 @@ jobs:
             node tools/build-highlight.js /tmp/v/node_modules/highlight.js
             set_version highlight.js "$V_HL"
           fi
-          git status --short
+          if [ -n "$V_MONACO" ]; then
+            (cd /tmp/v && npm i "monaco-editor@$V_MONACO" >/dev/null)
+            d=/tmp/v/node_modules/monaco-editor/min/vs
+            if [ ! -f "$d/loader.js" ] || [ ! -f "$d/editor/editor.main.js" ]; then echo "::error::monaco-editor $V_MONACO has no min/vs/loader.js + min/vs/editor/editor.main.js (the build the app loads). Files:"; ls /tmp/v/node_modules/monaco-editor /tmp/v/node_modules/monaco-editor/min 2>/dev/null | head -40; exit 1; fi
+            rm -rf app/public/vendor/monaco && mkdir -p app/public/vendor/monaco
+            cp -r "$d" app/public/vendor/monaco/vs
+            cp /tmp/v/node_modules/monaco-editor/LICENSE app/public/vendor/monaco.LICENSE
+            cp /tmp/v/node_modules/monaco-editor/ThirdPartyNotices.txt app/public/vendor/monaco.ThirdPartyNotices.txt 2>/dev/null || true
+            set_version monaco-editor "$V_MONACO"
+            du -sh app/public/vendor/monaco; find app/public/vendor/monaco -type f | wc -l
+          fi
+          git status --short | head -20
       - name: Tests
         run: node app/test/smoke.js
       - name: Diagrams and code colouring in a browser
@@ -73,7 +88,8 @@ jobs:
             await p.goto('http://localhost:4398/#/p/home-lab/diagrams/network'); await p.waitForTimeout(4000);
             const svg = await p.locator('svg[aria-roledescription], svg[id^="mermaid"]').count();
             // code colouring in the scripts feature
-            await p.goto('http://localhost:4398/#/p/home-lab/scripts/backup-nas.ps1'); await p.waitForTimeout(2500);
+            // (since 1.0.3 the Scripts tab shows the project's own folder, so the script is under scripts/)
+            await p.goto('http://localhost:4398/#/p/home-lab/scripts/scripts/backup-nas.ps1'); await p.waitForTimeout(2500);
             const hl = await p.locator('[class*="hljs-"]').count();
             console.log(JSON.stringify({ svg, hl, errs }));
             await b.close();
@@ -83,7 +99,7 @@ jobs:
           node /tmp/v/check.js
       - name: Commit
         env:
-          V: "${{ inputs.yaml && format('yaml {0} ', inputs.yaml) || '' }}${{ inputs.mermaid && format('mermaid {0} ', inputs.mermaid) || '' }}${{ inputs.highlight && format('highlight.js {0}', inputs.highlight) || '' }}"
+          V: "${{ inputs.yaml && format('yaml {0} ', inputs.yaml) || '' }}${{ inputs.mermaid && format('mermaid {0} ', inputs.mermaid) || '' }}${{ inputs.monaco && format('monaco-editor {0} ', inputs.monaco) || '' }}${{ inputs.highlight && format('highlight.js {0}', inputs.highlight) || '' }}"
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
