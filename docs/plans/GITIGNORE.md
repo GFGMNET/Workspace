@@ -1,6 +1,6 @@
 # Plan: A .gitignore in every new project
 
-**Draft** (7 Dec 2026) — checked, waiting for the maintainer's approval. Nothing is built. From the vote idea #124.
+**Ready 2 Deploy** (approved by the maintainer on 7 Dec 2026: "`.gitignore` is ready 2 deploy so include it please") — from the vote idea #124.
 
 ## 1) Name
 
