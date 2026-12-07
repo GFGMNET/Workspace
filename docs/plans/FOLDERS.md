@@ -1,6 +1,6 @@
 # Plan: Folders: the project says where a feature saves
 
-**Draft** (7 Dec 2026) — one part added after the check (decision 10: the Scripts screen); that part is not checked yet. Not approved, nothing is built.
+**Draft** (7 Dec 2026) — all checks done (run of 7 Dec 2026, 15:35): 49 of 50 steps OK; the one failed step is the one the maintainer accepted (decision 9). Not approved yet, nothing is built.
 
 ## 1) Name
 
@@ -13,8 +13,9 @@ Folders: the project says where a feature saves
 ## 3) Feasible? Checked per function, with the result
 
 Checked with the 1.0 app server and a data folder like a real one, on Windows and Linux.
-Check: `docs/plans/checks/folders-check.js` — GitHub Actions "Plan checks", plan = folders (run 47840273161,
-7 Dec 2026: 32 steps on each system, **31 OK, 1 failed**). The app's part was checked with the changes of part 8c,
+Check: `docs/plans/checks/folders-check.js` — GitHub Actions "Plan checks", plan = folders (run 47843462130,
+7 Dec 2026: 50 steps on each system, **49 OK, 1 failed** — the failed one is the step about existing projects below; the first run,
+47840273161, had 32 steps without the screens). The app's part was checked with the changes of part 8c,
 which are on the branch `check/folders`, not on `main`.
 
 - Where a feature saves is written in `project.yaml` as `folder:` — **OK** (all 16 built-in features that keep files; an entry of each kind — page, record, diagram, picture, file, script — lands in the named folder)
@@ -32,12 +33,11 @@ once. Nothing is moved or lost (checked), the files are still in `files/`. This 
 features since 1.0.1 (`retarget` in `rust/crates/pw-core/src/builtin.rs`), not new in this plan. The maintainer, 7 Dec 2026:
 the check is passed; the release notes tell users to migrate (decision 9). The gap is not closed in this plan.
 
-- In the Scripts tab and the Files tab, files can be opened when the folder is the root folder — **not checked yet**.
-  Found on 7 Dec 2026 after the check, by trying the screens in Chrome with the old test server: with the root folder the
-  Scripts tab lists everything, but a click on a script does not open it (with its own folder, as today, it opens). The
-  check had only tested where things are stored, not the two screens. The repair is part of this plan (decision 10).
+- In the Scripts tab and the Files tab a file is listed and opens — with the root folder and with a folder of their own,
+  also a file in a sub folder — **OK** in Chromium and WebKit on both systems (18 steps). Before the repair of decision 10
+  a click on a script did not open it when the folder was the root folder (found on 7 Dec 2026 by trying the screens).
 
-Checked: 6 · Failed: 0 of the six functions, 1 step about existing projects · Unchecked: 1
+Checked: 7 · Failed: 0 of the seven functions, 1 step about existing projects (accepted, decision 9) · Unchecked: 0
 
 ## 4) Description
 
