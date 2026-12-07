@@ -325,15 +325,24 @@ function saveTemplate(slug, { name, description, content }) {
   writeText(path.join(d, PROJECT_FILE), yaml);
   if (content) try {
     let size = 0;
-    for (const f of p.features) {
-      if (!f.def || !f.def.folder || ['chat', 'github'].includes(f.def.stores)) continue;
+    const filter = s => {
+      const b = path.basename(s); if (b === '.trash' || b === '.git' || b === 'node_modules') return false;
+      try { const st = fs.statSync(s); if (st.isFile()) size += st.size; } catch {}
+      if (size > TEMPLATE_MAX) throw httpError(413, 'The content is larger than 200 MB; save the template without content');
+      return true;
+    };
+    const kept = p.features.filter(f => f.def && f.def.folder && !['chat', 'github'].includes(f.def.stores));
+    // a feature whose folder is the project's own folder (plan FOLDERS, e.g. Files): the project's files are copied once,
+    // without project.yaml, hidden entries and the chats
+    if (kept.some(f => path.resolve(safeJoin(p.dir, f.def.folder)) === path.resolve(p.dir))) {
+      const chats = p.features.filter(f => f.def && f.def.stores === 'chat').map(f => f.def.folder);
+      for (const n of fs.readdirSync(p.dir)) {
+        if (n.startsWith('.') || n === PROJECT_FILE || n === 'template.json' || n === 'node_modules' || chats.includes(n)) continue;
+        fs.cpSync(path.join(p.dir, n), path.join(d, n), { recursive: true, filter });
+      }
+    } else for (const f of kept) {
       const src = safeJoin(p.dir, f.def.folder); if (!isDir(src)) continue;
-      fs.cpSync(src, path.join(d, f.def.folder), { recursive: true, filter: s => {
-        const b = path.basename(s); if (b === '.trash' || b === '.git' || b === 'node_modules') return false;
-        try { const st = fs.statSync(s); if (st.isFile()) size += st.size; } catch {}
-        if (size > TEMPLATE_MAX) throw httpError(413, 'The content is larger than 200 MB; save the template without content');
-        return true;
-      } });
+      fs.cpSync(src, path.join(d, f.def.folder), { recursive: true, filter });
     }
   } catch (e) { fs.rmSync(d, { recursive: true, force: true }); throw e; }
   writeText(path.join(d, 'template.json'), JSON.stringify({ name, description: String(description || ''), content: !!content, from: p.name, created: new Date().toISOString() }, null, 2) + '\n');

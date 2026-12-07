@@ -197,8 +197,13 @@ async function explorer(el, opts) {
 }
 
 // ---------- "code" layout (e.g. the Scripts feature): an explorer limited to the feature folder ----------
-VIEWS.code = async ctx => explorer(ctx.el, {
-  scope: 'p/' + ctx.p.slug, root: ctx.f.def.folder, title: ctx.f.def.name, newLabel: ctx.f.def.new_item || 'Script', templates: true, query: ctx.query,
-  sub: ctx.sub ? ctx.f.def.folder + '/' + ctx.sub : '',
-  href: p => ctx.href(p.startsWith(ctx.f.def.folder + '/') ? p.slice(ctx.f.def.folder.length + 1) : p === ctx.f.def.folder ? '' : p),
-});
+VIEWS.code = async ctx => {
+  // the feature's folder inside the project; "." is the project's own folder (plan FOLDERS) — then paths have no folder in front
+  const raw = String(ctx.f.def.folder || '').replace(/\\/g, '/').replace(/^(\.\/)+/, '').replace(/\/+$/, '');
+  const folder = raw === '.' ? '' : raw;
+  return explorer(ctx.el, {
+    scope: 'p/' + ctx.p.slug, root: folder, title: ctx.f.def.name, newLabel: ctx.f.def.new_item || 'Script', templates: true, query: ctx.query,
+    sub: ctx.sub ? (folder ? folder + '/' + ctx.sub : ctx.sub) : '',
+    href: p => ctx.href(folder && p.startsWith(folder + '/') ? p.slice(folder.length + 1) : p === folder ? '' : p),
+  });
+};

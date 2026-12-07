@@ -107,6 +107,7 @@ Rules:
 |---|---|
 | `name`, `description`, `icon`, `color`, `tags`, `status`, `owner`, `created` | Project information, not features |
 | `hide_tabs: [keys]` | Tabs hidden in this project (feature keys, `overview`, `explorer`, `vscode`) |
+| `<feature>:` → `folder:` | Where that feature saves inside the project (plan FOLDERS, 1.0.3). Default: the feature's key; `.` = the project's own folder (the built-in Files and Scripts since 1.0.3). The same for an MCP: `folder:` of its entry under `mcp:` (`mcp_results_folder` in `pw-core/src/mcps.rs`; a path that leaves the project is refused). ComfyUI saves its results in a folder the project names (`results_dir` in `pw-server/src/comfyui.rs`). A template with content from a project that has a feature on the root folder copies the project's files once, without `project.yaml`, hidden entries and the chats (`copy_root_filtered`). |
 | `programs: [blender, …]` | 1.0.1 only: the MCPs of programs. Since 1.0.2 the start moves these names under the feature MCP (§6); the key never becomes a tab |
 | `dashboard:` | The Overview's dashboard blocks (§7, screen 2) |
 | `overview: false` | Hides the built-in Overview tab |

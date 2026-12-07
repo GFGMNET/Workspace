@@ -330,8 +330,11 @@ pub fn run_turn(ws: Arc<Workspace>, slug: &str, key: &str, body: &Value) -> Resu
     let (used, left_out) = ws.project_mcps(&p);
     let mut notes: Vec<String> = vec![];
     for m in &used {
-        let _ = std::fs::create_dir_all(p.dir.join(&m.key));
-        notes.push(format!("{} (through its MCP server; keep {} in the folder {}/ of this project)", m.name, if m.keep.is_empty() { "what you make with it" } else { m.keep.as_str() }, m.key));
+        // plan FOLDERS: project.yaml says where an MCP saves (`folder:` of its entry); without it, a folder with its name
+        let mut folder = ws.mcp_results_folder(&p, &m.key);
+        let dir = match pw_core::workspace::safe_join(&p.dir, &folder) { Ok(d) => d, Err(_) => { folder = m.key.clone(); p.dir.join(&m.key) } };
+        let _ = std::fs::create_dir_all(dir);
+        notes.push(format!("{} (through its MCP server; keep {} in the folder {}/ of this project)", m.name, if m.keep.is_empty() { "what you make with it" } else { m.keep.as_str() }, folder.trim_end_matches('/')));
     }
     if !notes.is_empty() { prompt = format!("(Workspace note: in this project you can work with {}.)\n\n{prompt}", notes.join("; ")); }
     let notice = if left_out.is_empty() { String::new() } else {

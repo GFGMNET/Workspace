@@ -266,6 +266,13 @@ impl Workspace {
         if content {
             let mut size = 0u64;
             let r: Result<()> = (|| {
+                // a feature whose folder is the project's own folder (plan FOLDERS, e.g. Files): the project's files are
+                // copied once, without project.yaml, hidden entries and the chats; the other features' folders are in it
+                let at_root = |f: &&ProjectFeature| f.def.as_ref().map(|d| d["stores"] != "chat" && d["stores"] != "github" && safe_join(&p.dir, &s(&d["folder"])).map(|x| x == p.dir).unwrap_or(false)).unwrap_or(false);
+                if p.features.iter().filter(|f| !f.missing).any(|f| at_root(&f)) {
+                    let chats: Vec<String> = p.features.iter().filter_map(|x| x.def.as_ref()).filter(|d| d["stores"] == "chat").map(|d| s(&d["folder"])).collect();
+                    return copy_root_filtered(&p.dir, &d, &chats, &mut size);
+                }
                 for f in p.features.iter().filter(|f| !f.missing) {
                     let def = f.def.as_ref().unwrap();
                     if def["stores"] == "chat" || def["stores"] == "github" { continue; }
@@ -288,6 +295,22 @@ impl Workspace {
         io(fs::remove_dir_all(&d))?;
         Ok(json!({ "ok": true }))
     }
+}
+
+/// The project's own folder for a template: never project.yaml (it is written separately, without location:), hidden
+/// entries (.trash, .claude, .mcp.json, .git …) or the folders of chat features.
+fn copy_root_filtered(from: &Path, to: &Path, chats: &[String], size: &mut u64) -> Result<()> {
+    io(fs::create_dir_all(to))?;
+    for e in io(fs::read_dir(from))?.flatten() {
+        let n = e.file_name().to_string_lossy().to_string();
+        if n.starts_with('.') || n == "project.yaml" || n == "template.json" || n == "node_modules" || chats.iter().any(|c| c == &n) { continue; }
+        let p = e.path();
+        if p.is_dir() { copy_filtered(&p, &to.join(&n), size)?; continue; }
+        *size += fs::metadata(&p).map(|m| m.len()).unwrap_or(0);
+        if *size > TEMPLATE_MAX { return Err(err(413, "The content is larger than 200 MB; save the template without content")); }
+        io(fs::copy(&p, to.join(&n)))?;
+    }
+    Ok(())
 }
 
 fn copy_filtered(from: &Path, to: &Path, size: &mut u64) -> Result<()> {

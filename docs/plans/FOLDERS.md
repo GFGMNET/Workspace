@@ -1,6 +1,6 @@
 # Plan: Folders: the project says where a feature saves
 
-**Ready 2 Deploy** (approved by the maintainer on 7 Dec 2026: "Plan: folder is ready2deploy").
+**Ready 2 Deploy** (approved by the maintainer on 7 Dec 2026: "Plan: folder is ready2deploy") · built on 7 Dec 2026 for 1.0.3, not released yet.
 
 ## 1) Name
 
@@ -144,7 +144,8 @@ mcp:
 | 4 | Files (decision 6) and Scripts (decision 7): the built-in feature files `app/starter/features/files.yaml` and `scripts.yaml` get `folder: .` (the project's root folder) and `version: 2`. Nothing in the program changes for this, and nothing else about the two tabs (decision 8). Existing projects keep the old version until the user switches ("Use the new version"). |
 | 4a | Scripts screen (`app/public/explorer.js`, the part for the layout `code`): repaired so that a file opens when the feature's folder is the root folder (decision 10). Nothing in the look changes. |
 | 4b | The check gets a screen part: in the Scripts tab and in the Files tab, with the root folder and with a folder of their own, a file is listed and opens. |
-| 5 | Contract tests for 1 to 3 (only the 1.0 app server). |
+| 5 | Contract tests for 1 to 3 (`tests/contract/folders.test.js`; the MCP and ComfyUI parts only with the 1.0 app server). |
+| 5a | Found while building (an existing test caught it): "Save as template" with content copies each feature's folder. With Files on the root folder it would have copied the whole project, the chats included. Repaired in `save_template`: the project's files are copied once, without `project.yaml`, hidden entries and the chats — "chats are never copied" stays true. |
 | 6 | Docs for 1.0.3: wiki pages *Projects* (the line `folder:`), *Features*, *MCP*, *ComfyUI* in `docs/wiki-next/v1.0.3/`, DESIGN.md, REQUIREMENTS.md, release notes, `docs/readme-next/README.md`. |
 
 Not in this plan: creating a folder only with its first entry (the maintainer did not confirm it).

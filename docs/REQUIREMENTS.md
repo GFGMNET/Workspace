@@ -65,6 +65,7 @@ This is every requirement for Project Workspace, in the order it was raised. It 
 
 | ID | Requirement | Status | Issue |
 |---|---|---|---|
+| B30 | Folders: the project says where a feature or an MCP saves (`folder:` in project.yaml); the same folder is shared; Files and Scripts use the project's own folder | 🚧 built for 1.0.3, not released — docs/plans/FOLDERS.md | |
 | W1 | Project overview page (counts, coming up, open tasks, recent changes) | ✅ — from 1.0.3 as blocks of the dashboard (B26a) | #18 |
 | W2 | Paste and drop pictures into wiki pages | ✅ | #20 |
 | W3 | Links between features + "mentioned in" | ✅ | #19 |
