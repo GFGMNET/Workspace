@@ -1,6 +1,6 @@
 # Plan: Folders: the project says where a feature saves
 
-**Draft** (7 Dec 2026) — open points answered; not checked yet, not approved, nothing is built.
+**Draft** (7 Dec 2026) — one open point; not checked, not approved, nothing is built.
 
 ## 1) Name
 
@@ -12,14 +12,16 @@ Folders: the project says where a feature saves
 
 ## 3) Feasible? Checked per function, with the result
 
-Not checked yet. The check is being written (`docs/plans/checks/folders-check.js`); the result comes here.
+Not checked yet. The check is not started; it is written when the maintainer says so.
 
 - Where a feature saves is written in `project.yaml` as `folder:` — for every kind of feature — **not checked**
 - Where an MCP saves is written in `project.yaml` as `folder:` too — **not checked**
 - Features and MCPs that name the same folder share it — **not checked**
 - Without `folder:` everything saves where it does today — **not checked**
+- Files shows the project's root folder — **not checked**
+- Scripts has no folder of its own — **not checked**
 
-Checked: 0 · Failed: 0 · Unchecked: 4
+Checked: 0 · Failed: 0 · Unchecked: 6
 
 ## 4) Description
 
@@ -40,6 +42,9 @@ comfyui:
 
 Gallery, ComfyUI and Higgsfield are only his example, not rules for these three (maintainer, 7 Dec 2026).
 
+Also the maintainer, 7 Dec 2026: Files and Scripts make no sense together. Files should be the root folder of the
+project, and Scripts should have none extra. (Claude had left this out of the plan; added on his word: "yes both of them".)
+
 How Claude understood it (told to the maintainer the same day, his answer: "yes update the plan"):
 
 1. Where a feature or an MCP saves is written in `project.yaml` as `folder:`, the same way for all of them. Nothing is fixed in the program.
@@ -53,14 +58,22 @@ How it is today (read from the code, and tried with the old test server):
 | A normal feature (Wiki, Tasks, Gallery, Files, Scripts …) | Its folder has the name of its key in `project.yaml`. A line `folder:` under the feature in `project.yaml` **already changes it**, and two features with the same `folder:` already share that folder (tried: a wiki page landed in the folder that the gallery also uses). It is not described in the wiki. |
 | ComfyUI | Its pictures go into the Gallery's album `KI_Pictures` when the project has a Gallery, otherwise into `comfyui/results/`. Its workflows are in `comfyui/workflows/`. |
 | An MCP (Higgsfield, Blender …) | Its results go into a folder with the MCP's name. That name is fixed in the program; nothing in `project.yaml` can change it. |
+| Files | Shows its own folder `files/` inside the project. |
+| Scripts | Shows its own folder `scripts/` inside the project. |
+| Explorer (built-in tab) | Shows the project's root folder with everything in it. |
 | Empty folders | Every feature's folder is created as soon as the project has the feature, also when nothing is in it. |
 
-So the new parts are: the MCP's folder, ComfyUI following `folder:` in a clear way, and the description for users.
+So the new parts are: the MCP's folder, ComfyUI following `folder:` in a clear way, Files and Scripts without folders of
+their own, and the description for users.
 
 ## 5) Open points, only about this feature
 
-None (7 Dec 2026). The maintainer confirmed the goal and the way an MCP's folder is written (his example); the other
-points Claude had asked were not needed.
+The maintainer confirmed the goal and the way an MCP's folder is written (his example); the other points Claude had
+asked were not needed. One point is open:
+
+| id | question | suggestion |
+|---|---|---|
+| 1 | Scripts has no folder of its own (decision 7): where do the scripts live then, and does the Scripts tab stay? | The tab stays and uses the project's root folder, like Files. |
 
 ## 6) Decisions, only about this feature
 
@@ -69,8 +82,10 @@ points Claude had asked were not needed.
 | 1 | Where a feature or an MCP saves is written in `project.yaml` as `folder:`, the same way for all of them. Nothing is fixed in the program. |
 | 2 | Features and MCPs that name the same folder share it. |
 | 3 | No special rules for single features. |
-| 4 | Without `folder:` everything saves where it does today (maintainer, 7 Dec 2026: "yes" to this point). |
+| 4 | Without `folder:` everything saves where it does today (maintainer, 7 Dec 2026: "yes" to this point) — except Files and Scripts, decisions 6 and 7. |
 | 5 | Version 1.0.3. |
+| 6 | Files shows the project's root folder, not a folder `files/` of its own. |
+| 7 | Scripts gets no folder of its own. |
 
 ## 7) Risks
 
@@ -79,6 +94,8 @@ points Claude had asked were not needed.
 | 1 | Windows treats `Gallery` and `gallery` as the same folder, Linux as two. | The wiki says: write the name the same way everywhere. |
 | 2 | Two features in one folder see each other's files, and deleting a file in one deletes it for the other — it is the same file. | Say it in the wiki. |
 | 3 | When `folder:` is added or changed later, the files already saved stay in the old folder. | The app moves nothing; the wiki says to move them. |
+| 4 | Existing projects have their files in `files/` and their scripts in `scripts/`. After the change the Files tab shows the root, where `files/` and `scripts/` are two folders among the others. Nothing is lost, but it looks different. | Say it in the release notes. |
+| 5 | With Files on the root folder, the Files tab and the built-in Explorer tab show the same folder. | Only to know; no change to the Explorer in this plan. |
 
 ## 8) Detail workflow
 
@@ -114,9 +131,9 @@ mcp:
 | 1 | Normal features: `folder:` under the feature in `project.yaml` already decides the folder (see part 4). Nothing changes; the check proves it for every kind of feature, and a test keeps it that way. |
 | 2 | MCPs (`rust/crates/pw-server/src/chat.rs`, `rust/crates/pw-core/src/mcps.rs`): the folder for an MCP's results is the `folder:` of its entry under `mcp:`; without it, the MCP's name as today. The note the chat gives Claude names that folder. |
 | 3 | ComfyUI (`rust/crates/pw-server/src/comfyui.rs`): with `folder:` its pictures are saved in that folder. Without `folder:` nothing changes (today: the Gallery's album `KI_Pictures` if the project has a Gallery, else `comfyui/results/`) — decision 4. |
-| 4 | No screen changes. |
+| 4 | Files (decision 6): the built-in feature Files uses the project's root folder. Scripts (decision 7): after open point 1. |
+| 4a | No screen changes. |
 | 5 | Contract tests for 1 to 3 (only the 1.0 app server). |
 | 6 | Docs for 1.0.3: wiki pages *Projects* (the line `folder:`), *Features*, *MCP*, *ComfyUI* in `docs/wiki-next/v1.0.3/`, DESIGN.md, REQUIREMENTS.md, release notes, `docs/readme-next/README.md`. |
 
-Not in this plan (not asked for in the end): creating a folder only with its first entry; Files showing the project root;
-Scripts without a folder of its own. With `folder:` the user can point Files and Scripts where he wants.
+Not in this plan: creating a folder only with its first entry (the maintainer did not confirm it).
