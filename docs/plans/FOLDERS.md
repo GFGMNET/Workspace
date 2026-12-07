@@ -1,6 +1,6 @@
 # Plan: Folders: the project says where a feature saves
 
-**Draft** (7 Dec 2026) — not approved, not checked, nothing is built.
+**Draft** (7 Dec 2026) — open points answered; not checked yet, not approved, nothing is built.
 
 ## 1) Name
 
@@ -8,16 +8,16 @@ Folders: the project says where a feature saves
 
 ## 2) Planned release version
 
-1.0.3 (the open version) — to be confirmed by the maintainer (open point 6).
+1.0.3 (the open version; maintainer, 7 Dec 2026: "next will be 1.0.3").
 
 ## 3) Feasible? Checked per function, with the result
 
-Not checked yet. The check is written after the maintainer has answered the open points in part 5 and the plan is updated.
+Not checked yet. The check is being written (`docs/plans/checks/folders-check.js`); the result comes here.
 
-- In `project.yaml` a feature can name its folder with `folder:` — **not checked**
-- Two features can name the same folder and share it (Gallery and ComfyUI) — **not checked**
-- An MCP can name its folder too (Higgsfield into the gallery folder) — **not checked**
-- Without `folder:` a feature saves where it does today — **not checked**
+- Where a feature saves is written in `project.yaml` as `folder:` — for every kind of feature — **not checked**
+- Where an MCP saves is written in `project.yaml` as `folder:` too — **not checked**
+- Features and MCPs that name the same folder share it — **not checked**
+- Without `folder:` everything saves where it does today — **not checked**
 
 Checked: 0 · Failed: 0 · Unchecked: 4
 
@@ -38,12 +38,13 @@ comfyui:
   folder: gallery
 ```
 
-How Claude understood it (told to the maintainer the same day, his answer: "yes"):
+Gallery, ComfyUI and Higgsfield are only his example, not rules for these three (maintainer, 7 Dec 2026).
 
-1. In `project.yaml`, every feature can get a line `folder:` that names where it saves.
-2. Two features may name the same folder and then share it, for example Gallery and ComfyUI.
-3. The same goes for an MCP, for example Higgsfield saving into the gallery folder.
-4. Without `folder:`, a feature saves where it does today.
+How Claude understood it (told to the maintainer the same day, his answer: "yes update the plan"):
+
+1. Where a feature or an MCP saves is written in `project.yaml` as `folder:`, the same way for all of them. Nothing is fixed in the program.
+2. Features and MCPs that name the same folder share it.
+3. There are no special rules for single features.
 
 How it is today (read from the code, and tried with the old test server):
 
@@ -58,34 +59,64 @@ So the new parts are: the MCP's folder, ComfyUI following `folder:` in a clear w
 
 ## 5) Open points, only about this feature
 
-Each one has Claude's suggestion. None of them is decided.
-
-| id | question | suggestion |
-|---|---|---|
-| 1 | How is the folder of an MCP written in `project.yaml`? | Under the MCP's name: `mcp:` → `- name: higgsfield` with `folder: gallery` below it. |
-| 2 | The Gallery shows each sub folder as an album. Where inside the shared folder do ComfyUI and an MCP save? | `folder:` may name a sub folder, e.g. `folder: gallery/Higgsfield` — then it is an album of its own. Without a sub folder the files lie directly in the gallery folder. |
-| 3 | ComfyUI has pictures and workflows. Which of them does `folder:` move? | The pictures. The workflows stay in `comfyui/workflows/`, so they don't show up as an album. |
-| 4 | When `folder:` is added or changed later, what happens to files already in the old folder? | The app moves nothing. The wiki says: move the files yourself. |
-| 5 | The earlier wishes: no empty folders, Files shows the project's root folder, Scripts without a folder of its own. Part of this plan? | "No empty folders" yes (a folder is created with its first entry). Files and Scripts need no change: with this plan `folder:` can point them where he wants. |
-| 6 | Version. | 1.0.3. |
+None (7 Dec 2026). The maintainer confirmed the goal and the way an MCP's folder is written (his example); the other
+points Claude had asked were not needed.
 
 ## 6) Decisions, only about this feature
 
 | id | decision |
 |---|---|
-| 1 | In `project.yaml` every feature can name where it saves with `folder:`. |
-| 2 | Two features may name the same folder and share it (Gallery and ComfyUI). |
-| 3 | The same goes for an MCP (Higgsfield into the gallery folder). |
-| 4 | Without `folder:` a feature saves where it does today. |
+| 1 | Where a feature or an MCP saves is written in `project.yaml` as `folder:`, the same way for all of them. Nothing is fixed in the program. |
+| 2 | Features and MCPs that name the same folder share it. |
+| 3 | No special rules for single features. |
+| 4 | Without `folder:` everything saves where it does today (maintainer, 7 Dec 2026: "yes" to this point). |
+| 5 | Version 1.0.3. |
 
 ## 7) Risks
 
 | id | risk | suggestion |
 |---|---|---|
 | 1 | Windows treats `Gallery` and `gallery` as the same folder, Linux as two. | The wiki says: write the name the same way everywhere. |
-| 2 | Two features in one folder see each other's files (a text file among pictures, a workflows folder as an album). | The wiki says which features fit together; the Gallery only shows pictures, videos and audio anyway. |
-| 3 | Deleting in one feature deletes the file for the other one too — it is the same file. | Say it in the wiki. |
+| 2 | Two features in one folder see each other's files, and deleting a file in one deletes it for the other — it is the same file. | Say it in the wiki. |
+| 3 | When `folder:` is added or changed later, the files already saved stay in the old folder. | The app moves nothing; the wiki says to move them. |
 
 ## 8) Detail workflow
 
-Written out when the open points in part 5 are answered.
+### 8a) Flow diagram
+
+```mermaid
+flowchart TD
+  A[A feature or an MCP saves something] --> B{Does project.yaml name a folder for it?}
+  B -- yes --> C[It saves in that folder of the project]
+  B -- no --> D[It saves where it does today]
+  C --> E[Another feature or MCP with the same folder: sees the same files]
+```
+
+### 8b) The YAML file
+
+```yaml
+gallery:
+  folder: Gallery
+comfyui:
+  folder: Gallery          # same folder as the gallery
+wiki:
+  folder: docs
+mcp:
+  - name: higgsfield
+    folder: Gallery        # an MCP names its folder the same way
+  - blender                # no folder: as today, a folder called blender
+```
+
+### 8c) How it is done
+
+| id | desc |
+|---|---|
+| 1 | Normal features: `folder:` under the feature in `project.yaml` already decides the folder (see part 4). Nothing changes; the check proves it for every kind of feature, and a test keeps it that way. |
+| 2 | MCPs (`rust/crates/pw-server/src/chat.rs`, `rust/crates/pw-core/src/mcps.rs`): the folder for an MCP's results is the `folder:` of its entry under `mcp:`; without it, the MCP's name as today. The note the chat gives Claude names that folder. |
+| 3 | ComfyUI (`rust/crates/pw-server/src/comfyui.rs`): with `folder:` its pictures are saved in that folder. Without `folder:` nothing changes (today: the Gallery's album `KI_Pictures` if the project has a Gallery, else `comfyui/results/`) — decision 4. |
+| 4 | No screen changes. |
+| 5 | Contract tests for 1 to 3 (only the 1.0 app server). |
+| 6 | Docs for 1.0.3: wiki pages *Projects* (the line `folder:`), *Features*, *MCP*, *ComfyUI* in `docs/wiki-next/v1.0.3/`, DESIGN.md, REQUIREMENTS.md, release notes, `docs/readme-next/README.md`. |
+
+Not in this plan (not asked for in the end): creating a folder only with its first entry; Files showing the project root;
+Scripts without a folder of its own. With `folder:` the user can point Files and Scripts where he wants.
