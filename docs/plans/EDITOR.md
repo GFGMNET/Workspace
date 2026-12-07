@@ -1,0 +1,105 @@
+# Plan: Editor (Monaco replaces VS Code)
+
+**Draft** (7 Dec 2026) — not approved, not checked, nothing is built.
+
+## 1) Name
+
+Editor
+
+## 2) Planned release version
+
+1.0.3 (the open version; maintainer, 7 Dec 2026: "next will be 1.0.3").
+
+## 3) Feasible? Checked per function, with the result
+
+Not checked yet. The check is not started; it is written when the maintainer says so.
+
+| # | Function | Result |
+|---|---|---|
+| 1 | The Monaco editor is packed into the app and loads in the app's window on Windows and Linux, without internet | not checked |
+| 2 | A switch **Project / Files** in the project: Files shows the project's file list and the editor | not checked |
+| 3 | A file of the project opens in the editor, is changed and saved | not checked |
+| 4 | A button maximizes the editor and brings it back | not checked |
+| 5 | Two files side by side, each saved on its own | not checked |
+| 6 | The VS Code feature is deprecated; the Editor replaces it | not checked |
+
+Checked: 0 · OK: 0 · Failed: 0 · Unchecked: 6
+
+## 4) Description
+
+The maintainer, 7 Dec 2026:
+
+- The VS Code integration works sometimes not — a black window. It was tried several times to fix it. Maybe it is not
+  possible to integrate it fully the way he wants. Is there a different app which can fulfil this role?
+- Monaco (shown in a demo: it loaded on his side).
+- If we use Monaco it replaces VS Code in total: the feature called VS Code will be deprecated and a new feature
+  **Editor** replaces it.
+- Layout: approved on 7 Dec 2026 after rating pictures — the layout with one switch for the project, **Project / Files**
+  (6 points), improved with a button to maximize the editor and a docking so he can work on two scripts at the same time.
+
+The approved pictures:
+
+- Normal: [editor-normal.png](img/editor-normal.png)
+- Two scripts side by side: [editor-two.png](img/editor-two.png)
+- Maximized: [editor-max.png](img/editor-max.png)
+
+(The pictures are drawn in the real app page. The editor area in them is a stand-in, not the real Monaco.)
+
+How it is today (read from the code, for comparison):
+
+| What | Today |
+|---|---|
+| VS Code tab | Starts the VS Code that is installed on the computer as a second program and shows it inside the tab. Needs VS Code installed; the first start downloads a part from the internet. This is the tab that sometimes stays black. |
+| Explorer tab, Scripts tab | A file list and a small editor of the app's own (colours for the code, line numbers, Save). Buttons "Open in VS Code" open the desktop VS Code. |
+| Monaco | The editor part of VS Code, as a library. It is not in the app today. |
+
+## 5) Open points, only about this feature
+
+| id | question | suggestion |
+|---|---|---|
+| 1 | "Deprecated": does the VS Code tab go away in the same version that brings the Editor, or does it stay one more version, marked "(deprecated)"? | It goes away in the same version; the buttons "Open in VS Code" go with it. |
+
+## 6) Decisions, only about this feature
+
+| id | decision |
+|---|---|
+| 1 | Monaco replaces VS Code in the app in total. |
+| 2 | The feature VS Code is deprecated; a new feature **Editor** replaces it. |
+| 3 | Layout: one switch for the project, **Project / Files**. Files shows the project's file list on the left and the editor on the right (picture editor-normal.png). |
+| 4 | A button maximizes the editor (picture editor-max.png). |
+| 5 | Docking: two files side by side, to work on two scripts at the same time (picture editor-two.png). |
+| 6 | Version 1.0.3. |
+
+## 7) Risks
+
+| id | risk | suggestion |
+|---|---|---|
+| 1 | Monaco is an editor only. What the VS Code tab had and the Editor will not have: a terminal, extensions, the Git panel. | Say it in the release notes. A terminal or more would be a plan of its own. |
+| 2 | Monaco makes the app bigger (several MB, measured in the check). | The check measures it; the number goes into this plan. |
+| 3 | Monaco must run in the app's window on Windows (WebView2) and Linux (WebKitGTK), packed in, without internet. The demo only showed it in a browser, loaded from the internet. | Function 1 of the check, in Chromium and WebKit. |
+| 4 | Projects that have the VS Code tab hidden or use "Open in VS Code" lose these with the update. | Release notes, "Before you update". |
+| 5 | The Explorer tab shows the same file list as Files. | No change to the Explorer in this plan. |
+
+## 8) Detail workflow
+
+Written out when the open point is answered. What follows from the decisions so far:
+
+```mermaid
+flowchart TD
+  A[Project page] --> B{Switch: Project or Files}
+  B -- Project --> C[The tabs as today]
+  B -- Files --> D[File list on the left, editor on the right]
+  D --> E[Click a file: it opens in the editor]
+  E --> F[Save]
+  D --> G[Button: second file next to it]
+  D --> H[Button: maximize, and back]
+```
+
+How it is done (so far):
+
+| id | desc |
+|---|---|
+| 1 | Monaco is packed into the app like Mermaid and highlight.js (`app/public/vendor/`, listed in `tools/vendor.json`, checked by the weekly library check). |
+| 2 | The switch Project / Files and the Files view are built from the existing parts of the app (decisions 3 to 5; the pictures). |
+| 3 | The VS Code tab and its part in the program are taken out as the open point is answered (decisions 1, 2). |
+| 4 | Tests, wiki page *Editor* (replaces *VS Code and Explorer*), DESIGN.md, REQUIREMENTS.md, release notes, `docs/readme-next/README.md`. |

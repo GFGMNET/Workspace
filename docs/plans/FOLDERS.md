@@ -1,6 +1,6 @@
 # Plan: Folders: the project says where a feature saves
 
-**Draft** (7 Dec 2026) — all checks done (run of 7 Dec 2026, 15:35): 49 of 50 steps OK; the one failed step is the one the maintainer accepted (decision 9). Not approved yet, nothing is built.
+**Ready 2 Deploy** (approved by the maintainer on 7 Dec 2026: "Plan: folder is ready2deploy").
 
 ## 1) Name
 
