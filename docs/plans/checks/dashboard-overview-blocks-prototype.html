@@ -1,0 +1,130 @@
+<!doctype html>
+<!-- Test page for docs/plans/DASHBOARD-OVERVIEW-BLOCKS.md: the four old Overview parts (Tiles, Coming up, Open tasks,
+     Recently changed) as blocks of the dynamic dashboard. It uses the app's real styles (app.css) and helpers (core.js).
+     Used by dashboard-overview-blocks-check.js in Chromium (like WebView2 on Windows) and WebKit (like WebKitGTK on Linux).
+     The check gives it a project, its overview answer and some items:  start(P, OV, ITEMS). -->
+<html><head><meta charset="utf-8"><title>Dashboard: the old Overview parts as blocks — test page</title>
+<link rel="stylesheet" href="../../../app/public/app.css">
+<style>
+/* the only new rules (they go to the end of app.css when it is built): an old part fills its block and scrolls inside it */
+.dblk.dpart>.ovlist,.dblk.dpart>.ovtiles{flex:1;min-height:0;overflow:auto}
+.dblk.dtiles>.ovtiles{margin-bottom:0;align-content:start}
+</style></head>
+<body><div style="padding:22px 26px;max-width:1100px"><div data-dash></div><div data-old hidden></div></div><div id="overlay"></div>
+<script src="../../../app/public/core.js"></script>
+<script>
+let P, OV, ITEMS;
+const projectHref = (tab, id) => `#/p/${enc(P.slug)}/${enc(tab)}${id ? '/' + enc(id) : ''}`;
+
+// ---- the old dashboard exactly as it is drawn today (copied from renderOverview in app/public/app.js, 1.0.2) ----
+function oldOverview(o) {
+  const day = d => { const x = new Date(d + 'T00:00:00'); return isNaN(x) ? d : x.toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' }); };
+  const rel = d => { const n = Math.round((Date.parse(d + 'T00:00:00') - Date.parse(o.today + 'T00:00:00')) / 864e5); return n === 0 ? 'today' : n === 1 ? 'tomorrow' : n < 0 ? `${-n} day${n === -1 ? '' : 's'} overdue` : `in ${n} days`; };
+  const link = it => projectHref(it.feature, it.id);
+  const listCard = (title, items, row, empty, more = '') => `<div class="card ovcard"><div class="row"><b>${title}</b><span class="sp"></span>${more}</div><div class="ovlist">${items.map(row).join('') || `<div class="faint small" style="padding:6px 0">${empty}</div>`}</div></div>`;
+  return `<div class="ovtiles">${o.tiles.map(t => `<a class="card ovtile" href="${projectHref(t.key)}">${t.missing ? icon('warn', 18) : featureIcon(t, 18)}<span class="n">${t.missing ? '—' : t.stores === 'chat' ? (t.count ? t.count : '') : t.count}</span><span class="l">${esc(t.name)}</span>${t.missing ? '<span class="chip warn">undefined</span>' : ''}</a>`).join('')}</div>
+    <div class="ovgrid">
+      ${listCard(`Coming up <span class="faint small" style="font-weight:400">· next ${o.days} days</span>`, o.upcoming, it => `<a class="ovrow" href="${link(it)}"><span class="d ${it.overdue ? 'over' : ''}"><b>${esc(day(it.date))}</b><span>${esc(rel(it.date))}</span></span><span class="t">${esc(it.title)}<span>${esc(it.featureName)} · ${esc(it.field)}</span></span></a>`, 'Nothing planned. Dates come from calendar events and date fields like “due”.')}
+      ${listCard('Open tasks', o.open, it => `<a class="ovrow" href="${link(it)}"><span class="chip">${esc(it.status)}</span><span class="t">${esc(it.title)}<span>${esc(it.featureName)}${it.owner ? ' · ' + esc(it.owner) : ''}</span></span></a>`, 'No open tasks.', o.openTotal > o.open.length ? `<span class="faint small">${o.open.length} of ${o.openTotal}</span>` : '')}
+      ${listCard('Recently changed', o.recent, it => `<a class="ovrow" href="${link(it)}"><span class="t">${esc(it.title)}<span>${esc(it.featureName)}</span></span><span class="faint small">${esc(ago(it.modified))}</span></a>`, 'Nothing yet.')}
+    </div>`;
+}
+
+// ---- the same four parts, one by one, for a block ----
+const PARTS = { tiles: 'Tiles', upcoming: 'Coming up', open: 'Open tasks', recent: 'Recently changed' };
+const PART_SIZE = { tiles: [4, 2], upcoming: [2, 3], open: [2, 3], recent: [2, 3] };
+function part(kind, o) {
+  const day = d => { const x = new Date(d + 'T00:00:00'); return isNaN(x) ? d : x.toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' }); };
+  const rel = d => { const n = Math.round((Date.parse(d + 'T00:00:00') - Date.parse(o.today + 'T00:00:00')) / 864e5); return n === 0 ? 'today' : n === 1 ? 'tomorrow' : n < 0 ? `${-n} day${n === -1 ? '' : 's'} overdue` : `in ${n} days`; };
+  const link = it => projectHref(it.feature, it.id);
+  const rows = (items, row, empty) => items.map(row).join('') || `<div class="faint small" style="padding:6px 0">${empty}</div>`;
+  if (kind === 'tiles') return { title: '', more: '', cls: 'ovtiles', body: o.tiles.map(t => `<a class="card ovtile" href="${projectHref(t.key)}">${t.missing ? icon('warn', 18) : featureIcon(t, 18)}<span class="n">${t.missing ? '—' : t.stores === 'chat' ? (t.count ? t.count : '') : t.count}</span><span class="l">${esc(t.name)}</span>${t.missing ? '<span class="chip warn">undefined</span>' : ''}</a>`).join('') };
+  if (kind === 'upcoming') return { title: `Coming up <span class="faint small" style="font-weight:400">· next ${o.days} days</span>`, more: '', cls: 'ovlist', body: rows(o.upcoming, it => `<a class="ovrow" href="${link(it)}"><span class="d ${it.overdue ? 'over' : ''}"><b>${esc(day(it.date))}</b><span>${esc(rel(it.date))}</span></span><span class="t">${esc(it.title)}<span>${esc(it.featureName)} · ${esc(it.field)}</span></span></a>`, 'Nothing planned. Dates come from calendar events and date fields like “due”.') };
+  if (kind === 'open') return { title: 'Open tasks', more: o.openTotal > o.open.length ? `<span class="faint small">${o.open.length} of ${o.openTotal}</span>` : '', cls: 'ovlist', body: rows(o.open, it => `<a class="ovrow" href="${link(it)}"><span class="chip">${esc(it.status)}</span><span class="t">${esc(it.title)}<span>${esc(it.featureName)}${it.owner ? ' · ' + esc(it.owner) : ''}</span></span></a>`, 'No open tasks.') };
+  return { title: 'Recently changed', more: '', cls: 'ovlist', body: rows(o.recent, it => `<a class="ovrow" href="${link(it)}"><span class="t">${esc(it.title)}<span>${esc(it.featureName)}</span></span><span class="faint small">${esc(ago(it.modified))}</span></a>`, 'Nothing yet.') };
+}
+
+// ---- the dynamic dashboard (renderDashboard in app/public/app.js, 1.0.2) with the four parts added ----
+let blocks = [], editing = false, n = 0;
+const isPart = b => b.what === 'overview';
+function draw() {
+  const host = $('[data-dash]');
+  const feats = P.features.filter(f => f.def && !f.missing && f.def.stores !== 'chat');
+  const fname = k => { const f = P.features.find(x => x.key === k); return f && f.def ? f.def.name : k; };
+  if (!blocks.length && !editing) { host.innerHTML = `<div class="row" style="margin-bottom:10px"><span class="sp"></span><button class="btn sm" type="button" data-dedit>${icon('edit', 14)} Edit</button></div>`; $('[data-dedit]', host).onclick = () => { editing = true; draw(); }; return; }
+  const del = b => editing ? `<button type="button" class="btn ghost sm" data-ddel="${b._id}" aria-label="Remove block">✕</button>` : '';
+  const rs = b => editing ? `<span class="drs" data-drs="${b._id}" title="Drag to resize"></span>` : '';
+  host.innerHTML = `<div class="row" style="margin-bottom:10px"><b>Dashboard</b><span class="sp"></span>${editing ? `<button class="btn sm" type="button" data-dadd>${icon('plus', 14)} Add block</button><button class="btn sm ghost" type="button" data-dcancel>Cancel</button><button class="btn sm primary" type="button" data-dsave>Save</button>` : `<button class="btn sm" type="button" data-dedit>${icon('edit', 14)} Edit</button>`}</div>
+    <div class="dgrid ${editing ? 'editing' : ''}" data-dgrid>${blocks.map(b => {
+      const span = `style="grid-column:span ${b.w || 1};grid-row:span ${b.h || 1}"`;
+      if (isPart(b)) {
+        const x = part(b.show, OV);
+        if (b.show === 'tiles') return `<div class="dblk dpart dtiles" data-id="${b._id}" data-part="tiles" ${span}>${editing ? `<div class="row small"><b style="flex:1">Tiles</b>${del(b)}</div>` : ''}<div class="${x.cls}">${x.body}</div>${rs(b)}</div>`;
+        return `<div class="card dblk dpart" data-id="${b._id}" data-part="${b.show}" ${span}><div class="row"><b>${x.title}</b><span class="sp"></span>${x.more}${del(b)}</div><div class="${x.cls}">${x.body}</div>${rs(b)}</div>`;
+      }
+      return `<div class="card dblk" data-id="${b._id}" ${span}>
+        <div class="row small"><b style="flex:1">${esc(fname(b.what))}</b><span class="faint">${esc(b.filter || '')}</span>${del(b)}</div>
+        <div data-dbody class="${b.show === 'list' ? 'ovlist' : 'dnum'}"><span class="faint small">…</span></div>${rs(b)}</div>`;
+    }).join('')}</div>
+    ${editing ? '<p class="faint small">Drag a block onto another one to move it; drag its corner to change the size (1–4 wide, 1–3 high).</p>' : ''}<div style="height:14px"></div>`;
+  blocks.filter(b => !isPart(b)).forEach(b => {
+    const el = $(`.dblk[data-id="${b._id}"] [data-dbody]`, host); if (!el) return;
+    const items = ITEMS[b.what] || [];
+    el.innerHTML = b.show === 'list' ? (items.slice(0, b.count || 5).map(it => `<a class="ovrow" href="${projectHref(b.what, it.id)}"><span class="t">${esc(it.title)}</span></a>`).join('') || '<div class="faint small">Nothing.</div>') : `<a href="${projectHref(b.what)}" style="color:inherit;text-decoration:none"><span class="n">${items.length}</span></a>`;
+  });
+  const ed = $('[data-dedit]', host); if (ed) ed.onclick = () => { editing = true; draw(); };
+  if (!editing) return;
+  $('[data-dcancel]', host).onclick = () => { blocks = (window.saved || []).map((b, i) => ({ ...b, _id: i })); editing = false; draw(); };
+  $('[data-dsave]', host).onclick = () => {
+    window.saved = blocks.map((b, i) => isPart(b) ? { what: 'overview', show: b.show, x: i % 4, y: Math.floor(i / 4), w: b.w || 1, h: b.h || 1 }
+      : { what: b.what, show: b.show, filter: b.filter || '', count: b.count, x: i % 4, y: Math.floor(i / 4), w: b.w || 1, h: b.h || 1 });
+    editing = false; toast('Saved — written to project.yaml'); draw();
+  };
+  $('[data-dadd]', host).onclick = () => {
+    modal({ title: 'Add block', ok: 'Add',
+      body: `<div class="field"><label for="dw">What</label><select id="dw" name="what">${Object.entries(PARTS).map(([k, v]) => `<option value="overview:${k}">${esc(v)}</option>`).join('')}${feats.map(f => `<option value="${esc(f.key)}">${esc(f.def.name)}</option>`).join('')}</select></div>
+        <div data-dopt><div class="field"><label for="ds">Show as</label><select id="ds" name="show"><option value="number">Number</option><option value="list">List</option></select></div>
+        <div class="field"><label for="df">Filter <span class="faint" style="font-weight:400">(optional)</span></label><input id="df" name="filter" placeholder="e.g. open · label = bug · status = pending"></div>
+        <div class="field"><label for="dc">How many (lists)</label><input id="dc" name="count" type="number" min="1" max="50" value="5"></div></div>`,
+      onOk: f => {
+        const w = f.what.value;
+        if (w.startsWith('overview:')) { const k = w.slice(9); blocks.push({ _id: ++n + 1000, what: 'overview', show: k, w: PART_SIZE[k][0], h: k === 'tiles' && OV.tiles.length > 6 ? 3 : PART_SIZE[k][1] }); }
+        else blocks.push({ _id: ++n + 1000, what: w, show: f.show.value, filter: f.filter.value.trim(), count: Number(f.count.value) || 5, w: f.show.value === 'list' ? 2 : 1, h: f.show.value === 'list' ? 2 : 1 });
+        draw();
+      } });
+    const sel = $('#dw'), opt = $('[data-dopt]');      // the four old parts have no settings: the other fields are hidden for them
+    const sync = () => { opt.hidden = sel.value.startsWith('overview:'); };
+    sel.onchange = sync; sync();
+  };
+  $$('[data-ddel]', host).forEach(x => x.onclick = () => { blocks = blocks.filter(b => String(b._id) !== x.dataset.ddel); draw(); });
+  const grid = $('[data-dgrid]', host);
+  grid.onpointerdown = e => {
+    if (e.target.closest('[data-ddel]')) return;
+    const rs = e.target.dataset.drs, blk = e.target.closest('.dblk'); if (!blk) return;
+    const b = blocks.find(x => String(x._id) === (rs || blk.dataset.id)); if (!b) return;
+    const cell = (grid.clientWidth - 30) / 4 + 10, row = 110, x0 = e.clientX, y0 = e.clientY, w0 = b.w || 1, h0 = b.h || 1;
+    e.preventDefault();
+    const move = ev => { if (!rs) return; b.w = Math.max(1, Math.min(4, w0 + Math.round((ev.clientX - x0) / cell))); b.h = Math.max(1, Math.min(3, h0 + Math.round((ev.clientY - y0) / row))); blk.style.gridColumn = `span ${b.w}`; blk.style.gridRow = `span ${b.h}`; };
+    const up = ev => {
+      removeEventListener('pointermove', move); removeEventListener('pointerup', up);
+      if (rs) return draw();
+      const t = document.elementFromPoint(ev.clientX, ev.clientY); const tb = t && t.closest('.dblk');
+      if (tb && tb.dataset.id !== blk.dataset.id) { const from = blocks.indexOf(b), to = blocks.findIndex(x => String(x._id) === tb.dataset.id); blocks.splice(from, 1); blocks.splice(to, 0, b); draw(); }
+    };
+    addEventListener('pointermove', move); addEventListener('pointerup', up);
+  };
+}
+
+// ---- for the check ----
+window.start = (p, ov, items, saved) => { P = p; OV = ov; ITEMS = items || {}; window.saved = saved || []; blocks = window.saved.map((b, i) => ({ ...b, _id: i })); editing = false; $('[data-old]').innerHTML = oldOverview(OV); draw(); };
+window.state = () => blocks.map(b => `${isPart(b) ? b.show : b.what}:${b.w}x${b.h}`).join(',');
+// is the block's content the same as the old part's content (same rows, same links, same texts)?
+window.same = kind => {
+  const blk = $(`.dblk[data-part="${kind}"]`); if (!blk) return 'no block';
+  const old = $('[data-old]');
+  if (kind === 'tiles') return $('.ovtiles', blk).innerHTML === $('.ovtiles', old).innerHTML ? 'same' : 'different';
+  const card = $$('.ovcard', old)[['upcoming', 'open', 'recent'].indexOf(kind)];
+  const head = el => $('.row b', el).textContent.trim();
+  return $('.ovlist', blk).innerHTML === $('.ovlist', card).innerHTML && head(blk) === head(card) ? 'same' : 'different';
+};
+</script></body></html>
