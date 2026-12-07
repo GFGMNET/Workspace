@@ -128,15 +128,15 @@ const countOf = d => fs.readdirSync(d, { withFileTypes: true }).reduce((n, e) =>
         res(st.panes.length === 2 && st.panes[0].path === 'scripts/backup-nas.ps1' && st.panes[1].path === 'wiki/home.md' && st.panes[1].lang === 'markdown', `${engine}: two files side by side (${st.panes.map(p => p.path).join(' | ')})`);
         const a = await (await page.$('[data-pane="0"]')).boundingBox(), b = await (await page.$('[data-pane="1"]')).boundingBox();
         res(Math.abs(a.y - b.y) < 2 && b.x > a.x + a.width - 2 && Math.abs(a.width - b.width) < 40, `${engine}: they stand next to each other, the same size`);
-        await page.evaluate(() => { setValue(0, state().panes[0].value + '\n# left side'); setValue(1, state().panes[1].value + '\nright side'); });
+        await page.evaluate(e => { setValue(0, state().panes[0].value + '\n# left side ' + e); setValue(1, state().panes[1].value + '\nright side ' + e); }, engine);
         await page.click('[data-pane="1"] [data-save]');
         await page.waitForFunction(() => !state().panes[1].dirty, null, { timeout: 8000 }).catch(() => {});
         await page.waitForFunction(() => state().panes[0].dirty, null, { timeout: 5000 }).catch(() => {});
-        const three = [disk('wiki/home.md').includes('right side'), !disk('scripts/backup-nas.ps1').includes('# left side'), (await state()).panes[0].dirty];
+        const three = [disk('wiki/home.md').includes('right side ' + engine), !disk('scripts/backup-nas.ps1').includes('# left side ' + engine), (await state()).panes[0].dirty];
         res(three.every(Boolean), `${engine}: saving the right file leaves the left one unsaved (right saved ${three[0]}, left not on disk ${three[1]}, left marked changed ${three[2]})`);
         await page.click('[data-pane="0"] [data-save]');
         await page.waitForFunction(() => !state().panes[0].dirty, null, { timeout: 8000 }).catch(() => {});
-        res(disk('scripts/backup-nas.ps1').includes('# left side'), `${engine}: the left file is saved on its own`);
+        res(disk('scripts/backup-nas.ps1').includes('# left side ' + engine), `${engine}: the left file is saved on its own`);
         // a file dragged onto a side opens there
         await page.click('#tree [data-dir="devices"]').catch(() => {});
         const drag = await page.dragAndDrop('#tree [data-file="project.yaml"]', '[data-pane="0"] [data-host]').then(() => true).catch(() => false);
