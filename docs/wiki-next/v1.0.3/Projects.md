@@ -28,6 +28,9 @@ dashboard:                      # optional: the blocks on the Overview (see Dash
 `name`, `description`, `icon`, `color`, `tags`, `status`, `owner`, `created`, `overview`, `location`, `hide_tabs`
 and `dashboard` are **settings of the project**, not features — they never become tabs. Details: [[Dashboard]] (`dashboard`).
 
+A new project also gets a `.gitignore` file (since 1.0.3), so that it can be put on Git without your chats, deleted items
+and personal settings — see the [[FAQ]], *Can I put a project on Git?*
+
 ## Folders: where a feature saves
 
 Every feature saves into a folder inside the project. By default the folder has the feature's name (`wiki/`, `tasks/`,

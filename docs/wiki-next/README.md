@@ -13,4 +13,4 @@ Edit wiki text for a coming version here, not in `docs/wiki/`.
 1.0.1 is out (26 Nov 2026) and 1.0.2 is out (7 Dec 2026): their pages are in `docs/wiki/`.
 
 Waiting for **1.0.3** in `v1.0.3/`: `Dashboard.md` and `Feature-Tasks.md` (plan *Dashboard: the old Overview parts as blocks*);
-`Projects.md`, `Feature-Files.md`, `Feature-Scripts.md`, `MCP.md`, `Feature-MCP.md` and `Feature-ComfyUI.md` (plan *Folders*).
+`Projects.md`, `Feature-Files.md`, `Feature-Scripts.md`, `MCP.md`, `Feature-MCP.md` and `Feature-ComfyUI.md` (plan *Folders*); `FAQ.md` (plan *A .gitignore in every new project*; `Projects.md` has a line too).
