@@ -595,3 +595,6 @@ button.ilabel.on{background:var(--lc);color:#fff}
 .cmedia{display:flex;align-items:center;justify-content:center;background:var(--panel2);border-radius:8px;min-height:140px;overflow:hidden}
 .cmedia img,.cmedia video{width:100%;max-height:220px;object-fit:cover;display:block}
 .cmedia audio{width:92%}
+/* Dashboard: the old Overview parts as blocks (plan DASHBOARD-OVERVIEW-BLOCKS): a part fills its block and scrolls inside it */
+.dblk.dpart>.ovlist,.dblk.dpart>.ovtiles{flex:1;min-height:0;overflow:auto}
+.dblk.dtiles>.ovtiles{margin-bottom:0;align-content:start}

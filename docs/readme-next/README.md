@@ -24,7 +24,7 @@ Download the zip for your system from the [latest release](https://github.com/GF
 
 ## Upcoming changes
 
-Nothing is planned yet. Ideas you can vote for: [Vote for features](https://github.com/GFGMNET/Workspace/wiki/Vote-for-features). What came with each version: [releases](https://github.com/GFGMNET/Workspace/releases).
+**1.0.3** (no date yet): the Overview shows only your dashboard — the tiles, *Coming up*, *Open tasks* and *Recently changed* become blocks you add yourself. Ideas you can vote for: [Vote for features](https://github.com/GFGMNET/Workspace/wiki/Vote-for-features). What came with each version: [releases](https://github.com/GFGMNET/Workspace/releases).
 
 ## How it works
 

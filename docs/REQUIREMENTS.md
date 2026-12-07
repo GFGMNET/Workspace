@@ -56,6 +56,7 @@ This is every requirement for Project Workspace, in the order it was raised. It 
 | B25c | Skills from the Skills folder: one folder per skill in `data/skills/` (with its `SKILL.md`), a new folder is a new skill without an update of the app; a project that names a skill gets a copy in `.claude/skills/`; a change in the folder arrives in the project unless the skill was changed there; no skills come with the app | ✅ 1.0.2 — docs/plans/SKILLS-FOLDER.md | #129 |
 | B25d | "Download default": a button in the MCP tab and in the Skills tab gets the default MCPs and skills from the repository on GitHub into `data/mcp/` and `data/skills/` (missing ones are added, one that is there only on a higher `version:`); nothing for features | ✅ 1.0.2 — docs/plans/DOWNLOAD-DEFAULT.md | #130 |
 | B26 | Dashboard on the Overview: blocks per project (what + number or list + simple filter) | ✅ 1.0.1 — docs/plans/DASHBOARD.md | #115 |
+| B26a | Dashboard: the four parts of the old Overview (Tiles, Coming up, Open tasks, Recently changed) are blocks to add, as they were; the old dashboard below is removed | 🚧 built for 1.0.3, not released — docs/plans/DASHBOARD-OVERVIEW-BLOCKS.md | |
 | B27 | Feature requests from users | ❓ paused for a review (2026-11-23) | |
 | B28 | More layouts for text features: journal, book (ebook, full screen), notes (sticky notes), board, table (edit in place), blog | ✅ 1.0.1 — docs/plans/LAYOUTS.md | #116 |
 | B29 | Skills from the internet: paste a link (skills.rest, skills.sh, GitHub), see the info, install at your own risk | 💤 later (2026-11-25) — checked OK, not planned yet | |
@@ -64,7 +65,7 @@ This is every requirement for Project Workspace, in the order it was raised. It 
 
 | ID | Requirement | Status | Issue |
 |---|---|---|---|
-| W1 | Project overview page (counts, coming up, open tasks, recent changes) | ✅ | #18 |
+| W1 | Project overview page (counts, coming up, open tasks, recent changes) | ✅ — from 1.0.3 as blocks of the dashboard (B26a) | #18 |
 | W2 | Paste and drop pictures into wiki pages | ✅ | #20 |
 | W3 | Links between features + "mentioned in" | ✅ | #19 |
 | W4 | Explorer to view all files of the projects (and the whole workspace) | ✅ | #22 |

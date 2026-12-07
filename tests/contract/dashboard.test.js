@@ -30,3 +30,27 @@ test('dashboard: saved in project.yaml, kept, not a feature; empty removes it', 
   const e = await s.api('PUT', `/api/projects/${slug}/dashboard`, { body: { blocks: [] } });
   assert.equal(e.status, 200); assert.ok(!/dashboard:/.test(fs.readFileSync(e.body.yamlPath, 'utf8')));
 });
+
+// Plan docs/plans/DASHBOARD-OVERVIEW-BLOCKS.md: the four old Overview parts are blocks too (what: overview).
+test('dashboard: the old Overview parts as blocks (what: overview)', { skip: !RUST }, async () => {
+  const slug = (await s.api('POST', '/api/projects', { body: { name: 'Dash parts' } })).body.slug;
+  await s.api('PUT', `/api/projects/${slug}/yaml`, { body: { yaml: 'name: Dash parts\n# keep me\ntasks: {}\n' } });
+  const blocks = [
+    { what: 'overview', show: 'tiles', filter: 'ignored', count: 9, x: 0, y: 0, w: 4, h: 2 },
+    { what: 'overview', show: 'upcoming', x: 0, y: 1, w: 2, h: 3 },
+    { what: 'overview', show: 'open', x: 2, y: 1, w: 2, h: 3 },
+    { what: 'overview', show: 'recent', x: 0, y: 2, w: 2, h: 3 },
+    { what: 'tasks', show: 'number', x: 2, y: 2, w: 1, h: 1 }];
+  const r = await s.api('PUT', `/api/projects/${slug}/dashboard`, { body: { blocks } });
+  assert.equal(r.status, 200, JSON.stringify(r.body));
+  const d = r.body.meta.dashboard;
+  assert.deepEqual(d.map(b => `${b.what}:${b.show}`), ['overview:tiles', 'overview:upcoming', 'overview:open', 'overview:recent', 'tasks:number']);
+  assert.equal(d[0].filter, undefined, 'a part has no filter');
+  assert.equal(d[0].count, undefined, 'a part has no "how many"');
+  assert.deepEqual([d[1].w, d[1].h], [2, 3]);
+  assert.ok(!r.body.features.some(f => f.key === 'overview' || f.key === 'dashboard'), 'no tab');
+  const y = fs.readFileSync(r.body.yamlPath, 'utf8');
+  assert.ok(y.includes('# keep me') && /what: overview/.test(y) && /show: recent/.test(y));
+  assert.equal((await s.api('GET', `/api/projects/${slug}`)).body.meta.dashboard.length, 5, 'loaded again');
+  assert.equal((await s.api('PUT', `/api/projects/${slug}/dashboard`, { body: { blocks: [{ what: 'overview', show: 'list' }] } })).status, 400, 'an unknown part is refused');
+});
