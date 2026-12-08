@@ -1,6 +1,6 @@
 ---
 name: release
-description: Use this when asked to publish a new version of Workspace (1.0 and later, Rust + Tauri), a beta, or an urgent fix version.
+description: Use this when asked to publish a new version of Workspace (1.0 and later, Rust + Tauri), a beta, an urgent fix version or a fast-track version.
 ---
 
 # Release a version of Workspace (1.0 and later)
@@ -9,9 +9,14 @@ Installed apps check GitHub Releases once a week and offer the update. Never put
 into the repository or a zip. **No release without the maintainer's OK** (betas excepted). The rules for *when* a version is
 released are in `CLAUDE.md` (complete beta → 5 test days → release); follow them, don't change them.
 
+**Fast track** (decided by the maintainer on 8 Dec 2026): only when he says a feature or a version is fast track. The test
+period is skipped — nothing else: the plan is Ready 2 Deploy, steps 1 to 3 below (tests, security gate, documents) are done
+and he gives the OK. A closed version gets nothing new (only security patches and fixes for bugs found in its test days); a
+fast-track feature with no new version planned is released on top of the latest release with a four-number version.
+
 ## Version numbers
 
-- Normal versions: `1.0.1`, `1.0.2`, … · urgent fixes: four numbers `1.0.1.1` · betas for the next version (pre-releases,
+- Normal versions: `1.0.1`, `1.0.2`, … · urgent fixes and fast-track features: four numbers, the next free one (`1.0.3.1`, then `1.0.3.2`) · betas for the next version (pre-releases,
   never offered to installed apps): ask which numbering the maintainer wants (for 1.0.1 `0.9.2.N` was planned, but 1.0.1 was released without a beta; the betas of 1.0.2 were `0.9.3.N`, those of 1.0.3 `0.9.4.N`).
 - The version comes from the workflow input, not from a file (`rust/Cargo.toml` stays as it is; changing it would also
   need a new `Cargo.lock`).

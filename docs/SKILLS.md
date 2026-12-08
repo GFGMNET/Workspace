@@ -5,7 +5,7 @@ Claude Code loads them by itself; **any other model: read the matching file befo
 
 | Skill | Use it when | File |
 |---|---|---|
-| `release` | publishing a version, a beta or an urgent fix | [.claude/skills/release/SKILL.md](../.claude/skills/release/SKILL.md) |
+| `release` | publishing a version, a beta, an urgent fix or a fast-track version | [.claude/skills/release/SKILL.md](../.claude/skills/release/SKILL.md) |
 | `security-gate` | before every release, and when a version is built | [.claude/skills/security-gate/SKILL.md](../.claude/skills/security-gate/SKILL.md) |
 | `build-feature` | building a feature (or upgrade) whose plan is Ready 2 Deploy | [.claude/skills/build-feature/SKILL.md](../.claude/skills/build-feature/SKILL.md) |
 | `write-plan` | the maintainer asks for a new feature or an upgrade | [.claude/skills/write-plan/SKILL.md](../.claude/skills/write-plan/SKILL.md) |

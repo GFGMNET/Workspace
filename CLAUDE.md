@@ -86,6 +86,14 @@ A file-based project workspace (no database) with a GUI, Claude CLI integration 
   serious. Security holes are most likely serious; lost data is the user's responsibility (wiki Backup); "doesn't start" → FAQ first.
   A serious bug gets an urgent fix version with four digits (1.0.1 → 1.0.1.1; 1.0 → 1.0.0.1). The app compares all four numbers (#123). Betas are never numbered like 1.0.0.N (that form is for urgent fixes; decided 2026-11-25). Used so far: 0.9.3.N for 1.0.2, 0.9.4.N for 1.0.3 (0.9.2.N was planned for 1.0.1 and never used). He tests it as long as the fix needs; security holes are closed as soon as possible;
   the fix also goes into the next version, which keeps its date. A security finding in a version that is already out is always an urgent fix, as soon as possible (e.g. 1.0.1.1; 2026-11-25). Duplicate check (`duplicate-check.yml`): new ideas are compared with open ideas and votes, bugs (when he sets `bug`) with all bugs → comment + label `possible-duplicate`. Workflow flowcharts: the maintainer makes them himself (2026-11-25) — Claude doesn't create or change them unless he asks.
+- **Closed versions and fast track (decided 2026-12-08):** a closed version gets nothing new — only security patches and the
+  fixes for bugs found in its test days (release rule above). **Fast track skips the test period**, for a feature or a version,
+  and only when he says so; what stays: the plan is Ready 2 Deploy, the tests are green on Windows and Linux, the security gate is
+  clean, and he gives the OK for the release. A fast-track feature when no new version is planned goes out on top of the latest
+  release with a four-number version — the next free number, the same line urgent fixes use (after 1.0.3: 1.0.3.1; a fix after that:
+  1.0.3.2). Why (his words): many users ask for a feature "rather sooner than later", and after the meeting of 8 Dec all of them moved
+  from the release to the beta. Users should use the release version; a beta is for testing — when the testers say "we need this
+  now", fast track is the way.
 - **Vote for features (decided 2026-11-25):** unplanned ideas are GitHub issues with the label `vote`, created only by the maintainer
   (or by Claude when he asks); users vote 👍/👎 on the first post (comments stay possible — locking would switch votes off too).
   List: wiki page `Vote-for-features` (in docs/wiki and docs/wiki-next) + README link; sorted by 👍. Votes never move a release.

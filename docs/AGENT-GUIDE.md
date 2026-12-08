@@ -119,6 +119,7 @@ Commands: `npm test` (unit checks + screen syntax), `npm run test:contract` (API
 | plan | `docs/plans/<NAME>.md`, 8 parts, approved = *Ready 2 Deploy* |
 | complete beta / test days | all features of a version built → 5 days of testing → release (CLAUDE.md) |
 | urgent fix | a four-number version (1.0.1.1) for a serious bug or a security hole |
+| fast track | at the maintainer's word a feature or a version skips the test days; a feature with no new version planned comes out as a four-number version on top of the latest release (CLAUDE.md, 8 Dec 2026) |
 | hiccup | a small problem the maintainer decided is not a bug |
 | security gate | Rust security check + CodeQL must be green before a release |
 
