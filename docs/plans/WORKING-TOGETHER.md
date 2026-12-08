@@ -92,16 +92,31 @@ Each risk with what takes it down — expected, proven only when the check has r
 
 | # | Risk | What takes it down | Rating by the maintainer (1 major · 2 normal · 3 minor) |
 |---|---|---|---|
-| 1 | The sharing tool brings a change late, and a save overwrites it | **Idea of Claude, not checked, not decided:** two PCs never write the same file. Each PC writes its changes into its own small file; the app puts them together silently when it shows the page. Then a late sharing tool can't overwrite anything and has nothing to make a conflict copy of. What this means for the rule "everything is a normal file" has to come out of the check | **1 major** |
-| 2 | Two changes can't be put together (the same line, a picture) | Both are kept, silently (function 4, decision 8). How that looks in a text and for a picture has to come out of the check | **1 major** |
-| 3 | The app does not notice changes that arrive over a shared drive | The app does not rely on being told: it looks at the file when it is opened and when it is saved | **1 major** |
-| 4 | The sharing tool makes its own conflict copy when two PCs save in the same seconds | **Idea of Claude, not checked, not decided:** two PCs never write the same file. Each PC writes its changes into its own small file; the app puts them together silently when it shows the page. Then a late sharing tool can't overwrite anything and has nothing to make a conflict copy of. What this means for the rule "everything is a normal file" has to come out of the check | **1 major** |
+| 1 | The sharing tool brings a change late, and a save overwrites it | Part 8, steps 1 and 2 (worked out by Claude, not checked) | **1 major** |
+| 2 | Two changes can't be put together (the same line, a picture) | Part 8, step 3 (worked out by Claude, not checked) | **1 major** |
+| 3 | The app does not notice changes that arrive over a shared drive | Part 8, step 4 (worked out by Claude, not checked) | **1 major** |
+| 4 | The sharing tool makes its own conflict copy when two PCs save in the same seconds | Part 8, step 5 (worked out by Claude, not checked) | **1 major** |
 | 6 | People with different versions of the app on the same data folder | The older app says so and asks for the update (function 6) | **3 minor** |
 
 Risk 5 (secrets and settings in a shared data folder) was taken out on the maintainer's word (decision 2); the numbers of the other risks stay as they were. Risk 7 (real shared drives can't be checked on GitHub) was taken out too: not a risk — it is tested with a local copy and two sessions (maintainer, 8 Dec 2026). Risk 8 (the look of the app is fixed) was taken out as well: it is a rule for how every feature is built, not a risk of this one; Claude had put it on the list by mistake. Found by Claude on 8 Dec 2026 while going through the risks: risk 6.
 
 ## 8) Detail workflow
 
-Not written yet. It is written after the checks, because they show how it can be built.
+**The solution, worked out by Claude on 8 Dec 2026** (the maintainer: "the solution must come from you, not me or the user"). Not checked, not approved. It is written for the four risks he rated major.
 
-By the plan rules: checks, when the maintainer says so → results into part 3 → the steps are written here → he approves (Ready 2 Deploy) → build.
+What the user notices: nothing. No message, no question, no extra files. Pages stay normal files.
+
+How it works:
+
+1. **A notebook of changes next to the pages.** Every time a PC saves, the app also writes that one change as a small file of its own into a hidden folder of the project. The file name holds the time and the PC, so two PCs can never write the same change file. The sharing tool only ever sees new files there — nothing to overwrite, nothing to conflict.
+2. **The page is always rebuilt from the notebook.** Whenever the app sees a change file whose change is not in the page yet, it puts it in and writes the page again. Every PC does this by the same fixed rules, so all PCs end up with exactly the same page — no matter in which order or how late the changes arrived. *(Solves risk 1: a late change can't be lost, because it is in the notebook even if the page was overwritten.)*
+3. **Two changes in the same place.** Text: both versions of the lines are kept, the earlier one first. A single value (for example the status of a task): the later one counts, the other stays in the notebook. A picture or another file that is not text: both are kept as two files. Always by the same fixed rule, on every PC, without a message. *(Solves risk 2.)*
+4. **The app looks by itself.** It does not wait for the system to announce a change. It looks into the project again every few seconds, and when a page is opened and saved. A change by someone else goes into the page on the screen too, also while the user is typing, without taking away what he typed. *(Solves risk 3.)*
+5. **Conflict copies of the sharing tool are cleaned away by the app.** If the sharing tool makes a copy of a page ("page-PC-name.md" or whatever it calls it), the app recognises it by its content: it is exactly one of the versions written down in the notebook. Such a copy holds nothing new, so the app moves it to the trash silently. A copy that someone has changed by hand is not touched. This does not depend on which sharing tool it is. *(Solves risk 4.)*
+6. **Changes made outside the app** (Claude, another editor, the Explorer) are noticed by step 4 and written into the notebook like any other change.
+7. **Old notebook entries** are removed after a time, when they are in the page for long.
+8. **Each program knows its own name** (a short random name kept with the program, next to the YAML file of function 5), so the change files of two PCs can be told apart.
+
+What has to be shown by the test before this counts (local copy, two sessions, as the maintainer said; with delays and conflict copies made on purpose): that nothing is ever lost in steps 2 and 3, that all sessions end with the same page, that step 5 removes only real copies, and that typing is not disturbed in step 4.
+
+By the plan rules: the test, when the maintainer says so → results into part 3 → he rates the risks again → he approves (Ready 2 Deploy) → build.
