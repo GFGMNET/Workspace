@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       plan:
-        description: "Which plan to check: all, git-svn, vscode, signing, glpi, dashboard, comfyui, lmstudio, help, forgejo, builtin, layouts, skills, opengame, mcp-yaml, skills-folder, dashboard-overview-blocks, gitignore, folders or editor"
+        description: "Which plan to check: all, git-svn, vscode, signing, glpi, dashboard, comfyui, lmstudio, help, forgejo, builtin, layouts, skills, opengame, mcp-yaml, skills-folder, dashboard-overview-blocks, gitignore, folders, editor or working-together"
         default: all
 
 permissions:
@@ -748,3 +748,23 @@ jobs:
           name: editor-check-${{ matrix.os }}
           path: ${{ runner.temp }}/editor-shots
           if-no-files-found: ignore
+
+  # Working together (plan draft): the trial version of the solution, several sessions on one shared folder.
+  # Not the app — nothing of this feature is built.
+  working-together:
+    if: inputs.plan == 'all' || inputs.plan == 'working-together'
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-latest]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Check (several people on one shared folder, with the trial version of the solution)
+        run: node docs/plans/checks/working-together-check.js

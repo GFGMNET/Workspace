@@ -46,7 +46,7 @@ it now says what really happened and is kept current with every change.
 
 `gh api -X POST repos/GFGMNET/Workspace/actions/workflows/plan-checks.yml/dispatches -f ref=main -f 'inputs[plan]=<name>'`
 — names: all, git-svn, vscode, signing, glpi, dashboard, comfyui, lmstudio, help, forgejo, builtin, layouts, skills, opengame,
-mcp-yaml, skills-folder, dashboard-overview-blocks, gitignore, folders, editor. (`vscode` checks the old VS Code tab, which the
+mcp-yaml, skills-folder, dashboard-overview-blocks, gitignore, folders, editor, working-together (a trial version of the solution, not the app). (`vscode` checks the old VS Code tab, which the
 Editor replaced in 1.0.3.)
 The scripts are in `docs/plans/checks/`. A new plan gets its own check and a new name in that workflow.
 
