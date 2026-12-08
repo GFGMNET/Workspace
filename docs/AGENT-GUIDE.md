@@ -236,3 +236,24 @@ and `PROJECT_GITIGNORE` in `rust/crates/pw-core/src/workspace.rs`. Not when one 
 **Dashboard blocks from the old Overview** (plan `docs/plans/DASHBOARD-OVERVIEW-BLOCKS.md`): `what: overview` with
 `show: tiles / upcoming / open / recent`; saving in `set_dashboard` (`pw-core/src/projects.rs`), drawing in
 `overviewPart` (`app/public/app.js`).
+
+## 12. Working together (being built for 1.0.4)
+
+Plan `docs/plans/WORKING-TOGETHER.md`; how far the build is stands in the table at the end of its part 8.
+
+**The one rule:** no PC ever writes a file that another PC writes. A session writes only into
+`<shared folder>/changes/<its own name>/`, small change files that it adds and never changes. The readable pages are built
+on each PC's own disk from all change files, by fixed rules, so every PC ends with the same pages.
+
+| You want to … | Go to |
+|---|---|
+| see the engine (change files, building pages, text / records / JSON / pictures, deleting, restart) | `rust/crates/pw-core/src/together.rs` (`Session`, `poll`) |
+| see its tests (two ways of sharing: one folder, and a stand-in for a sharing tool with late, mixed-up and half files) | `rust/crates/pw-core/src/together_tests.rs`; more random runs: `PW_TOGETHER_RUNS=300 cargo test -p pw-core together` |
+| see the trial version the plan's check ran with (JavaScript, not the app) | `docs/plans/checks/working-together-proto.js`, `working-together-check.js` |
+
+**The core and the server can be built and tested without crates.io** (found on 8 Dec 2026): the branch `rust-vendor`
+holds the crates of `pw-core` and `pw-server`. Check it out next to a copy of `rust/Cargo.toml` with only these two
+members and a `.cargo/config.toml` that points `crates-io` to that `vendor` folder; then `cargo test --offline -p pw-core
+-p pw-server` works, and the contract tests run against the local `workspace-server` with `PW_SERVER_CMD`. Only the
+desktop app (`pw-app`) still needs GitHub. A new crate needs the workflow *Rust vendor branch* first.
+

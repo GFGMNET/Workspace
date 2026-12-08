@@ -10,5 +10,6 @@ pub mod mcps;
 pub mod projects;
 pub mod secrets;
 pub mod skills;
+pub mod together;
 pub mod workspace;
 pub mod yaml;

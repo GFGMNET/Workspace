@@ -1,6 +1,6 @@
 # Plan: Working together on the same project
 
-**Ready 2 Deploy** (8 Dec 2026, 11:26 — the maintainer: "Plan: Working together on the same project is ready 2 deploy"). Nothing built yet; the build starts at his word. Checked on 8 Dec 2026 with a trial version of the solution, not with the app (part 3). No open points (part 5). What the check did not cover (part 3) is Claude's to work out in the build. **No risk is rated major any more: risks 1, 3 and 4 were taken out on the maintainer's word on 8 Dec 2026 (obsolete with the changed solution), the three that are left are rated minor by him.** Comes from the vote idea #122 and the maintainer's meeting of 8 Dec 2026.
+**Ready 2 Deploy** (8 Dec 2026, 11:26 — the maintainer: "Plan: Working together on the same project is ready 2 deploy"). **Being built for 1.0.4 since 8 Dec 2026** (Ready 2 Deploy is the word to build): part 1 of 4 is on `main` — see "How far the build is" at the end of part 8. Checked on 8 Dec 2026 with a trial version of the solution, not with the app (part 3). No open points (part 5). What the check did not cover (part 3) is Claude's to work out in the build. **No risk is rated major any more: risks 1, 3 and 4 were taken out on the maintainer's word on 8 Dec 2026 (obsolete with the changed solution), the three that are left are rated minor by him.** Comes from the vote idea #122 and the maintainer's meeting of 8 Dec 2026.
 
 ## 1) Name
 
@@ -147,10 +147,26 @@ How it works:
 - **No layout change** (maintainer, 8 Dec 2026, 11:32: "there is no layout change in there"). The others' changes appear in the open file itself. The name of the person who is changing the file is shown with a part the screen already has: a small label (`.chip`) in the bar above the editor, next to the file name, where the label with the file's language already stands. No new part, no new layout, so no pictures to score.
 - The YAML file of function 5 is called `workspace.yaml` and holds one line `data: <folder>`. When `WORKSPACE_DIR` is set too, it counts.
 - When two people replace the same picture at the same time, the second one is kept as `<name> (<person>)`, for example `hero (Anna).png`.
+- In the app's engine (`rust/crates/pw-core/src/together.rs`, since 8 Dec 2026) and not in the trial version of the check:
+  - A changed word is replaced whole, and an empty line that becomes text is a new line. The trial version still looked at single letters; random runs against the engine showed that this could glue two people's lines together when one of them deleted the line the other was reusing.
+  - Deleting: a deleted file is deleted for everyone, and goes into the trash of each PC (`.trash/together/`), not away. If someone else changed the file at the same time, the file stays, with that change. A file made again after a deletion starts new.
+  - JSON files (for example `.mcp.json`, written by the app on every PC) are never mixed: the later whole file counts.
+  - The same new file made on two PCs independently (the example projects, the same picture) is one file, not two.
+  - Not shared: the app's own files at the top of the data folder (secrets, window, update state), each project's trash and local Version Control copy, and personal Claude settings. So secrets and settings stay on each PC — a side effect of how it is built, not a function of this plan (decision 2).
+  - A pages folder that was emptied or is new counts as a new PC: everything is built again, nothing is deleted for the others.
 - Still to be worked out by Claude in the build: a shared folder that can't be reached for a while, a data folder that already has projects and is shared for the first time, deleting, renaming and moving files, and putting old change files together.
 
 Not needed any more: cleaning away conflict copies of the sharing tool (step 5 of the first solution). With step 1 they don't come up.
 
 What the test had to show (shown with the trial version, part 3) (local copy, two sessions, as the maintainer said; with delays made on purpose): that nothing is ever lost in steps 2 and 3, that all sessions end with the same page, that no file in the shared folder is ever written by two sessions, that a line typed in one session appears in the other with the name (step 5), and that typing is not disturbed in step 4.
+
+**How far the build is** (kept current; the build goes in four parts, each pushed when its tests are green):
+
+| Part | What | State |
+|---|---|---|
+| 1 | The engine: change files, the pages built from them, text / records / JSON / pictures, deleting, restart, the older-app rule, where the data folder is named | **on `main` since 8 Dec 2026**, with its tests (11 tests, run here on Linux; among them 8 random runs with 2 to 4 people, and 600 more random runs once, all clean). Not connected to the app yet: the app does not use it |
+| 2 | The app uses it: reads `workspace.yaml`, keeps the pages on the PC, looks every few seconds; taking over a data folder that already has projects; the message of an app that is too old | not started |
+| 3 | The editor: typing is written down by itself, the others' changes appear in the open file, the name in the bar above the file | not started |
+| 4 | Documents for users (wiki page, release notes, readme), old change files put together | not started |
 
 By the plan rules: the test has run (part 3, 8 Dec 2026) → he approved (Ready 2 Deploy, 8 Dec 2026) → build, when he says so (skill `build-feature`). What the check did not cover (part 3) is worked out by Claude in the build. Only one thing goes back to him: a step that can't be done as planned.
