@@ -124,6 +124,7 @@ This is every requirement for Project Workspace, in the order it was raised. It 
 | D26 | Form *New idea* for users (short name, what, why, checked the list) → label `idea` | ✅ 2026-11-25 | |
 | D27 | Wiki lists filled in daily: Known bugs, Known hiccups, Known security issues | ✅ 2026-11-25 | |
 | D29 | Fast track: at the maintainer's word a feature or a version skips the test days; a closed version gets nothing new except security patches and fixes for bugs of its test days; a fast-track feature with no new version planned comes out as a four-number version (1.0.3.1) | ✅ decided 2026-12-08 (a rule, nothing to build) | |
+| D30 | A version is open for 5 workdays (Monday to Friday) from the first feature asked for it, then it is closed by itself | ✅ decided 2026-12-08 (a rule, nothing to build) | |
 | D28 | Workflows as flowcharts (issues, ideas, feature, MCP, release, bug, urgent fix, pull request, security) | 🔄 the maintainer makes them himself (2026-11-25) | |
 
 ## Open questions

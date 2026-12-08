@@ -117,6 +117,7 @@ Commands: `npm test` (unit checks + screen syntax), `npm run test:contract` (API
 | built-in feature | one that comes with the app (`app/starter/features/`) |
 | store / layout | how a feature is saved / how it looks |
 | plan | `docs/plans/<NAME>.md`, 8 parts, approved = *Ready 2 Deploy* |
+| open version | the version new features go into; open for 5 workdays (Mon–Fri) from the first feature asked for it, then closed by itself (CLAUDE.md, 8 Dec 2026) |
 | complete beta / test days | all features of a version built → 5 days of testing → release (CLAUDE.md) |
 | urgent fix | a four-number version (1.0.1.1) for a serious bug or a security hole |
 | fast track | at the maintainer's word a feature or a version skips the test days; a feature with no new version planned comes out as a four-number version on top of the latest release (CLAUDE.md, 8 Dec 2026) |
