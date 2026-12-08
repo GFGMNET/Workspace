@@ -1,6 +1,6 @@
 # Plan: Working together on the same project
 
-**Ready 2 Deploy** (8 Dec 2026, 11:26 — the maintainer: "Plan: Working together on the same project is ready 2 deploy"). Nothing built yet; the build starts at his word. Checked on 8 Dec 2026 with a trial version of the solution, not with the app (part 3). Approved with the four open points of part 5 unanswered and with the list "not covered by the check" in part 3: where the build reaches one of them, it stops and asks him. **No risk is rated major any more: risks 1, 3 and 4 were taken out on the maintainer's word on 8 Dec 2026 (obsolete with the changed solution), the three that are left are rated minor by him.** Comes from the vote idea #122 and the maintainer's meeting of 8 Dec 2026.
+**Ready 2 Deploy** (8 Dec 2026, 11:26 — the maintainer: "Plan: Working together on the same project is ready 2 deploy"). Nothing built yet; the build starts at his word. Checked on 8 Dec 2026 with a trial version of the solution, not with the app (part 3). No open points (part 5). What the check did not cover (part 3) is Claude's to work out in the build. **No risk is rated major any more: risks 1, 3 and 4 were taken out on the maintainer's word on 8 Dec 2026 (obsolete with the changed solution), the three that are left are rated minor by him.** Comes from the vote idea #122 and the maintainer's meeting of 8 Dec 2026.
 
 ## 1) Name
 
@@ -21,7 +21,7 @@ Not decided (maintainer, 8 Dec 2026: "for the version i am currently not sure. i
 | 5 | A YAML file that lies with the program says where the data folder is. It travels with the program when someone copies it to another PC. Without it the data folder stays in the program's folder. Inside the program it uses what is already there for `WORKSPACE_DIR` | **OK** (trial version; the update was tried with the copy step the app's updater really runs) |
 | 6 | An older app that opens a data folder already used by a newer app says so and asks for the update, instead of working on it — *added by Claude on 8 Dec 2026 to take a risk down (part 7), not the maintainer's words* | **OK** (trial version) |
 | 7 | Working together needs no notification and no troubleshooting of the shared medium by the user: it just works | **OK** (trial version) |
-| 8 | A person who has a file open sees the changes of the others appear in it while they work, sees who is changing it, and can change the same file at the same time (maintainer's example, 8 Dec 2026, part 4) | **OK** for: the line arrives, the app knows who it is from. How it looks on the screen was not checked (open point 2) |
+| 8 | A person who has a file open sees the changes of the others appear in it while they work, sees who is changing it, and can change the same file at the same time (maintainer's example, 8 Dec 2026, part 4) | **OK** for: the line arrives, the app knows who it is from. How it looks on the screen was not checked — it is shown to him as three layouts in pictures when the build gets there (his rule for a new part of a screen) |
 
 Checked: 8 · OK: 8 · Failed: 0 · Unchecked: 0 — **with a trial version of the solution, not with the app.** Nothing of this feature is built.
 
@@ -37,8 +37,8 @@ Checked: 8 · OK: 8 · Failed: 0 · Unchecked: 0 — **with a trial version of t
 - The real app and real sharing tools (a real network drive, DAV, OneDrive).
 - Deleting, renaming and moving files and folders.
 - Putting old change files together (part 8, step 7).
-- A data folder that already has projects and is shared for the first time (open point 3). Two PCs that both already hold the same pages would each bring them in.
-- How Anna sees on the screen that it is Mike (open point 2), and reading the name from the PC — the trial version was given the names.
+- A data folder that already has projects and is shared for the first time (part 8, "Chosen by Claude"). Two PCs that both already hold the same pages would each bring them in.
+- How Anna sees on the screen that it is Mike (three layouts in pictures, his rule), and reading the name from the PC — the trial version was given the names.
 - Big projects: how long a look takes with many files and many change files.
 - Function 6 for the apps that are out today (up to 1.0.3): they don't know this rule. Such an app would take the shared folder for an empty data folder.
 
@@ -90,12 +90,9 @@ How it is today (read from the code and the wiki FAQ, not tried):
 
 ## 5) Open points, only about this feature
 
-All four come from the changed solution in part 8 and its trial version (Claude, 8 Dec 2026). They are not the maintainer's words.
+None.
 
-1. **What lies in the shared folder.** To make risks 1 and 4 impossible, the shared folder holds only the small change files; the readable pages are built on each PC's own disk. Someone who opens the shared folder in the Explorer sees no pages there. Told to the maintainer on 8 Dec 2026 as "Way A"; he did not choose between the ways and said how it works is Claude's job. The YAML file of function 5 then names the shared folder.
-2. **How Anna sees that it is Mike.** The app knows no users today. Which name is shown (Claude's suggestion: the name the person is signed in with on the PC) and how it looks on the screen is the maintainer's decision; a new part of a screen goes by his rule of three layouts as pictures.
-3. **A data folder that already has projects** and is shared for the first time: how its pages become change files is not worked out yet.
-4. **Chosen by Claude for the trial version** (8 Dec 2026), to be able to check at all — not decided: the YAML file of function 5 is called `workspace.yaml` and holds one line `data: <folder>`; when `WORKSPACE_DIR` is set too, it counts; when the named folder can't be reached (the drive is not connected), the app says so and does not start with an empty data folder somewhere else; when two people replace the same picture at the same time, the second picture is kept as `<name> (<person>)`, for example `hero (Anna).png`.
+(Until 8 Dec 2026, 11:30, four points stood here. They were not questions to the maintainer but notes on how Claude builds it. The maintainer: open points are questions he has to answer so that Claude can build; he described the workflow and how it should feel for the user. How it is built is Claude's job (decision 10), so the four points moved to part 8, "Chosen by Claude".)
 
 ## 6) Decisions, only about this feature
 
@@ -128,23 +125,31 @@ Risk 5 (secrets and settings in a shared data folder) was taken out on the maint
 
 ## 8) Detail workflow
 
-**The solution, worked out by Claude on 8 Dec 2026** (the maintainer: "the solution must come from you, not me or the user"), **changed the same day** after his words on avoiding the risks (decision 9) and his example of Mike and Anna (part 4). Checked with a trial version on 8 Dec 2026 (part 3); the plan is Ready 2 Deploy since 8 Dec 2026. What in it is not his words stands in part 5.
+**The solution, worked out by Claude on 8 Dec 2026** (the maintainer: "the solution must come from you, not me or the user"), **changed the same day** after his words on avoiding the risks (decision 9) and his example of Mike and Anna (part 4). Checked with a trial version on 8 Dec 2026 (part 3); the plan is Ready 2 Deploy since 8 Dec 2026. What Claude chose in it is listed at the end of this part.
 
 What the user notices: the other person's changes appear in the open file, with that person's name. No message, no question, nothing to set up.
 
 How it works:
 
 1. **No PC ever writes a file that another PC writes.** Every change a person makes is written down by the app as a small change file of its own, in the shared folder. Its name holds the time and the PC, so two PCs can never write the same file. The app only adds such files; it never changes one. *(Avoids risks 1 and 4: nothing can be overwritten, and the sharing tool has no reason to make a conflict copy.)*
-2. **Each PC builds the pages on its own disk** from all change files, its own and the ones the sharing tool has brought. Every PC does this by the same fixed rules, so all PCs end up with exactly the same page — no matter in which order or how late the change files arrived. On each PC the pages are normal files, as today (open point 1).
+2. **Each PC builds the pages on its own disk** from all change files, its own and the ones the sharing tool has brought. Every PC does this by the same fixed rules, so all PCs end up with exactly the same page — no matter in which order or how late the change files arrived. On each PC the pages are normal files, as today.
 3. **Two changes in the same place.** Text: both people's words are kept (the app compares lines first, then words, then letters, so a line or a word of one person is never built from pieces of another's). When both change the very same word, both versions stand next to each other — in the check `jump = 4` changed to 6 and to 9 became `jump = 96`. A single value (for example the status of a task): the later one counts, the other stays in its change file. A picture or another file that is not text: both are kept as two files. Always by the same fixed rule, on every PC, without a message. *(Risk 2: nothing is lost.)*
 4. **The app looks by itself.** It does not wait for the system to announce a change. It looks into the shared folder again every few seconds. A change by someone else goes into the page on the screen too, also while the user is typing, without taking away what he typed. *(Avoids risk 3.)*
-5. **While someone types** — Mike adds a line to the script — the app writes his changes as change files every few seconds, not only when he saves. Anna, who has the same script open, sees his line appear and sees that it is from Mike (open point 2), as soon as the sharing tool has brought it (risk 9). She can type in the same file at the same time. *(Function 8.)*
+5. **While someone types** — Mike adds a line to the script — the app writes his changes as change files every few seconds, not only when he saves. Anna, who has the same script open, sees his line appear and sees that it is from Mike, as soon as the sharing tool has brought it (risk 9). She can type in the same file at the same time. *(Function 8.)*
 6. **Changes made outside the app** (Claude, another editor, the Explorer) happen in the pages on that PC; step 4 notices them and writes them down as change files like any other change.
 7. **Old change files** are put together into one file after a time. This file too has a name of its own, by the PC that wrote it.
 8. **Each program knows its own name** (a short random name kept with the program, next to the YAML file of function 5), so the change files of two PCs can be told apart.
+
+**Chosen by Claude** (how it is built — not the maintainer's words, not questions to him):
+
+- The shared folder holds only the small change files; the readable pages are built on each PC's own disk. Someone who opens the shared folder in the Explorer sees no pages there.
+- The name shown for a person is the name they are signed in with on their PC (Windows: `USERNAME`, Linux: `USER`); the app reads it by itself. The maintainer, 8 Dec 2026: "so basically you read the environment variable and show it, correct?" — yes.
+- The YAML file of function 5 is called `workspace.yaml` and holds one line `data: <folder>`. When `WORKSPACE_DIR` is set too, it counts.
+- When two people replace the same picture at the same time, the second one is kept as `<name> (<person>)`, for example `hero (Anna).png`.
+- Still to be worked out by Claude in the build: a shared folder that can't be reached for a while, a data folder that already has projects and is shared for the first time, deleting, renaming and moving files, and putting old change files together.
 
 Not needed any more: cleaning away conflict copies of the sharing tool (step 5 of the first solution). With step 1 they don't come up.
 
 What the test had to show (shown with the trial version, part 3) (local copy, two sessions, as the maintainer said; with delays made on purpose): that nothing is ever lost in steps 2 and 3, that all sessions end with the same page, that no file in the shared folder is ever written by two sessions, that a line typed in one session appears in the other with the name (step 5), and that typing is not disturbed in step 4.
 
-By the plan rules: the test has run (part 3, 8 Dec 2026) → he approved (Ready 2 Deploy, 8 Dec 2026) → build, when he says so (skill `build-feature`). The open points (part 5) and what the check did not cover (part 3) are asked when the build gets there.
+By the plan rules: the test has run (part 3, 8 Dec 2026) → he approved (Ready 2 Deploy, 8 Dec 2026) → build, when he says so (skill `build-feature`). What the check did not cover (part 3) is worked out by Claude in the build. Only two things go back to him: a new part of a screen (three layouts in pictures, his rule), and a step that can't be done as planned.

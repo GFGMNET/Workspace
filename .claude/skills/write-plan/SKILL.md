@@ -22,6 +22,9 @@ The **functions come from the maintainer** — never plan from your own guess; a
 
 - Anything that is not the maintainer's own words or decision (design details, extra checks, extra steps, suggestions)
   goes into **5) Open points** as a question — never into 4, 6 or 8 as if decided.
+- **5) Open points** holds only questions the maintainer has to answer so that you can build — each written as a question,
+  about what the user experiences. He describes the workflow and how it feels for the user; how it is built is your job. Your
+  own technical choices are not open points: they go into part 8, marked as chosen by you (maintainer, 8 Dec 2026).
 - Before showing the plan, list yourself what in it was not requested.
 - Every function needs a **check** (a script in `docs/plans/checks/`, run by the workflow *Plan checks* on Windows + Linux)
   with its result in part 3. A function that is not checked or whose check failed can't be approved.
