@@ -1,6 +1,6 @@
 # Plan: Working together on the same project
 
-**Draft** (8 Dec 2026) — not approved, nothing checked, nothing built. **No risk is rated major any more: risks 1, 3 and 4 were taken out on the maintainer's word on 8 Dec 2026 (obsolete with the changed solution), the three that are left are rated minor by him.** Comes from the vote idea #122 and the maintainer's meeting of 8 Dec 2026.
+**Draft** (8 Dec 2026) — not approved, nothing built. Checked on 8 Dec 2026 with a trial version of the solution, not with the app (part 3). **No risk is rated major any more: risks 1, 3 and 4 were taken out on the maintainer's word on 8 Dec 2026 (obsolete with the changed solution), the three that are left are rated minor by him.** Comes from the vote idea #122 and the maintainer's meeting of 8 Dec 2026.
 
 ## 1) Name
 
@@ -14,23 +14,33 @@ Not decided (maintainer, 8 Dec 2026: "for the version i am currently not sure. i
 
 | # | Function | Result |
 |---|---|---|
-| 1 | Several people work in the same project at the same time, on different files | **not checked yet** |
-| 2 | Several people work on the same file at the same time, and both people's changes are kept | **not checked yet** |
-| 3 | It works with any way of sharing the folder (network drive, DAV, OneDrive, whatever the user wants) | **not checked yet** |
-| 4 | Nothing is ever lost: where the app can't put two changes together by itself, both are kept | **not checked yet** |
-| 5 | A YAML file that lies with the program says where the data folder is. It travels with the program when someone copies it to another PC. Without it the data folder stays in the program's folder. Inside the program it uses what is already there for `WORKSPACE_DIR` | **not checked yet** |
-| 6 | An older app that opens a data folder already used by a newer app says so and asks for the update, instead of working on it — *added by Claude on 8 Dec 2026 to take a risk down (part 7), not the maintainer's words* | **not checked yet** |
-| 7 | Working together needs no notification and no troubleshooting of the shared medium by the user: it just works | **not checked yet** |
-| 8 | A person who has a file open sees the changes of the others appear in it while they work, sees who is changing it, and can change the same file at the same time (maintainer's example, 8 Dec 2026, part 4) | **not checked yet** |
+| 1 | Several people work in the same project at the same time, on different files | **OK** (trial version) |
+| 2 | Several people work on the same file at the same time, and both people's changes are kept | **OK** (trial version) |
+| 3 | It works with any way of sharing the folder (network drive, DAV, OneDrive, whatever the user wants) | **OK** with one shared folder and with a stand-in for a sharing tool (files carried late, in any order, half first). No real network drive, DAV or OneDrive was used |
+| 4 | Nothing is ever lost: where the app can't put two changes together by itself, both are kept | **OK** (trial version) |
+| 5 | A YAML file that lies with the program says where the data folder is. It travels with the program when someone copies it to another PC. Without it the data folder stays in the program's folder. Inside the program it uses what is already there for `WORKSPACE_DIR` | **OK** (trial version; the update was tried with the copy step the app's updater really runs) |
+| 6 | An older app that opens a data folder already used by a newer app says so and asks for the update, instead of working on it — *added by Claude on 8 Dec 2026 to take a risk down (part 7), not the maintainer's words* | **OK** (trial version) |
+| 7 | Working together needs no notification and no troubleshooting of the shared medium by the user: it just works | **OK** (trial version) |
+| 8 | A person who has a file open sees the changes of the others appear in it while they work, sees who is changing it, and can change the same file at the same time (maintainer's example, 8 Dec 2026, part 4) | **OK** for: the line arrives, the app knows who it is from. How it looks on the screen was not checked (open point 2) |
 
-Checked: 0 · OK: 0 · Failed: 0 · Unchecked: 8
+Checked: 8 · OK: 8 · Failed: 0 · Unchecked: 0 — **with a trial version of the solution, not with the app.** Nothing of this feature is built.
 
-- No check is written and none was started. It starts when the maintainer says so.
-- The check will be: two apps on one shared folder on the same test machine (Windows and Linux) — different files; the same file with changes in different places; the same file with changes in the same place; a file that is not text.
-- For function 5: the app starts with a data folder named in the YAML file, without the file, and with a folder that does not exist; the program folder copied to another place still finds the same data folder; the file is still there after an update.
-- For function 6: an older and a newer app on one data folder.
-- For function 8: two sessions have the same file open; a line typed in one appears in the other without a save by hand and without a reload, with the name of the one who typed it; typing in both at the same time keeps both.
-- Real network drives, DAV or OneDrive are not needed for the check: "it can be tested with a local copy, just try to edit in 2 sessions" (maintainer, 8 Dec 2026).
+- The maintainer, 8 Dec 2026: "run the checks please". Check: `docs/plans/checks/working-together-check.js`, trial version: `docs/plans/checks/working-together-proto.js`. Workflow *Plan checks*, name `working-together`, run of 8 Dec 2026 on Windows and Linux: **75 steps each, 75 OK** (run 48037606361).
+- What the check does: several sessions (one per PC) on one shared folder on the same machine — "it can be tested with a local copy, just try to edit in 2 sessions" (maintainer, 8 Dec 2026). Everything is tried twice: all sessions on the very same folder (like a network drive), and every PC with its own copy and a stand-in for a sharing tool that carries the files late, in any order and half first, and that makes a conflict copy whenever two PCs changed the same file (like OneDrive or DAV).
+- Tried: different files; the same file in different places; a change that arrives late while the other saved three times; a line added in the same spot by both; the same word changed by both; the same single value set by both; two values of one record; a picture replaced by one and by both; Mike types and Anna has the file open; a change made outside the app; both apps closed and started again; a change made while the app was closed; a PC that joins later; an older and a newer app; six runs with 2 to 4 people and 35 to 130 changes in mixed-up order.
+- Over all tries: the sharing-tool stand-in never made a conflict copy; no PC ever wrote a file of another PC; no file in a shared folder was written twice; the user was told nothing. For comparison the check does the same with the way the app saves today: there a conflict copy appears and a change is lost — so the check can see both.
+- Function 5: with the file, without it, a folder that does not exist yet (it is made), a folder that can't be reached, the program folder copied to another place, `WORKSPACE_DIR`, and the copy step of an update.
+- **Found while writing the check, and corrected in the trial version before the run:** when the app compared an old and a new text letter by letter, words of two people got mixed in rare cases (13 of 900 runs with mixed-up order, tried on Linux only). Now it compares lines first, then words, then letters: 900 of 900 runs were clean. The 900 runs are not part of the check; the check holds six of them.
+
+**Not covered by the check:**
+
+- The real app and real sharing tools (a real network drive, DAV, OneDrive).
+- Deleting, renaming and moving files and folders.
+- Putting old change files together (part 8, step 7).
+- A data folder that already has projects and is shared for the first time (open point 3). Two PCs that both already hold the same pages would each bring them in.
+- How Anna sees on the screen that it is Mike (open point 2), and reading the name from the PC — the trial version was given the names.
+- Big projects: how long a look takes with many files and many change files.
+- Function 6 for the apps that are out today (up to 1.0.3): they don't know this rule. Such an app would take the shared folder for an empty data folder.
 
 ## 4) Description
 
@@ -80,11 +90,12 @@ How it is today (read from the code and the wiki FAQ, not tried):
 
 ## 5) Open points, only about this feature
 
-All three come from the changed solution in part 8 (Claude, 8 Dec 2026). They are not the maintainer's words.
+All four come from the changed solution in part 8 and its trial version (Claude, 8 Dec 2026). They are not the maintainer's words.
 
 1. **What lies in the shared folder.** To make risks 1 and 4 impossible, the shared folder holds only the small change files; the readable pages are built on each PC's own disk. Someone who opens the shared folder in the Explorer sees no pages there. Told to the maintainer on 8 Dec 2026 as "Way A"; he did not choose between the ways and said how it works is Claude's job. The YAML file of function 5 then names the shared folder.
 2. **How Anna sees that it is Mike.** The app knows no users today. Which name is shown (Claude's suggestion: the name the person is signed in with on the PC) and how it looks on the screen is the maintainer's decision; a new part of a screen goes by his rule of three layouts as pictures.
 3. **A data folder that already has projects** and is shared for the first time: how its pages become change files is not worked out yet.
+4. **Chosen by Claude for the trial version** (8 Dec 2026), to be able to check at all — not decided: the YAML file of function 5 is called `workspace.yaml` and holds one line `data: <folder>`; when `WORKSPACE_DIR` is set too, it counts; when the named folder can't be reached (the drive is not connected), the app says so and does not start with an empty data folder somewhere else; when two people replace the same picture at the same time, the second picture is kept as `<name> (<person>)`, for example `hero (Anna).png`.
 
 ## 6) Decisions, only about this feature
 
@@ -103,21 +114,21 @@ All three come from the changed solution in part 8 (Claude, 8 Dec 2026). They ar
 
 The maintainer, 8 Dec 2026: "let's now get the risks down so it has actually just minor ones; the current ones look scary to me." And later that day: "i want to avoid the risk if possible or resolve them" (decision 9).
 
-Each risk with what avoids it or takes it down — expected, proven only when the check has run. **How big a risk is, the maintainer rates**, never Claude (8 Dec 2026: "i rate them not you") — 1 major, 2 normal, 3 minor.
+Each risk with what avoids it or takes it down — checked with the trial version of the solution (part 3), not with the app. **How big a risk is, the maintainer rates**, never Claude (8 Dec 2026: "i rate them not you") — 1 major, 2 normal, 3 minor.
 
 | # | Risk | Avoided, or what takes it down | Rating by the maintainer (1 major · 2 normal · 3 minor) |
 |---|---|---|---|
-| 2 | Two people change the same place at the same time (the same spot of a text, a picture) | Can't be avoided without a warning or a lock, and both are ruled out (decision 8). Nothing is lost (part 8, step 3), but the result may need a look. Not checked | **3 minor** (8 Dec 2026, 10:35: "an edge case so also minor"; before: 1 major) |
+| 2 | Two people change the same place at the same time (the same spot of a text, a picture) | Can't be avoided without a warning or a lock, and both are ruled out (decision 8). Nothing is lost (part 8, step 3), but the result may need a look. Checked with the trial version (part 3) | **3 minor** (8 Dec 2026, 10:35: "an edge case so also minor"; before: 1 major) |
 | 6 | People with different versions of the app on the same data folder | The older app says so and asks for the update (function 6) | **3 minor** |
 | 9 | How quickly one person sees the other's change depends on how fast the user's sharing tool is; the app can't make it faster | Nothing takes it down: it comes with "any way of sharing" (decision 4) | **3 minor** (8 Dec 2026, 10:35: "that is true but it is a minor risk") |
 
-**Risks 1, 3 and 4 were taken out on 8 Dec 2026 (10:40) on the maintainer's word: "they are obsolete due to the last change".** They were: 1 — the sharing tool brings a change late and a save overwrites it; 3 — the app does not notice changes that arrive over a shared drive; 4 — the sharing tool makes its own conflict copy when two PCs save in the same seconds. All three were rated major by him before. With the changed solution they can't happen (part 8, steps 1 and 4). That the solution really does this is shown by the test, not here (end of part 8).
+**Risks 1, 3 and 4 were taken out on 8 Dec 2026 (10:40) on the maintainer's word: "they are obsolete due to the last change".** They were: 1 — the sharing tool brings a change late and a save overwrites it; 3 — the app does not notice changes that arrive over a shared drive; 4 — the sharing tool makes its own conflict copy when two PCs save in the same seconds. All three were rated major by him before. With the changed solution they can't happen (part 8, steps 1 and 4). The check of 8 Dec 2026 showed it with the trial version (part 3): the sharing-tool stand-in never made a conflict copy, a late change was not overwritten, and every change was found by looking.
 
 Risk 5 (secrets and settings in a shared data folder) was taken out on the maintainer's word (decision 2); the numbers of the other risks stay as they were. Risk 7 (real shared drives can't be checked on GitHub) was taken out too: not a risk — it is tested with a local copy and two sessions (maintainer, 8 Dec 2026). Risk 8 (the look of the app is fixed) was taken out as well: it is a rule for how every feature is built, not a risk of this one; Claude had put it on the list by mistake. Found by Claude on 8 Dec 2026 while going through the risks: risks 6 and 9.
 
 ## 8) Detail workflow
 
-**The solution, worked out by Claude on 8 Dec 2026** (the maintainer: "the solution must come from you, not me or the user"), **changed the same day** after his words on avoiding the risks (decision 9) and his example of Mike and Anna (part 4). Not checked, not approved. What in it is not his words stands in part 5.
+**The solution, worked out by Claude on 8 Dec 2026** (the maintainer: "the solution must come from you, not me or the user"), **changed the same day** after his words on avoiding the risks (decision 9) and his example of Mike and Anna (part 4). Checked with a trial version on 8 Dec 2026 (part 3), not approved. What in it is not his words stands in part 5.
 
 What the user notices: the other person's changes appear in the open file, with that person's name. No message, no question, nothing to set up.
 
@@ -125,7 +136,7 @@ How it works:
 
 1. **No PC ever writes a file that another PC writes.** Every change a person makes is written down by the app as a small change file of its own, in the shared folder. Its name holds the time and the PC, so two PCs can never write the same file. The app only adds such files; it never changes one. *(Avoids risks 1 and 4: nothing can be overwritten, and the sharing tool has no reason to make a conflict copy.)*
 2. **Each PC builds the pages on its own disk** from all change files, its own and the ones the sharing tool has brought. Every PC does this by the same fixed rules, so all PCs end up with exactly the same page — no matter in which order or how late the change files arrived. On each PC the pages are normal files, as today (open point 1).
-3. **Two changes in the same place.** Text: both people's words are kept. A single value (for example the status of a task): the later one counts, the other stays in its change file. A picture or another file that is not text: both are kept as two files. Always by the same fixed rule, on every PC, without a message. *(Risk 2: nothing is lost.)*
+3. **Two changes in the same place.** Text: both people's words are kept (the app compares lines first, then words, then letters, so a line or a word of one person is never built from pieces of another's). When both change the very same word, both versions stand next to each other — in the check `jump = 4` changed to 6 and to 9 became `jump = 96`. A single value (for example the status of a task): the later one counts, the other stays in its change file. A picture or another file that is not text: both are kept as two files. Always by the same fixed rule, on every PC, without a message. *(Risk 2: nothing is lost.)*
 4. **The app looks by itself.** It does not wait for the system to announce a change. It looks into the shared folder again every few seconds. A change by someone else goes into the page on the screen too, also while the user is typing, without taking away what he typed. *(Avoids risk 3.)*
 5. **While someone types** — Mike adds a line to the script — the app writes his changes as change files every few seconds, not only when he saves. Anna, who has the same script open, sees his line appear and sees that it is from Mike (open point 2), as soon as the sharing tool has brought it (risk 9). She can type in the same file at the same time. *(Function 8.)*
 6. **Changes made outside the app** (Claude, another editor, the Explorer) happen in the pages on that PC; step 4 notices them and writes them down as change files like any other change.
@@ -134,6 +145,6 @@ How it works:
 
 Not needed any more: cleaning away conflict copies of the sharing tool (step 5 of the first solution). With step 1 they don't come up.
 
-What has to be shown by the test before this counts (local copy, two sessions, as the maintainer said; with delays made on purpose): that nothing is ever lost in steps 2 and 3, that all sessions end with the same page, that no file in the shared folder is ever written by two sessions, that a line typed in one session appears in the other with the name (step 5), and that typing is not disturbed in step 4.
+What the test had to show (shown with the trial version, part 3) (local copy, two sessions, as the maintainer said; with delays made on purpose): that nothing is ever lost in steps 2 and 3, that all sessions end with the same page, that no file in the shared folder is ever written by two sessions, that a line typed in one session appears in the other with the name (step 5), and that typing is not disturbed in step 4.
 
-By the plan rules: the open points (part 5) → the test, when the maintainer says so → results into part 3 → he rates the risks again → he approves (Ready 2 Deploy) → build.
+By the plan rules: the test has run (part 3, 8 Dec 2026) → the open points (part 5) and what the check did not cover (part 3) → he approves (Ready 2 Deploy) → build.
