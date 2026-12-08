@@ -24,7 +24,7 @@ Download the zip for your system from the [latest release](https://github.com/GF
 
 ## Upcoming changes
 
-**Planned** (no version and no date yet): working together — several people in the same project, and in the same file, at the same time. Ideas you can vote for: [Vote for features](https://github.com/GFGMNET/Workspace/wiki/Vote-for-features). What came with each version: [releases](https://github.com/GFGMNET/Workspace/releases).
+**1.0.4** (open until 14 Dec 2026, then tested): working together — several people in the same project, and in the same file, at the same time, on a folder shared any way you like; "Update now" on Windows without black windows; no unused folder for the ticket system. Ideas you can vote for: [Vote for features](https://github.com/GFGMNET/Workspace/wiki/Vote-for-features). What came with each version: [releases](https://github.com/GFGMNET/Workspace/releases).
 
 ## How it works
 
