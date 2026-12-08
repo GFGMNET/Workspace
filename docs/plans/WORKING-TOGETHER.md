@@ -92,7 +92,7 @@ Each risk with what takes it down — expected, proven only when the check has r
 | # | Risk | What takes it down | Rating by the maintainer (1 major · 2 normal · 3 minor) |
 |---|---|---|---|
 | 1 | The sharing tool brings a change late, and a save overwrites it | The app looks at the file again at the moment it saves and puts both changes together (functions 2 and 4). It never saves over something it has not seen | **1 major** |
-| 2 | Two changes can't be put together (the same line, a picture) | Both are kept (function 4) | |
+| 2 | Two changes can't be put together (the same line, a picture) | Both are kept (function 4) | **1 major** |
 | 3 | The app does not notice changes that arrive over a shared drive | The app does not rely on being told: it looks at the file when it is opened and when it is saved | |
 | 4 | The sharing tool makes its own conflict copy when two PCs save in the same seconds | Can't be switched off from the app. Nothing is lost: the copy is an extra file | |
 | 5 | Secrets work only for the one person who entered them; tray and window settings and "skip this version" overwrite each other | These files lie with the program, not in the shared folder (function 6) | |
