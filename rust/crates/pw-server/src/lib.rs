@@ -30,6 +30,7 @@ pub mod updater;
 pub mod vcs;
 pub mod live;
 pub mod mcp;
+pub mod together;
 
 /// The version shown and used for updates: PW_VERSION at build time (e.g. a beta "0.9.0.5"), else the crate version.
 pub const VERSION: &str = match option_env!("PW_VERSION") { Some(v) => v, None => env!("CARGO_PKG_VERSION") };
@@ -47,22 +48,28 @@ impl From<HttpError> for ApiError {
 type ApiResult = Result<Json<Value>, ApiError>;
 type S = State<Arc<Workspace>>;
 
-/// Where the program and the data live: PW_INSTALL (default: the program's folder), WORKSPACE_DIR (default: <install>/data).
+/// Where the program and the data live: PW_INSTALL (default: the program's folder); the data folder is WORKSPACE_DIR, or —
+/// when `workspace.yaml` next to the program names a shared folder — this PC's own pages of that folder (working
+/// together, `together.rs`), or else <install>/data.
 pub fn workspace_from_env() -> Workspace {
     let install = std::env::var_os("PW_INSTALL").map(PathBuf::from).unwrap_or_else(|| {
         std::env::current_exe().ok().and_then(|p| p.parent().map(|d| d.to_path_buf())).unwrap_or_else(|| PathBuf::from("."))
     });
-    let root = std::env::var_os("WORKSPACE_DIR").map(PathBuf::from).unwrap_or_else(|| install.join("data"));
+    let root = std::env::var_os("WORKSPACE_DIR").filter(|d| !d.is_empty()).map(PathBuf::from)
+        .or_else(|| together::data_folder(&install)).unwrap_or_else(|| install.join("data"));
     Workspace { install, root }
 }
 
 pub fn router(ws: Workspace) -> Router {
+    together::first_look(&ws);
     ws.ensure();
+    together::keep_looking();
     let ws = Arc::new(ws);
     live::start(ws.clone());
     Router::new()
         .route("/api/info", get(info))
         .route("/api/claude", get(|| async { Json(chat::claude_version().await) }))
+        .route("/api/together", get(|| async { Json(together::state()) }))
         .route("/api/projects/{p}/f/{f}/chat", post(chat_turn))
         .route("/api/projects/{p}/f/{f}/chat/{id}", get(|Path((p, f, id)): Path<(String, String, String)>| async move { Json(chat::live_status(&p, &f, &id)) }))
         .route("/api/projects/{p}/f/{f}/chat/{id}/stop", post(|Path((p, f, id)): Path<(String, String, String)>| async move { Json(chat::stop_turn(&p, &f, &id)) }))

@@ -463,6 +463,34 @@ Live installations never use git; they are updated from **GitHub Releases** (#26
 - **Update now:** downloads the zip for this platform, checks it (Windows: the Authenticode signature must be the project's own certificate — fingerprint built in — and the file unchanged; Linux: SHA-256 from the release's `SHA256SUMS`), moves the current program into `.update/backup-<version>-<time>/`, and after the app has quit a small script puts the new program in place and starts it again (on Windows the script runs with one hidden window that all the tools it calls share — `SWAP_FLAGS` in `updater.rs`; until 1.0.3 each tool got a black window of its own and the update waited for one of them, #134). `data/`, `.update/` and `.git/` are never touched. If anything fails, the old program is put back.
 - **Releases** are made by `.github/workflows/build-rust.yml` (inputs `version`, `final`): it builds and tests on Windows and Linux, signs the Windows programs, builds the help pages, writes `SHA256SUMS` and build attestations, and publishes the release with the notes from `docs/releases/vX.Y.Z.md`. Without `final` it is a pre-release (beta).
 
+## 7h. Working together (being built for 1.0.4, plan [WORKING-TOGETHER](plans/WORKING-TOGETHER.md))
+
+Several people, each with their own app, on one shared folder (shared any way they like). Switched on by a file next to
+the program: **`workspace.yaml`** with one line `data: <shared folder>`. Without the file — or with `WORKSPACE_DIR` set —
+the app works as before.
+
+- **The one rule:** no PC ever writes a file that another PC writes. Each app writes only into
+  `<shared>/changes/<its own name>/`: small change files (`00000001.json` …, pictures as `.bin`, `app.json` with the
+  format number) that are added and never changed. So a sharing tool has nothing to overwrite and no reason for a
+  conflict copy.
+- **The pages are on each PC:** the data folder the app works on is this PC's own (`%LOCALAPPDATA%\Workspace\shared\<key>\data`,
+  on Linux `~/.local/share/workspace/shared/<key>/data`; `PW_LOCAL_DIR` names another place), built from all change files
+  by fixed rules, so every PC ends with the same pages. What the PC remembers lies next to it in `state/` (its own name,
+  what each page last looked like).
+- **Engine:** `pw_core::together::Session` — `poll()` looks at the pages for local changes (the app's own saves, Claude,
+  another editor), writes them down as change files, reads the others' change files and rebuilds the pages that changed.
+  Text: lines, then words (a changed word is replaced whole); records (YAML): one value per top-level key, the later one
+  counts; JSON: the later whole file counts; everything else: the later one counts, and when two people replace it at
+  the same time both are kept as two files. Deleting: for everyone, into each PC's `.trash/together/`; a change made at
+  the same time brings the file back. Not shared: the app's own files at the top of the data folder (secrets, window,
+  update state), `.trash`, `.version-control`, `.claude/settings.local.json`.
+- **In the app:** `pw_server::together` — `first_look` before the app reads its data folder (takes over a shared folder
+  that already holds a plain data folder, once, leaving its files as they are), then a look every 2 seconds;
+  `GET /api/together` says whether it is on, the shared folder, the name shown to the others (the name the person is
+  signed in with: `USERNAME` / `USER`), and whether a newer app uses the folder (then this app does not work on it).
+- **Not built yet:** the editor part (typing written down by itself, the others' changes in the open file, the name in
+  the bar), the message of an app that is too old on the screen, putting old change files together.
+
 ## 7c. Desktop app (Windows 11 and Linux, `pw-app`, Tauri 2)
 
 The desktop app runs the server in the same program and shows `http://localhost:<port>` in a window that uses the system's

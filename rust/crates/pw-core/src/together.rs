@@ -601,6 +601,7 @@ impl Session {
         let buffers = std::mem::take(&mut self.buffers);
         for (file, text) in &buffers { self.changes_for(file, text.as_bytes(), &mut own); }
         let mut on_disk: Vec<String> = vec![]; walk(&self.pages.clone(), &self.pages.clone(), &mut on_disk);
+        let mut from_disk: Vec<String> = vec![];
         let here: HashSet<&String> = on_disk.iter().collect();
         for file in &on_disk {
             if buffers.contains_key(file) || self.extras.contains(file) { continue; }
@@ -611,7 +612,8 @@ impl Session {
             let Ok(bytes) = fs::read(self.pages.join(file)) else { continue };
             let before = own.len();
             self.changes_for(file, &bytes, &mut own);
-            if own.len() == before { self.stat.insert(file.clone(), (m.len(), mtime(&m), hash(&bytes), now_ms())); }
+            if own.len() > before { from_disk.push(file.clone()); }
+            self.stat.insert(file.clone(), (m.len(), mtime(&m), hash(&bytes), now_ms()));
         }
         let gone: Vec<String> = self.shown.keys().filter(|f| !here.contains(f) && !buffers.contains_key(*f)).cloned().collect();
         for file in gone {
@@ -624,7 +626,8 @@ impl Session {
             let doc = json!({ "format": self.format, "pc": &*self.pc, "user": &*self.user, "ops": own.iter().map(op_json).collect::<Vec<_>>() }).to_string();
             let mut ok = false;
             for _ in 0..50 { self.seq += 1; let name = format!("changes/{}/{:08}.json", self.pc, self.seq); if self.write_shared(&name, doc.as_bytes()).is_ok() { self.known.insert(name); ok = true; break; } }
-            if ok { for o in own { touched.insert(o.file.clone()); self.add(o); } } else { self.buffers = buffers; return vec![]; }
+            if ok { for o in own { touched.insert(o.file.clone()); self.add(o); } }
+            else { for f in from_disk { self.stat.remove(&f); } self.buffers = buffers; return vec![]; }          // not written down: looked at again next time
         }
 
         // 2) what has arrived from the others (and, after a restart, this PC's own earlier changes)
@@ -667,6 +670,10 @@ impl Session {
             let sig = self.sig(&file);
             let b = self.build(&file);
             let old = self.shown.get(&file).map(|s| s.cur.clone());
+            // The page on the disk must still be what this session last saw. If the app or someone else has just written
+            // it (after the look in step 1), it is left alone now: the next look takes that change in first.
+            let on_disk = fs::read(self.pages.join(&file)).ok().map(|d| hash(&d));
+            if let Some(h) = &on_disk { if self.stat.get(&file).map(|s| &s.2) != Some(h) && b.as_ref().map(|n| n.hash()).as_ref() != Some(h) { continue; } }
             match b {
                 None => {
                     self.dead.insert(file.clone(), sig);

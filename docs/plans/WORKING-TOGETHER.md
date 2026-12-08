@@ -154,7 +154,11 @@ How it works:
   - The same new file made on two PCs independently (the example projects, the same picture) is one file, not two.
   - Not shared: the app's own files at the top of the data folder (secrets, window, update state), each project's trash and local Version Control copy, and personal Claude settings. So secrets and settings stay on each PC — a side effect of how it is built, not a function of this plan (decision 2).
   - A pages folder that was emptied or is new counts as a new PC: everything is built again, nothing is deleted for the others.
-- Still to be worked out by Claude in the build: a shared folder that can't be reached for a while, a data folder that already has projects and is shared for the first time, deleting, renaming and moving files, and putting old change files together.
+- The pages of a shared folder are kept in the user's own local app data on each PC (Windows: `%LOCALAPPDATA%\Workspace\shared\…`), not in the program's folder: so a program folder copied to another PC brings no pages and no PC name with it, and builds its pages from the change files.
+- A shared folder that already holds a plain data folder (shared before 1.0.4) is taken over once: its projects become the start, its files are left as they are. From then on the files lying there are no longer what the apps work on.
+- A shared folder that can't be reached for a while: the app goes on with the pages on the PC; the changes go over when the folder is back.
+- Renaming or moving a file counts as deleting it and making a new one.
+- Still to be worked out by Claude in the build: putting old change files together.
 
 Not needed any more: cleaning away conflict copies of the sharing tool (step 5 of the first solution). With step 1 they don't come up.
 
@@ -165,7 +169,7 @@ What the test had to show (shown with the trial version, part 3) (local copy, tw
 | Part | What | State |
 |---|---|---|
 | 1 | The engine: change files, the pages built from them, text / records / JSON / pictures, deleting, restart, the older-app rule, where the data folder is named | **on `main` since 8 Dec 2026**, with its tests (11 tests, run here on Linux; among them 8 random runs with 2 to 4 people, and 600 more random runs once, all clean). Not connected to the app yet: the app does not use it |
-| 2 | The app uses it: reads `workspace.yaml`, keeps the pages on the PC, looks every few seconds; taking over a data folder that already has projects; the message of an app that is too old | not started |
+| 2 | The app uses it: reads `workspace.yaml`, keeps the pages on the PC, looks every 2 seconds; taking over a data folder that already has projects | **on `main` since 8 Dec 2026** (`rust/crates/pw-server/src/together.rs`). Test with real app servers, each with its own program folder, on one shared folder (`tests/contract/together.test.js`, 3 tests): a project, a page, changes to the same page by both, a task and a deletion arrive on the other PC; the shared folder holds only change files; a copied program folder finds the same data; an old shared data folder is taken over by two PCs at the same moment without doubling. Run here on Linux; the whole contract test set too (94 tests). Not yet: the message of an app that is too old on the screen (comes with part 3) |
 | 3 | The editor: typing is written down by itself, the others' changes appear in the open file, the name in the bar above the file | not started |
 | 4 | Documents for users (wiki page, release notes, readme), old change files put together | not started |
 

@@ -249,6 +249,7 @@ on each PC's own disk from all change files, by fixed rules, so every PC ends wi
 |---|---|
 | see the engine (change files, building pages, text / records / JSON / pictures, deleting, restart) | `rust/crates/pw-core/src/together.rs` (`Session`, `poll`) |
 | see its tests (two ways of sharing: one folder, and a stand-in for a sharing tool with late, mixed-up and half files) | `rust/crates/pw-core/src/together_tests.rs`; more random runs: `PW_TOGETHER_RUNS=300 cargo test -p pw-core together` |
+| see how the app uses it (`workspace.yaml`, where the pages are kept on the PC, the look every 2 seconds, taking over an old shared data folder, `GET /api/together`) | `rust/crates/pw-server/src/together.rs`; test with real app servers: `tests/contract/together.test.js` |
 | see the trial version the plan's check ran with (JavaScript, not the app) | `docs/plans/checks/working-together-proto.js`, `working-together-check.js` |
 
 **The core and the server can be built and tested without crates.io** (found on 8 Dec 2026): the branch `rust-vendor`
