@@ -124,7 +124,7 @@ None (8 Dec 2026: none is set for the 1.0.3 release on 12 Dec either — the mai
 
 - Vote idea waiting for votes: #122 (working together in a shared folder). #118 was closed as not planned and #124 was built (both 7 Dec 2026).
 - Asked on 8 Dec 2026, no answer yet: a scheduled task for the 1.0.3 release on 12 Dec; an issue for the Windows test that sometimes fails (`tests/contract/vcs.test.js`); whether the beta numbering 0.9.4.N is fine; when the unused VS Code part comes out of the program.
-- **Decided by the maintainer on 8 Dec 2026:** before every beta and every release, go through every document (step 3 of the skill `release`). He had to ask twice for it at the 1.0.3 beta — it is not optional.
+- **Decided by the maintainer on 8 Dec 2026:** every release includes going through every document (step 3 of the skill `release`) — it is not optional; he had to ask twice for it. A beta is only something to test that he asks for in the chat; it needs no release steps.
 - There is **no devlog file** in the repository. The maintainer named one on 8 Dec 2026 ("devlog, handover, agent"); he was told that none exists. Don't create one unless he asks.
 - The idea channel in the app: paused for review (see `CLAUDE.md`). Don't suggest new tools.
 - His workflow charts: `docs/workflow_issue.md`, `docs/workflow_bug.md`, `docs/workflow_hiccup.md`, `docs/workflow_secruity.md` (his; leave them).
