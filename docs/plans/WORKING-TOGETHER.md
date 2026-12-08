@@ -84,18 +84,18 @@ None.
 
 The maintainer, 8 Dec 2026: "let's now get the risks down so it has actually just minor ones; the current ones look scary to me."
 
-Each risk with what takes it down. "What is left" is what is expected — it is only proven when the check has run.
+Each risk with what takes it down. "What is left" is what is expected — it is only proven when the check has run. **How big a risk is, the maintainer rates** (8 Dec 2026: "i rate them not you"): 1 major, 2 normal, 3 minor.
 
-| # | Risk | What takes it down | What is left |
-|---|---|---|---|
-| 1 | The sharing tool brings a change late, and a save overwrites it | The app looks at the file again at the moment it saves and puts both changes together (functions 2 and 4). It never saves over something it has not seen | Minor: the other's change shows up later, never lost |
-| 2 | Two changes can't be put together (the same line, a picture) | Both are kept (function 4) | Minor: a person tidies up by hand afterwards |
-| 3 | The app does not notice changes that arrive over a shared drive | The app does not rely on being told: it looks at the file when it is opened and when it is saved | Minor: a screen can show an older state until it is opened again |
-| 4 | The sharing tool makes its own conflict copy when two PCs save in the same seconds | Can't be switched off from the app. Nothing is lost: the copy is an extra file | Minor, but stays: an extra file now and then, depending on the tool |
-| 5 | Secrets work only for the one person who entered them; tray and window settings and "skip this version" overwrite each other | These files lie with the program, not in the shared folder (function 6) | Minor: every person enters their own secrets once |
-| 6 | People with different versions of the app on the same data folder | The older app says so and asks for the update (function 7) | Minor: everyone updates around the same time |
-| 7 | Real network drives, DAV and OneDrive can't be checked on GitHub | The check runs with two apps on one folder; the real drives are tried by the maintainer and his testers in the test days of the version | Stays until they have tried it |
-| 8 | The look of the app is fixed | Nothing new on a screen without a picture he approved | None for users |
+| # | Risk | What takes it down | What is left | His rating (1 major · 2 normal · 3 minor) |
+|---|---|---|---|---|
+| 1 | The sharing tool brings a change late, and a save overwrites it | The app looks at the file again at the moment it saves and puts both changes together (functions 2 and 4). It never saves over something it has not seen | The other's change shows up later, never lost | not rated yet |
+| 2 | Two changes can't be put together (the same line, a picture) | Both are kept (function 4) | A person tidies up by hand afterwards | not rated yet |
+| 3 | The app does not notice changes that arrive over a shared drive | The app does not rely on being told: it looks at the file when it is opened and when it is saved | A screen can show an older state until it is opened again | not rated yet |
+| 4 | The sharing tool makes its own conflict copy when two PCs save in the same seconds | Can't be switched off from the app. Nothing is lost: the copy is an extra file | An extra file now and then, depending on the tool | not rated yet |
+| 5 | Secrets work only for the one person who entered them; tray and window settings and "skip this version" overwrite each other | These files lie with the program, not in the shared folder (function 6) | Every person enters their own secrets once | not rated yet |
+| 6 | People with different versions of the app on the same data folder | The older app says so and asks for the update (function 7) | Everyone updates around the same time | not rated yet |
+| 7 | Real network drives, DAV and OneDrive can't be checked on GitHub | The check runs with two apps on one folder; the real drives are tried by the maintainer and his testers in the test days of the version | Stays until they have tried it | not rated yet |
+| 8 | The look of the app is fixed | Nothing new on a screen without a picture he approved | None for users | not rated yet |
 
 Found on 8 Dec 2026 while going through the risks (not in the first draft): risks 5 and 6.
 
