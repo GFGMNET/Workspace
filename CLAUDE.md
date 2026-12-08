@@ -37,7 +37,7 @@ A file-based project workspace (no database) with a GUI, Claude CLI integration 
 - GitHub: use the REST API through `gh api` (GraphQL is blocked in Claude's environment). Releases and workflows are started
   with `gh api -X POST repos/GFGMNET/Workspace/actions/workflows/<file>/dispatches -f ref=main`. Creating/deleting releases
   directly is not allowed from Claude's environment — workflows do it.
-- **Rust can't be built in Claude's environment** (crates.io is not reachable). Push to `main` and let
+- **The desktop app can't be built in Claude's environment** (crates.io is not reachable). The core and the server (`pw-core`, `pw-server`) can, from the branch `rust-vendor` — how: `docs/AGENT-GUIDE.md` §12 (found 2026-12-08). For everything else, and always for Windows: push to `main` and let
   `.github/workflows/rust.yml` build and test on GitHub (Linux + Windows); read the job logs with `gh api …/jobs/<id>/logs`.
   The workflow runs the YAML corpus (`PW_YAML_CMD`) and the contract tests (`PW_SERVER_CMD`) against the Rust binaries.
 - Security: the server only listens on 127.0.0.1 with Host/Origin checks; app-private files (`.secrets.json`, `.ide-token`, `.app/`)
