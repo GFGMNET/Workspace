@@ -20,7 +20,7 @@ released are in `CLAUDE.md` (complete beta → 5 test days → release); follow 
 
 1. `main` is clean; `npm test` passes; the latest `tests.yml` and `rust.yml` runs on `main` are green (Windows + Linux).
 2. **Security gate** (skill `security-gate`): Rust security check and CodeQL green. Never release with a red one.
-3. **Go through every document** (decided by the maintainer on 8 Dec 2026; part of every release, not optional. A beta is only something to test, asked for in the chat — it does not need this):
+3. **Go through every document** (decided by the maintainer on 8 Dec 2026; the last check before every release, not optional. The documents are updated with every change anyway — this step only makes sure nothing was missed):
    list them all (`git ls-files '*.md'`) and check each against what this version changes — the documents for users (wiki,
    wiki-next, README, readme-next, GETTING-STARTED, release notes, SECURITY.md) **and** the ones for assistants (HANDOVER,
    AGENT-GUIDE, LAYOUT-AND-DESIGN, DESIGN, REQUIREMENTS, TRANSFER-CHECKLIST, SKILLS, the skills, the plans' status lines).

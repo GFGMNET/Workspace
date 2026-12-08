@@ -37,7 +37,9 @@ the maintainer in plain words — no new design of your own.
 - Push to `main`; `rust.yml` builds and tests on Linux and Windows. Read failed job logs:
   `gh api repos/GFGMNET/Workspace/actions/jobs/<id>/logs`. Fix and push again until green.
 
-## Docs (same commit or the next)
+## Docs (same commit or the next) — not optional
+
+**Every change updates every document it touches, in the same piece of work, without being asked** (maintainer, 8 Dec 2026: "documentation should always be updated" — he must never have to ask for it). That means the documents for users (wiki or wiki-next, release notes, readme-next, GETTING-STARTED) **and** the ones for assistants (HANDOVER, AGENT-GUIDE, LAYOUT-AND-DESIGN, DESIGN, REQUIREMENTS, TRANSFER-CHECKLIST, the skills, the plan's status line). Search all documents for what the change adds, changes or removes; work is not "done" before that, and the report to him says which documents were updated.
 
 - Wiki page for the next version in `docs/wiki-next/vX.Y.Z/` (whole page; starts with *What you need*), `_Sidebar.md` there too.
 - `docs/DESIGN.md` (storage/layout table, routes), `docs/REQUIREMENTS.md` (status), release notes `docs/releases/vX.Y.Z.md`,
