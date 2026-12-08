@@ -285,14 +285,15 @@ for (const [seed, people, kind] of [[11, 2, 'lines'], [12, 3, 'lines'], [13, 4, 
   const env = path.join(root, 'from-env');
   res(dataFolder(prog, { WORKSPACE_DIR: env }).dir === env, 'function 5: WORKSPACE_DIR keeps working as before');
   // the update: the same copy step the app's updater runs (rust/crates/pw-server/src/updater.rs, run_swap)
-  const neu = path.join(root, 'new-version'); put(neu, 'workspace-server', 'new program'); put(neu, 'app/public/index.html', 'new screens');
+  // (the two program files differ in size: robocopy leaves a file alone that has the same size and time)
+  const neu = path.join(root, 'new-version'); put(neu, 'workspace-server', 'the new program'); put(neu, 'app/public/index.html', 'new screens');
   put(prog, 'workspace-server', 'old program'); put(prog, 'data/keep.txt', 'the data');
   if (process.platform === 'win32') {
     const r = spawnSync('robocopy', [neu, prog, '/E', '/MOVE', '/XD', 'data', '.update', '/R:2', '/W:1', '/NFL', '/NDL', '/NJH', '/NJS', '/NP'], { encoding: 'utf8' });
     if (r.error || r.status >= 8) info(`robocopy: status ${r.status} ${r.error || ''} ${(r.stdout || '').trim().slice(0, 400)}`);
   } else execFileSync('/bin/sh', ['-c', `cp -a '${neu}'/. '${prog}'/`]);
-  if (!fs.existsSync(path.join(prog, LOCATION_FILE)) || get(prog, 'workspace-server') !== 'new program') info(`after the copy step: ${walk(prog).join(', ')} — program file: "${get(prog, 'workspace-server')}"`);
-  res(get(prog, 'workspace-server') === 'new program' && fs.existsSync(path.join(prog, LOCATION_FILE)) && path.resolve(dataFolder(prog).dir) === path.resolve(share), 'function 5: after the copy step of an update the file is still there and still names the data folder');
+  if (!fs.existsSync(path.join(prog, LOCATION_FILE)) || get(prog, 'workspace-server') !== 'the new program') info(`after the copy step: ${walk(prog).join(', ')} — program file: "${get(prog, 'workspace-server')}"`);
+  res(get(prog, 'workspace-server') === 'the new program' && fs.existsSync(path.join(prog, LOCATION_FILE)) && path.resolve(dataFolder(prog).dir) === path.resolve(share), 'function 5: after the copy step of an update the file is still there and still names the data folder');
   const rust = fs.readFileSync(path.join(__dirname, '..', '..', '..', 'rust', 'crates', 'pw-server', 'src', 'lib.rs'), 'utf8');
   res((rust.match(/WORKSPACE_DIR"/g) || []).length === 1, 'function 5: the app has exactly one place where it decides where the data folder is (WORKSPACE_DIR in pw-server/src/lib.rs) — the file would be read there');
 }
