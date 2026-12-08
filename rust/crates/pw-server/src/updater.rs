@@ -304,13 +304,21 @@ mod swap_tests {
 
     #[test]
     fn the_helper_finishes_by_itself_without_windows() {
-        // the old way (until 1.0.3), only to see and print what it does on this machine; nothing is asserted about it
-        let (old_done, old_secs, old_seen) = run(0x0800_0000 | 0x0000_0008);
-        println!("#134 the old way: finished by itself: {old_done} after {old_secs:.0} s; windows of its tools: {old_seen:?}");
         let (done, secs, seen) = run(SWAP_FLAGS);
         println!("#134 the new way: finished by itself: {done} after {secs:.0} s; windows of its tools: {seen:?}");
         assert!(done, "the helper did not finish by itself within 60 seconds");
         assert!(seen.is_empty(), "the helper's tools opened windows: {seen:?}");
+    }
+
+    /// The way it was until 1.0.3, to look at by hand: `cargo test -p pw-server the_old_way -- --ignored --nocapture`.
+    /// Not part of the normal run: it leaves a helper hanging whose windows would be counted against the test above
+    /// (that happened once on GitHub on 8 Dec 2026). Seen there twice: it did not finish in 60 seconds and showed a
+    /// window titled `find "<number>"`.
+    #[test]
+    #[ignore]
+    fn the_old_way() {
+        let (done, secs, seen) = run(0x0800_0000 | 0x0000_0008);
+        println!("#134 the old way: finished by itself: {done} after {secs:.0} s; windows of its tools: {seen:?}");
     }
 }
 
