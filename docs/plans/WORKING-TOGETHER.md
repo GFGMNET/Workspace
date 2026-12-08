@@ -76,9 +76,12 @@ None.
 ## 6) Decisions, only about this feature
 
 1. Both are meant: the same project at the same time, and the same file at the same time (maintainer, 8 Dec 2026: "actually they mean both").
-2. (See also function 6, which Claude added later to take risk 5 down — it brings back "secrets and settings per person" in the simplest form; it stays only if he agrees.) The three things named in the vote issue #122 — a warning when someone else has the page open, secrets per person, personal settings per person — are **not** what was asked for (maintainer, 8 Dec 2026: "basicly none of that what you mention just the idea if it possible to work on the same files or same project at the time").
+2. The three things named in the vote issue #122 — a warning when someone else has the page open, secrets per person, personal settings per person — are **not** what was asked for (maintainer, 8 Dec 2026: "basicly none of that what you mention just the idea if it possible to work on the same files or same project at the time"). Function 6, which Claude added later to take risk 5 down, brings "secrets and settings per person" back in the simplest form; it stays only if he agrees.
 3. The version is not decided. He wants to see the plan first.
+4. How the folder is shared is the user's choice — network drive, DAV, OneDrive or anything else. The app must not depend on one of them (maintainer, 8 Dec 2026).
+5. Two people in the same file: both changes are kept (maintainer, 8 Dec 2026: "same file both changes are update").
 6. Where the data folder is stands in a YAML file; the default stays: in the program's folder. Not the environment variable alone: "if someone copies the app to a new client he has to not forget to set the environment variable to get it working again, so that is actually bad" — "why we not use the current in-place setting in the YAML file" (maintainer, 8 Dec 2026). So the YAML file sets what `WORKSPACE_DIR` sets today.
+7. The risks should be only minor ones, and how big a risk is, he rates himself: 1 major, 2 normal, 3 minor (maintainer, 8 Dec 2026).
 
 ## 7) Risks
 
