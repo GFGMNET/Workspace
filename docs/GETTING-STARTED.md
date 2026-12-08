@@ -108,9 +108,8 @@ data/projects/blueprints/
   tasks/       one file per task (no folder: named, so the default)
 ```
 
-Good to know: when you add or change `folder:` later, the app moves nothing — move the files that are already there
-yourself. Write a folder's name the same way everywhere (`Media` and `media` are one folder on Windows, two on Linux).
-More: wiki [Projects](https://github.com/GFGMNET/Workspace/wiki/Projects).
+Write a folder's name the same way everywhere (`Media` and `media` are one folder on Windows, two on Linux).
+More: wiki [Projects](https://github.com/GFGMNET/Workspace/wiki/Projects) · changing a folder later: [FAQ](https://github.com/GFGMNET/Workspace/wiki/FAQ#i-added-folder-to-a-feature-and-now-its-tab-is-empty).
 
 **`data/features/<name>.yaml`** says *what* a feature is, once for all projects:
 

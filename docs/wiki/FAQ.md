@@ -168,6 +168,12 @@ Full YAML 1.2: anchors and aliases (`&name` / `*name`), merge keys (`<<: *name`)
 It has a YAML error; the message names the line. A common cause is indentation: list items need a `-` and the same number of spaces.
 
 
+### I added `folder:` to a feature and now its tab is empty
+Nothing is lost. When you add or change `folder:` in `project.yaml` later, the app makes the new folder and the tab looks
+only there. What you saved before is still in the old folder (for a wiki without `folder:` that is `wiki/`). The app moves
+nothing by itself: move the files from the old folder into the new one yourself, with the Explorer of your computer or
+in the project's **Files**. After that you can delete the empty old folder. More: [[Projects]].
+
 ### Can I put a project on Git?
 Yes. A project is a normal folder (`data/projects/<name>/`). Open a terminal of your computer in the project folder (**Manage** → *Copy path*), set up Git, commit and push. Only one project folder — never the whole `data` folder.
 
