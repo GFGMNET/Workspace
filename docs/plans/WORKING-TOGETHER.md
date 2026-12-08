@@ -32,6 +32,8 @@ Checked: 0 · OK: 0 · Failed: 0 · Unchecked: 7
 
 ## 4) Description
 
+**The goal, in the maintainer's words (8 Dec 2026):** "The goal is that multiple users can work together" — on the same file, where both changes are updated, or on different files in the same project — "without any notification, without troubleshooting the shared medium."
+
 The maintainer, 8 Dec 2026, after showing the beta to his users (about 45):
 
 - They mentioned the open idea on GitHub (#122) to work together.
