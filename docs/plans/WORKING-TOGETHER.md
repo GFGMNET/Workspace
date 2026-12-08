@@ -20,8 +20,9 @@ Not decided (maintainer, 8 Dec 2026: "for the version i am currently not sure. i
 | 4 | Nothing is ever lost: where the app can't put two changes together by itself, both are kept | **not checked yet** |
 | 5 | A YAML file that lies with the program says where the data folder is. It travels with the program when someone copies it to another PC. Without it the data folder stays in the program's folder. Inside the program it uses what is already there for `WORKSPACE_DIR` | **not checked yet** |
 | 6 | An older app that opens a data folder already used by a newer app says so and asks for the update, instead of working on it — *added by Claude on 8 Dec 2026 to take a risk down (part 7), not the maintainer's words* | **not checked yet** |
+| 7 | Working together needs no notification and no troubleshooting of the shared medium by the user: it just works | **not checked yet** |
 
-Checked: 0 · OK: 0 · Failed: 0 · Unchecked: 6
+Checked: 0 · OK: 0 · Failed: 0 · Unchecked: 7
 
 - No check is written and none was started. It starts when the maintainer says so.
 - The check will be: two apps on one shared folder on the same test machine (Windows and Linux) — different files; the same file with changes in different places; the same file with changes in the same place; a file that is not text.
@@ -39,6 +40,7 @@ The maintainer, 8 Dec 2026, after showing the beta to his users (about 45):
 - Asked whether they mean several people in one project on different files, or typing in the same file together: "actually they mean both".
 - How the folder is shared "is not important as this should be variable, so every user can share this over network drive, dav, onedrive or whatever he/she wants".
 - "The goal is that multiple users can work together": on the same file, both changes are updated; or on different files in the same project.
+- "For me it is very simple: they need to work together, without any notification, without troubleshooting the shared medium."
 
 The maintainer, 8 Dec 2026, on where the data lies:
 
@@ -80,6 +82,7 @@ None.
 5. Two people in the same file: both changes are kept (maintainer, 8 Dec 2026: "same file both changes are update").
 6. Where the data folder is stands in a YAML file; the default stays: in the program's folder. Not the environment variable alone: "if someone copies the app to a new client he has to not forget to set the environment variable to get it working again, so that is actually bad" — "why we not use the current in-place setting in the YAML file" (maintainer, 8 Dec 2026). So the YAML file sets what `WORKSPACE_DIR` sets today.
 7. The risks should be only minor ones, and how big a risk is, he rates himself: 1 major, 2 normal, 3 minor (maintainer, 8 Dec 2026).
+8. No notifications: the app does not tell the user that someone else changed something, and does not ask him anything about it. No troubleshooting of the shared medium by the user: late changes and conflict copies of the sharing tool are the app's problem, not his (maintainer, 8 Dec 2026).
 
 ## 7) Risks
 
@@ -89,10 +92,10 @@ Each risk with what takes it down — expected, proven only when the check has r
 
 | # | Risk | What takes it down | Rating by the maintainer (1 major · 2 normal · 3 minor) |
 |---|---|---|---|
-| 1 | The sharing tool brings a change late, and a save overwrites it | The app looks at the file again at the moment it saves and puts both changes together (functions 2 and 4). It never saves over something it has not seen | **1 major** |
-| 2 | Two changes can't be put together (the same line, a picture) | Both are kept (function 4) | **1 major** |
+| 1 | The sharing tool brings a change late, and a save overwrites it | **Idea of Claude, not checked, not decided:** two PCs never write the same file. Each PC writes its changes into its own small file; the app puts them together silently when it shows the page. Then a late sharing tool can't overwrite anything and has nothing to make a conflict copy of. What this means for the rule "everything is a normal file" has to come out of the check | **1 major** |
+| 2 | Two changes can't be put together (the same line, a picture) | Both are kept, silently (function 4, decision 8). How that looks in a text and for a picture has to come out of the check | **1 major** |
 | 3 | The app does not notice changes that arrive over a shared drive | The app does not rely on being told: it looks at the file when it is opened and when it is saved | **1 major** |
-| 4 | The sharing tool makes its own conflict copy when two PCs save in the same seconds | Can't be switched off from the app. Nothing is lost: the copy is an extra file | **1 major** |
+| 4 | The sharing tool makes its own conflict copy when two PCs save in the same seconds | **Idea of Claude, not checked, not decided:** two PCs never write the same file. Each PC writes its changes into its own small file; the app puts them together silently when it shows the page. Then a late sharing tool can't overwrite anything and has nothing to make a conflict copy of. What this means for the rule "everything is a normal file" has to come out of the check | **1 major** |
 | 6 | People with different versions of the app on the same data folder | The older app says so and asks for the update (function 6) | **3 minor** |
 
 Risk 5 (secrets and settings in a shared data folder) was taken out on the maintainer's word (decision 2); the numbers of the other risks stay as they were. Risk 7 (real shared drives can't be checked on GitHub) was taken out too: not a risk — it is tested with a local copy and two sessions (maintainer, 8 Dec 2026). Risk 8 (the look of the app is fixed) was taken out as well: it is a rule for how every feature is built, not a risk of this one; Claude had put it on the list by mistake. Found by Claude on 8 Dec 2026 while going through the risks: risk 6.
