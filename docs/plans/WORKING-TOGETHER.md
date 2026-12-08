@@ -21,7 +21,7 @@ Not decided (maintainer, 8 Dec 2026: "for the version i am currently not sure. i
 | 5 | A YAML file that lies with the program says where the data folder is. It travels with the program when someone copies it to another PC. Without it the data folder stays in the program's folder. Inside the program it uses what is already there for `WORKSPACE_DIR` | **OK** (trial version; the update was tried with the copy step the app's updater really runs) |
 | 6 | An older app that opens a data folder already used by a newer app says so and asks for the update, instead of working on it — *added by Claude on 8 Dec 2026 to take a risk down (part 7), not the maintainer's words* | **OK** (trial version) |
 | 7 | Working together needs no notification and no troubleshooting of the shared medium by the user: it just works | **OK** (trial version) |
-| 8 | A person who has a file open sees the changes of the others appear in it while they work, sees who is changing it, and can change the same file at the same time (maintainer's example, 8 Dec 2026, part 4) | **OK** for: the line arrives, the app knows who it is from. How it looks on the screen was not checked — it is shown to him as three layouts in pictures when the build gets there (his rule for a new part of a screen) |
+| 8 | A person who has a file open sees the changes of the others appear in it while they work, sees who is changing it, and can change the same file at the same time (maintainer's example, 8 Dec 2026, part 4) | **OK** for: the line arrives, the app knows who it is from. How it looks on the screen was not checked. No layout changes (maintainer, 8 Dec 2026) |
 
 Checked: 8 · OK: 8 · Failed: 0 · Unchecked: 0 — **with a trial version of the solution, not with the app.** Nothing of this feature is built.
 
@@ -38,7 +38,7 @@ Checked: 8 · OK: 8 · Failed: 0 · Unchecked: 0 — **with a trial version of t
 - Deleting, renaming and moving files and folders.
 - Putting old change files together (part 8, step 7).
 - A data folder that already has projects and is shared for the first time (part 8, "Chosen by Claude"). Two PCs that both already hold the same pages would each bring them in.
-- How Anna sees on the screen that it is Mike (three layouts in pictures, his rule), and reading the name from the PC — the trial version was given the names.
+- How Mike's name looks on the screen (no layout change, see part 8), and reading the name from the PC — the trial version was given the names.
 - Big projects: how long a look takes with many files and many change files.
 - Function 6 for the apps that are out today (up to 1.0.3): they don't know this rule. Such an app would take the shared folder for an empty data folder.
 
@@ -144,6 +144,7 @@ How it works:
 
 - The shared folder holds only the small change files; the readable pages are built on each PC's own disk. Someone who opens the shared folder in the Explorer sees no pages there.
 - The name shown for a person is the name they are signed in with on their PC (Windows: `USERNAME`, Linux: `USER`); the app reads it by itself. The maintainer, 8 Dec 2026: "so basically you read the environment variable and show it, correct?" — yes.
+- **No layout change** (maintainer, 8 Dec 2026, 11:32: "there is no layout change in there"). The others' changes appear in the open file itself. The name of the person who is changing the file is shown with a part the screen already has: a small label (`.chip`) in the bar above the editor, next to the file name, where the label with the file's language already stands. No new part, no new layout, so no pictures to score.
 - The YAML file of function 5 is called `workspace.yaml` and holds one line `data: <folder>`. When `WORKSPACE_DIR` is set too, it counts.
 - When two people replace the same picture at the same time, the second one is kept as `<name> (<person>)`, for example `hero (Anna).png`.
 - Still to be worked out by Claude in the build: a shared folder that can't be reached for a while, a data folder that already has projects and is shared for the first time, deleting, renaming and moving files, and putting old change files together.
@@ -152,4 +153,4 @@ Not needed any more: cleaning away conflict copies of the sharing tool (step 5 o
 
 What the test had to show (shown with the trial version, part 3) (local copy, two sessions, as the maintainer said; with delays made on purpose): that nothing is ever lost in steps 2 and 3, that all sessions end with the same page, that no file in the shared folder is ever written by two sessions, that a line typed in one session appears in the other with the name (step 5), and that typing is not disturbed in step 4.
 
-By the plan rules: the test has run (part 3, 8 Dec 2026) → he approved (Ready 2 Deploy, 8 Dec 2026) → build, when he says so (skill `build-feature`). What the check did not cover (part 3) is worked out by Claude in the build. Only two things go back to him: a new part of a screen (three layouts in pictures, his rule), and a step that can't be done as planned.
+By the plan rules: the test has run (part 3, 8 Dec 2026) → he approved (Ready 2 Deploy, 8 Dec 2026) → build, when he says so (skill `build-feature`). What the check did not cover (part 3) is worked out by Claude in the build. Only one thing goes back to him: a step that can't be done as planned.
