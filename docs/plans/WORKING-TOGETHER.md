@@ -18,13 +18,13 @@ Not decided (maintainer, 8 Dec 2026: "for the version i am currently not sure. i
 | 2 | Several people work on the same file at the same time, and both people's changes are kept | **not checked yet** |
 | 3 | It works with any way of sharing the folder (network drive, DAV, OneDrive, whatever the user wants) | **not checked yet** |
 | 4 | Nothing is ever lost: where the app can't put two changes together by itself, both are kept | **not checked yet** |
-| 5 | The data folder can lie somewhere else than the program, with the setting that is already there (`WORKSPACE_DIR`); without it the data folder stays in the program's folder. Nothing new is built for this | **not checked yet** as a plan check (every normal test of the app already starts it this way) |
+| 5 | A YAML file that lies with the program says where the data folder is. It travels with the program when someone copies it to another PC. Without it the data folder stays in the program's folder. Inside the program it uses what is already there for `WORKSPACE_DIR` | **not checked yet** |
 
 Checked: 0 · OK: 0 · Failed: 0 · Unchecked: 5
 
 - No check is written and none was started. It starts when the maintainer says so.
 - The check will be: two apps on one shared folder on the same test machine (Windows and Linux) — different files; the same file with changes in different places; the same file with changes in the same place; a file that is not text.
-- For function 5: two apps, each in its own program folder, with `WORKSPACE_DIR` naming the same data folder.
+- For function 5: the app starts with a data folder named in the YAML file, without the file, and with a folder that does not exist; the program folder copied to another place still finds the same data folder; the file is still there after an update.
 - A real network drive, DAV or OneDrive can't be checked on GitHub. Only the maintainer or his testers can try that.
 
 ## 4) Description
@@ -49,7 +49,7 @@ How Claude understood the goal (told to the maintainer on 8 Dec 2026):
 2. Several people work in the same project at the same time. Each sees the others' changes as soon as the sharing has brought them.
 3. Two people change the same file: both people's changes end up in the file.
 4. Nobody's work is ever overwritten or lost. Where the app can't put two changes together by itself (the same line of a text, a picture), both are kept.
-5. The program stays on each person's own PC. Only the data folder is shared: each person sets `WORKSPACE_DIR` on their PC to the shared folder. That setting exists today.
+5. The program stays on each person's own PC. Only the data folder is shared: a YAML file names where it is. The file lies next to the program (it can't lie inside the data folder, because it says where that is), so a copy of the program on a new PC works without setting anything on that PC. `WORKSPACE_DIR` keeps working as before.
 
 How it is today (read from the code and the wiki FAQ, not tried):
 
@@ -72,9 +72,7 @@ None.
 1. Both are meant: the same project at the same time, and the same file at the same time (maintainer, 8 Dec 2026: "actually they mean both").
 2. The three things named in the vote issue #122 — a warning when someone else has the page open, secrets per person, personal settings per person — are **not** what was asked for (maintainer, 8 Dec 2026: "basicly none of that what you mention just the idea if it possible to work on the same files or same project at the time").
 3. The version is not decided. He wants to see the plan first.
-6. Where the data folder is: first idea a YAML file; then, when he heard that `WORKSPACE_DIR` already does this: "than we can use this for this part". So the existing setting is used and no YAML file is built. The default stays: in the program's folder (maintainer, 8 Dec 2026).
-4. How the folder is shared is the user's choice — network drive, DAV, OneDrive or anything else. The app must not depend on one of them (maintainer, 8 Dec 2026).
-5. Two people in the same file: both changes are kept (maintainer, 8 Dec 2026: "same file both changes are update").
+6. Where the data folder is stands in a YAML file; the default stays: in the program's folder. Not the environment variable alone: "if someone copies the app to a new client he has to not forget to set the environment variable to get it working again, so that is actually bad" — "why we not use the current in-place setting in the YAML file" (maintainer, 8 Dec 2026). So the YAML file sets what `WORKSPACE_DIR` sets today.
 
 ## 7) Risks
 
