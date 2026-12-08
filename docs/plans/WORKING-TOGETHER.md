@@ -18,13 +18,13 @@ Not decided (maintainer, 8 Dec 2026: "for the version i am currently not sure. i
 | 2 | Several people work on the same file at the same time, and both people's changes are kept | **not checked yet** |
 | 3 | It works with any way of sharing the folder (network drive, DAV, OneDrive, whatever the user wants) | **not checked yet** |
 | 4 | Nothing is ever lost: where the app can't put two changes together by itself, both are kept | **not checked yet** |
-| 5 | The user can write in a YAML file where the data folder is; without it the data folder stays where it is today, in the program's folder | **not checked yet** |
+| 5 | The data folder can lie somewhere else than the program, with the setting that is already there (`WORKSPACE_DIR`); without it the data folder stays in the program's folder. Nothing new is built for this | **not checked yet** as a plan check (every normal test of the app already starts it this way) |
 
 Checked: 0 · OK: 0 · Failed: 0 · Unchecked: 5
 
 - No check is written and none was started. It starts when the maintainer says so.
 - The check will be: two apps on one shared folder on the same test machine (Windows and Linux) — different files; the same file with changes in different places; the same file with changes in the same place; a file that is not text.
-- For function 5: the app starts with a data folder named in the YAML file, without the file, and with a folder that does not exist; and the file is still there after an update.
+- For function 5: two apps, each in its own program folder, with `WORKSPACE_DIR` naming the same data folder.
 - A real network drive, DAV or OneDrive can't be checked on GitHub. Only the maintainer or his testers can try that.
 
 ## 4) Description
@@ -49,7 +49,7 @@ How Claude understood the goal (told to the maintainer on 8 Dec 2026):
 2. Several people work in the same project at the same time. Each sees the others' changes as soon as the sharing has brought them.
 3. Two people change the same file: both people's changes end up in the file.
 4. Nobody's work is ever overwritten or lost. Where the app can't put two changes together by itself (the same line of a text, a picture), both are kept.
-5. The program stays on each person's own PC. Only the data folder is shared: a YAML file names where it is. That file lies next to the program — it can't lie inside the data folder, because it says where that is.
+5. The program stays on each person's own PC. Only the data folder is shared: each person sets `WORKSPACE_DIR` on their PC to the shared folder. That setting exists today.
 
 How it is today (read from the code and the wiki FAQ, not tried):
 
@@ -57,7 +57,7 @@ How it is today (read from the code and the wiki FAQ, not tried):
 |---|---|
 | Who runs what | Every person runs the app on their own PC. There is no shared server. |
 | How people share | Only through a shared `data` folder (OneDrive, a network drive). The `data` folder is created in the program's folder, so in practice the whole program ends up on the shared drive. |
-| Moving the data folder | Possible today only for someone who knows how: the environment variable `WORKSPACE_DIR` (wiki *Data and Updates*). There is no file for it. One single project can already lie somewhere else (`location:` in its `project.yaml`). |
+| Moving the data folder | Possible today: the environment variable `WORKSPACE_DIR` says where the data folder is (wiki *Data and Updates*, one line in a table; the desktop app and the server both read it). It is set in the system settings of each PC, not in a file. One single project can already lie somewhere else (`location:` in its `project.yaml`). |
 | Saving | The app does not look whether someone else changed the file in the meantime. The last save wins; the other person's changes are gone without a warning. |
 | Seeing changes | The app notices when a file in its `data` folder changes and refreshes the screen. Whether that also happens for changes that arrive over OneDrive or a network drive was never tried. |
 | The app's address | The app talks only to its own PC (`127.0.0.1`). Nobody else can connect to it. This is one of the security rules. |
@@ -72,7 +72,7 @@ None.
 1. Both are meant: the same project at the same time, and the same file at the same time (maintainer, 8 Dec 2026: "actually they mean both").
 2. The three things named in the vote issue #122 — a warning when someone else has the page open, secrets per person, personal settings per person — are **not** what was asked for (maintainer, 8 Dec 2026: "basicly none of that what you mention just the idea if it possible to work on the same files or same project at the time").
 3. The version is not decided. He wants to see the plan first.
-6. Where the data folder is can be written in a YAML file. The default stays as it is: in the program's folder (maintainer, 8 Dec 2026).
+6. Where the data folder is: first idea a YAML file; then, when he heard that `WORKSPACE_DIR` already does this: "than we can use this for this part". So the existing setting is used and no YAML file is built. The default stays: in the program's folder (maintainer, 8 Dec 2026).
 4. How the folder is shared is the user's choice — network drive, DAV, OneDrive or anything else. The app must not depend on one of them (maintainer, 8 Dec 2026).
 5. Two people in the same file: both changes are kept (maintainer, 8 Dec 2026: "same file both changes are update").
 
