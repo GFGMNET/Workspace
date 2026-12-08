@@ -14,6 +14,12 @@ period is skipped — nothing else: the plan is Ready 2 Deploy, steps 1 to 3 bel
 and he gives the OK. A closed version gets nothing new (only security patches and fixes for bugs found in its test days); a
 fast-track feature with no new version planned is released on top of the latest release with a four-number version.
 
+When he asks for a fast track, answer first with these three things — short, clean text, nothing else:
+
+1. Ask: for which date and time?
+2. The changes of the release, in short.
+3. The risks of every feature that goes into it, summed up (part 7 of its plan, with his ratings).
+
 ## Version numbers
 
 - Normal versions: `1.0.1`, `1.0.2`, … · urgent fixes and fast-track features: four numbers, the next free one (`1.0.3.1`, then `1.0.3.2`) · betas for the next version (pre-releases,

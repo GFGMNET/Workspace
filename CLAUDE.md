@@ -96,6 +96,9 @@ A file-based project workspace (no database) with a GUI, Claude CLI integration 
   1.0.3.2). Why (his words): many users ask for a feature "rather sooner than later", and after the meeting of 8 Dec all of them moved
   from the release to the beta. Users should use the release version; a beta is for testing — when the testers say "we need this
   now", fast track is the way.
+  **When he asks for a fast track, answer with exactly this, short and clean text only** (8 Dec 2026): 1) ask for which date and
+  time; 2) the changes of the release, in short; 3) the risks of every feature that goes into it, summed up (part 7 of its
+  plan, with his ratings).
 - **Vote for features (decided 2026-11-25):** unplanned ideas are GitHub issues with the label `vote`, created only by the maintainer
   (or by Claude when he asks); users vote 👍/👎 on the first post (comments stay possible — locking would switch votes off too).
   List: wiki page `Vote-for-features` (in docs/wiki and docs/wiki-next) + README link; sorted by 👍. Votes never move a release.
