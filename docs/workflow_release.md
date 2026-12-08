@@ -14,7 +14,7 @@ flowchart TD
   DIF[Deploy]
   BET{Between RELEASE}
   BIT{Between RELEASE}
-  ISEC{Is an Security ISSUE}
+  ISEC{Is an Security ISSUE/ Or Fast Track}
   WAU{Wait 5 Days Without ERROR}
   DEL[Delay next Release 5 days]
   TES{In Testing Period}
