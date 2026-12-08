@@ -24,7 +24,7 @@ Download the zip for your system from the [latest release](https://github.com/GF
 
 ## Upcoming changes
 
-Nothing is planned yet. Ideas you can vote for: [Vote for features](https://github.com/GFGMNET/Workspace/wiki/Vote-for-features). What came with each version: [releases](https://github.com/GFGMNET/Workspace/releases).
+**1.0.3** (in testing since 7 Dec 2026, beta 0.9.4.2; planned for 12 Dec 2026 if no bug is reported): the Overview shows only your dashboard — the tiles, *Coming up*, *Open tasks* and *Recently changed* become blocks you add yourself; `project.yaml` says where a feature or an MCP saves (`folder:`), and Files and Scripts use the project's own folder; every new project gets a `.gitignore`; the VS Code tab is replaced by the Editor (the switch Project / Files). Ideas you can vote for: [Vote for features](https://github.com/GFGMNET/Workspace/wiki/Vote-for-features). What came with each version: [releases](https://github.com/GFGMNET/Workspace/releases).
 
 ## How it works
 

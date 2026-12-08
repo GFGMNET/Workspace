@@ -42,6 +42,8 @@ that is **already over**. They are history, **not tasks**:
 | "#59 closes with the 1.0 release" | Closed. |
 | "Release timing: 1.0 on 27 Nov 2026; then 1.0.1 …" (plan section) | Over (see above). |
 | Section "Where the maintainer is needed" (build first, beta test, signing last, versions 0.9.0 / 0.9.1 / 1.0.0) | All done. Signing is in place since 0.9.1. |
+| "The VS Code tab works; a focused layout is a later improvement (#62)." and "VS Code (VSCODE.md) is in **1.0**" | Changed by the maintainer on 7 Dec 2026: the VS Code tab sometimes stayed black, so the **Editor** (Monaco, plan `docs/plans/EDITOR.md`) replaces it in 1.0.3. #62 is closed. |
+| "Skills from the internet … later, not planned" and "First idea: #118" | #118 was closed by the maintainer as not planned on 7 Dec 2026. The only open vote idea is #122. |
 | "MCPs (decided 2026-11-20) … switched on per project with `programs:` in `project.yaml` (not `mcp:` …)" | Changed by the maintainer on 1 Dec 2026 (plan `docs/plans/MCP-YAML.md`, 1.0.2): an MCP is a YAML file in `data/mcp/` (the ones that come with the app: `app/starter/mcp/`), and a project names it under its feature MCP (`mcp:`). `programs:` and the tick boxes are gone. Still valid: named after the program, use the existing solution if possible, the wiki article is required, results in the project folder named after the MCP. |
 
 **Still valid** for every version from now on: the release rule (complete beta → 5 test days → release, once 5 days later on a
@@ -75,7 +77,7 @@ under "Rules". 1.0.3 is closed (test days until 12 Dec 2026); the next open vers
 | Electron leftovers (7 Dec 2026) | The maintainer asked to remove all old Electron parts where feasible. Removed: the Electron step of the workflow "VS Code tab check" (`ide-check.yml`), the code of the old Node test server that only ran inside Electron (`app/server.js`, `app/lib/updater.js`, `secrets.js`, `chat.js`, and its part in `app/test/smoke.js`), and comments that named Electron. Left on purpose: the Rust app still takes over secrets that the old 0.x app protected (`electron_key` in `rust/crates/pw-core/src/secrets.rs`) — removing it would lock the secrets of users who come from 0.x; and the documents that name Electron as history (README, wiki *Moving to 1.0*, DESIGN, REQUIREMENTS, MIGRATION-RUST, old release notes, CLAUDE.md). |
 | Open issues (8 Dec 2026) | #122 (vote idea: working together in a shared folder) · #132 (opened by the Rust security check on 7 Dec; the finding was fixed that day with serde_json 1.0.157 and the check is green again — the issue is still open, closing it is the maintainer's word) · #133 (opened by the library check on 7 Dec: Mermaid 12.3.0 → 12.4.1 is available; nothing done yet). Closed by the maintainer on 7 Dec 2026: #62 (VS Code tab layout — the tab is replaced by the Editor), #118 (skills from the internet, not planned), #124 (.gitignore, built) |
 | Plans | Released: everything up to 1.0.2. Built for 1.0.3, not released: DASHBOARD-OVERVIEW-BLOCKS, FOLDERS, GITIGNORE, EDITOR (one step open, see its row). No plan is waiting |
-| Wiki | `docs/wiki/` is current for 1.0.2. **16 pages for 1.0.3 wait in `docs/wiki-next/v1.0.3/`** (new: `Editor`); `docs/wiki-next/README.md` says what to do with them at the release (move them in, delete `docs/wiki/VS-Code-and-Explorer.md`) |
+| Wiki | `docs/wiki/` is current for 1.0.2. **21 pages for 1.0.3 wait in `docs/wiki-next/v1.0.3/`** (new: `Editor`); `docs/wiki-next/README.md` says what to do with them at the release (move them in, delete `docs/wiki/VS-Code-and-Explorer.md`) |
 | README | `README.md` is the one of 1.0.2. `docs/readme-next/README.md` is prepared for 1.0.3; the release copies it over `README.md` |
 
 ## What comes next
@@ -116,7 +118,7 @@ None (8 Dec 2026: none is set for the 1.0.3 release on 12 Dec either — the mai
 - **Duplicate check** (`duplicate-check.yml`) runs on new ideas (label `idea`) and bugs (label `bug`). It comments similar issues and adds `possible-duplicate`.
 - **Rust security check** runs weekly. On a finding it opens an issue with the label `security-check`. The real problem then gets its own `security` issue.
 - Form **New idea** (`.github/ISSUE_TEMPLATE/new-idea.yml`) adds the label `idea`.
-- **Bundled libraries** (`security.yml`) checks Mermaid and highlight.js.
+- **Bundled libraries** (`security.yml`) checks everything in `tools/vendor.json`: Mermaid, highlight.js, the YAML library of the old test server, and Monaco (since 1.0.3). It opened #133 (Mermaid) on 7 Dec 2026.
 
 ## Open questions / waiting for the maintainer
 

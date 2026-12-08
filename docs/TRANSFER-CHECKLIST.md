@@ -1,6 +1,6 @@
 # Moving the project to another assistant: checklist
 
-State 26 Nov 2026. Everything an assistant needs is in the repository; this list covers what is **not** in the code.
+State 26 Nov 2026; the parts on plan checks, branches and milestones were updated on 8 Dec 2026. Where things stand today: `docs/HANDOVER.md`. Everything an assistant needs is in the repository; this list covers what is **not** in the code.
 
 ## A. Only the maintainer can do these
 

@@ -6,7 +6,7 @@ Status: version **1.0.1** (released 26 Nov 2026). Requirements and their status:
 
 ---
 
-> **The app is the Rust + Tauri version** (1.0.0 and 1.0.1, released 26 Nov 2026; §10). The old 0.x app (Node.js + Electron,
+> **The app is the Rust + Tauri version** (1.0.0 and 1.0.1, released 26 Nov 2026; 1.0.2, released 7 Dec 2026; §10). The old 0.x app (Node.js + Electron,
 > last release 0.6.3) is **deprecated**. Its Node server (`app/server.js`, `app/lib/`) is still in the repository only as the
 > reference that the contract tests were written against; features from 1.0.1 exist only in Rust.
 
@@ -30,7 +30,7 @@ Workspace/                   ← the program (the release zip): replaced on upda
   workspace-server(.exe)     the server without a window (for servers), also the MCP server (`workspace-server mcp`)
   app/
     public/                  the screens (HTML/CSS/JS, no build step) — served by the server
-      vendor/                Mermaid (MIT), highlight.js (BSD-3), bundled for offline use
+      vendor/                Mermaid (MIT), highlight.js (BSD-3), Monaco (MIT, the Editor, since 1.0.3), bundled for offline use
     starter/features/        built-in feature definitions (copied into data/features, updated by `version:`)
     starter/examples/        example projects (added on request)
     help/pages, help/screenshots   the wiki inside the app (made by the release build from docs/wiki)
@@ -511,7 +511,7 @@ only the local workspace and gets no Tauri commands; other links open in the sys
 |---|---|---|
 | Browser engine | — | not shipped: WebView2 (Windows Update) and WebKitGTK (the Linux distribution) |
 | Rust crates | few | `rust/Cargo.lock` committed, builds `--locked`; `cargo-deny` (`.github/workflows/rust-security.yml`, `rust/deny.toml`) on every change and every Monday; a finding opens an issue `security-check`; fixed with *Rust lock update* |
-| Bundled JS libraries (Mermaid, highlight.js) | few | `tools/vendor.json`; `security.yml` (*Bundled libraries*) checks npm for newer versions and advisories → issue |
+| Bundled JS libraries (Mermaid, highlight.js, Monaco since 1.0.3) | few | `tools/vendor.json`; `security.yml` (*Bundled libraries*) checks npm for newer versions and advisories → issue |
 | Our own code | logic mistakes | CodeQL (`codeql.yml`, every push and weekly); contract tests on Windows + Linux |
 | Build workflows | supply chain | Dependabot (`.github/dependabot.yml`) for GitHub Actions |
 
@@ -584,7 +584,7 @@ Values follow YAML 1.2, so `2026-11-18`, `00:11:22:33:44:55` and `yes` stay text
 | App format | Rust + Tauri desktop app for Windows 11 x64 and Linux x64, built by GitHub Actions; `workspace-server` for machines without a desktop. No macOS, no arm64, no Windows 10 (#56, #64, #73) |
 | Licence | MIT (#13) |
 | Updates | Program and client data are separate (`data/`) (#17); weekly check of GitHub Releases with one-click update, backup and restart (#26) |
-| Dependencies | None to install: Mermaid and highlight.js are bundled; the browser engine is the system's |
+| Dependencies | None to install: Mermaid, highlight.js and Monaco (since 1.0.3) are bundled; the browser engine is the system's |
 | Security | cargo-deny, CodeQL, Dependabot, own signing certificate; no bundled browser engine (7g, 10, #41) |
 | YAML | Full YAML 1.2 (bundled library) with a lenient fallback and a warning for non-standard files (#12) |
 | Documentation | Getting started guide + GitHub wiki generated from `docs/` (#25) |
@@ -642,7 +642,7 @@ CLAUDE.md (8-part plan → checks in `plans/checks/` → *Ready 2 Deploy* → ne
 
 The detailed plan (inventory, crates, phases with exit criteria, tests, risks, decisions) is in [MIGRATION-RUST.md](MIGRATION-RUST.md); milestone *v1.0 (Rust)*, issues #49–#55.
 
-**Status:** all phases ✅ — 1.0.0 and 1.0.1 are released. The Rust server passes the whole API contract suite (incl. chat, VS Code proxy, updates,
+**Status:** all phases ✅ — 1.0.0, 1.0.1 and 1.0.2 are released. The Rust server passes the whole API contract suite (incl. chat, VS Code proxy, updates,
 GitHub issues, MCP server) and the YAML corpus (33/33) on Linux and Windows. 1.0 is built for **Windows 11 x64 and Linux x64** only:
 no Windows 10 (#73), no arm64 (#64), no macOS (#56) — decided 2026-11-18.
 The code is in `rust/`; the plan and status: [MIGRATION-RUST.md](MIGRATION-RUST.md).
