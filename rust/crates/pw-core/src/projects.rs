@@ -167,7 +167,8 @@ impl Workspace {
         if p.error.is_some() { return Ok(p); }
         for f in p.features.iter().filter(|f| !f.missing) {
             let d = f.def.as_ref().unwrap();
-            if d["stores"] == "github" { continue; }
+            // issues and tickets live on their servers (GitHub, Forgejo, GLPI): nothing is saved in the project, so no folder
+            if d["stores"] == "github" || d["stores"] == "glpi" { continue; }
             if let Ok(dir) = items::feature_dir(&p, f) { let _ = fs::create_dir_all(&dir); }
             for seed in &f.seeds { let _ = seed_item(&p, f, seed); }
         }

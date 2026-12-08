@@ -92,3 +92,11 @@ test('ComfyUI saves in the folder project.yaml names; without it as before (the 
   await s.api('GET', `${B(d)}/f/comfyui/comfyui/results`);
   assert.ok(ls(d, 'gallery').includes('KI_Pictures'));
 });
+
+test('a new project gets a folder for every feature that saves files in it — and none for issues and tickets, which live on their servers', { skip: !RUST }, async () => {
+  const keys = fs.readdirSync(path.join(__dirname, '..', '..', 'app', 'starter', 'features')).map(f => f.replace(/\.ya?ml$/, '')).sort();
+  const p = await mk('Every feature', keys.map(k => `${k}:\n`).join(''));
+  const dirs = fs.readdirSync(dirOf(p), { withFileTypes: true }).filter(e => e.isDirectory()).map(e => e.name).sort();
+  assert.deepEqual(dirs, ['.claude', '.version-control', 'calendar', 'chats', 'comfyui', 'contacts', 'devices', 'diagrams', 'gallery', 'knowledge', 'map', 'mcp', 'tasks', 'team', 'wiki']);
+  assert.ok(!dirs.includes('ticketsystem') && !dirs.includes('issue'));
+});
