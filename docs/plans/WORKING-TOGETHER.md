@@ -94,7 +94,7 @@ Each risk with what takes it down — expected, proven only when the check has r
 | 1 | The sharing tool brings a change late, and a save overwrites it | The app looks at the file again at the moment it saves and puts both changes together (functions 2 and 4). It never saves over something it has not seen | **1 major** |
 | 2 | Two changes can't be put together (the same line, a picture) | Both are kept (function 4) | **1 major** |
 | 3 | The app does not notice changes that arrive over a shared drive | The app does not rely on being told: it looks at the file when it is opened and when it is saved | **1 major** |
-| 4 | The sharing tool makes its own conflict copy when two PCs save in the same seconds | Can't be switched off from the app. Nothing is lost: the copy is an extra file | |
+| 4 | The sharing tool makes its own conflict copy when two PCs save in the same seconds | Can't be switched off from the app. Nothing is lost: the copy is an extra file | **1 major** |
 | 5 | Secrets work only for the one person who entered them; tray and window settings and "skip this version" overwrite each other | These files lie with the program, not in the shared folder (function 6) | |
 | 6 | People with different versions of the app on the same data folder | The older app says so and asks for the update (function 7) | |
 | 7 | Real network drives, DAV and OneDrive can't be checked on GitHub | The check runs with two apps on one folder; the real drives are tried by the maintainer and his testers in the test days of the version | |
