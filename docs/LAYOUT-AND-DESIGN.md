@@ -18,8 +18,9 @@ Changing `app.css` rules that already exist, `index.html`, the sidebar, the tab 
 | `app/public/views.js` | one `VIEWS.<layout>` function per layout | add a new `VIEWS.<layout>`; don't change other views unless a plan says so |
 | `app/public/app.js` | routing, home, project page, tabs, Manage, features, help, dashboard | change only the part a plan names |
 | `app/public/explorer.js` | the Explorer | rarely |
+| `app/public/editor.js` | the Editor behind the switch **Project / Files** (since 1.0.3, plan EDITOR): file list, Monaco, two files side by side, maximize | change only what a plan names; the approved pictures are `docs/plans/img/editor-*.png` |
 
-No framework, no build step, no npm packages in the page. Mermaid and highlight.js are in `app/public/vendor/`.
+No framework, no build step, no npm packages in the page. Mermaid, highlight.js and Monaco (the editor, since 1.0.3) are in `app/public/vendor/`.
 
 ## 2. Colours and fonts (tokens in `app.css` `:root`)
 

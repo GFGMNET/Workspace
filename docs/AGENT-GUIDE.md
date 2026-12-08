@@ -27,7 +27,7 @@ The rules and the maintainer's decisions are in [`CLAUDE.md`](../CLAUDE.md) — 
 - **What:** a desktop app (Windows 11 x64, Linux x64) for many kinds of projects. No database: everything is files in a
   `data/` folder. `project.yaml` lists *which* features a project has (each becomes a tab); `data/features/<key>.yaml` says
   *what* a feature is: `stores:` (how it is saved) + `layout:` (how it looks).
-- **Version:** 1.0.2 (7 Dec 2026). The app is **Rust + Tauri**. The old 0.x (Node + Electron) is deprecated.
+- **Version:** 1.0.2 (7 Dec 2026); 1.0.3 is built and in its test days (beta 0.9.4.2). The app is **Rust + Tauri**. The old 0.x (Node + Electron) is deprecated.
 - **Where things go:**
 
 | You want to … | Go to |
@@ -36,8 +36,9 @@ The rules and the maintainer's decisions are in [`CLAUDE.md`](../CLAUDE.md) — 
 | add or change an HTTP route, talk to another program | `rust/crates/pw-server/src/` (routes: `lib.rs`) |
 | change the window, tray, reminders | `rust/crates/pw-app/src/main.rs` |
 | add a screen for a layout | `app/public/views.js` (`VIEWS.<layout>`) — keep the look (LAYOUT-AND-DESIGN.md) |
+| change the editor for the project's files (the switch Project / Files, since 1.0.3) | `app/public/editor.js` (§11) |
 | add a built-in feature | `app/starter/features/<key>.yaml` |
-| add tests | `tests/contract/<name>.test.js` (and Rust `#[cfg(test)]`) |
+| add tests | `tests/contract/<name>.test.js` (and Rust `#[cfg(test)]`); screen tests in a real browser: `tests/ui/` |
 | write user docs | `docs/wiki/` (published on every push!) or `docs/wiki-next/vX.Y.Z/` for a version not out yet |
 
 - `app/server.js` and `app/lib/` are the **old 0.x server**. They stay only as the reference the contract tests were written
@@ -79,6 +80,11 @@ Commands: `npm test` (unit checks + screen syntax), `npm run test:contract` (API
 - **Security:** server only on `127.0.0.1` with Host/Origin checks; every path through the safe-join helpers; app-private
   files (`.secrets.json`, `.ide-token`, `.app/`) are never listed or served. External programs: no shell strings, pass
   arguments as a list; turn off hooks/auto-features of tools you start (see `vcs.rs` for Git).
+- **Where a feature saves** (since 1.0.3, §11): never write a folder name into the program. Ask for it: the feature's
+  `folder:` (project.yaml wins over the definition; `.` is the project's own folder), for an MCP `mcp_results_folder`.
+- **Built-in feature changed** (`version:` raised): existing projects keep the old one as `<key>_deprecated` until the user
+  clicks "Use the new version". This keeping only sees the form `key:` with lines below it — **not `key: {}`**; such
+  projects get the new version at once (known, in the 1.0.3 release notes as a step for the user).
 - **Windows + Linux:** tests run on both. Paths with `\`, `python` vs `python3`, `.exe` names, line endings.
 - **Rust-only tests** need `{ skip: !process.env.PW_SERVER_CMD }`, otherwise they fail against the old Node server locally.
 - **Help inside the app** is built from `docs/wiki` at release time — move `docs/wiki-next/vX.Y.Z/` into `docs/wiki/` *before* the build.
@@ -90,17 +96,18 @@ Commands: `npm test` (unit checks + screen syntax), `npm run test:contract` (API
 
 | File | What |
 |---|---|
-| `tests.yml` | `npm test`, contract tests against the old Node server, YAML corpus, UI layout tests (Chromium + WebKit) |
-| `rust.yml` | builds Rust on Linux + Windows, Rust unit tests, contract tests + YAML corpus against the Rust binaries |
+| `tests.yml` | `npm test`, contract tests against the old Node server, YAML corpus, UI tests (layout, Editor; Chromium + WebKit) |
+| `rust.yml` | builds Rust on Linux + Windows, Rust unit tests, contract tests + YAML corpus + the Editor screen test against the Rust binaries |
 | `rust-security.yml` | cargo-deny (vulnerabilities, licences, sources); on change and every Monday |
 | `codeql.yml` | code scan on every push and weekly |
 | `security.yml` | bundled JS libraries check |
 | `build-rust.yml` | the release build (inputs `version`, `final`): sign, help pages, SHA256SUMS, publish |
 | `wiki.yml` | publishes `docs/wiki` to the GitHub wiki; fills vote counts and bug lists |
 | `plan-checks.yml` | runs a plan's checks (`docs/plans/checks/`) on Windows + Linux |
-| `rust-lock-update.yml`, `rust-vendor.yml`, `update-vendor.yml` | library updates |
+| `rust-lock-update.yml`, `rust-vendor.yml`, `update-vendor.yml` | library updates (`update-vendor.yml`: Mermaid, highlight.js, and Monaco with the input `monaco`) |
 | `duplicate-check.yml` | marks possible duplicate ideas / bugs |
-| `signing-cert.yml`, `ide-check.yml` | certificate and VS Code checks |
+| `signing-cert.yml` | certificate check |
+| `ide-check.yml` | check of the old VS Code part. The VS Code tab is gone from the screens since 1.0.3; this workflow goes away together with the VS Code part inside the program (plan EDITOR, part 8, step 3 — still open) |
 
 ## 8. Words
 
@@ -186,3 +193,44 @@ with its `SKILL.md`; `version:` in the first part of the `SKILL.md` when it chan
 Skills tab gets these folders from the branch `main` into the user's `data/skills/`
 (`rust/crates/pw-server/src/defaults.rs`). The app does **not** copy default skills at its start (not asked for) — ask
 the maintainer before adding that.
+
+## 11. Editor, folders and .gitignore (since 1.0.3)
+
+**Editor** (plan `docs/plans/EDITOR.md`). The project page has a switch **Project / Files**. Files is the editor: the
+project's file list on the left, Monaco (the editor part of VS Code) on the right, one or two files side by side, a
+maximize button. It replaces the VS Code tab and the buttons "Open in VS Code".
+
+| You want to … | Go to |
+|---|---|
+| change the editor screen | `app/public/editor.js` (state in `ED`; `renderEditor`; route `#/p/<slug>/_editor`, the old `_ide` leads there) |
+| see where the switch is drawn | the project page in `app/public/app.js` (`pswitch`) |
+| see its styles | the Editor rules at the end of `app/public/app.css` |
+| update Monaco | workflow `update-vendor.yml` with the input `monaco`; files in `app/public/vendor/monaco/vs`, version in `tools/vendor.json` (0.52.2) |
+| see the test | `tests/ui/editor.test.js` (real page, real Monaco; runs in `tests.yml` and `rust.yml`) |
+
+The editor uses routes that were already there: `/api/fs/tree` and `/api/fs/file`. Monaco is loaded only when Files is
+opened the first time. It shows nothing until a file is open, and it reports "Canceled" in the background now and then —
+that is normal and is ignored in `editor.js`.
+
+**Still in the program, unused:** the VS Code part (`rust/crates/pw-server/src/ide.rs`, the routes `/api/ide…` and
+`/api/fs/vscode`, `ide:` in `settings.yaml`, `.ide-token`, its test in `tests/contract/services.test.js`, `ide-check.yml`,
+the plan check `vscode`). Taking it out is step 3 of part 8 of the plan. Don't build on it.
+
+**Folders** (plan `docs/plans/FOLDERS.md`). `folder:` under a feature in `project.yaml` says where it saves; several
+features may name the same folder; `.` is the project's own folder. There are no special rules per feature.
+
+| You want to … | Go to |
+|---|---|
+| see where an MCP saves its results | `mcp_results_folder` in `rust/crates/pw-core/src/mcps.rs` (used by `pw-server/src/chat.rs`) |
+| see where ComfyUI saves | `results_dir` in `rust/crates/pw-server/src/comfyui.rs` |
+| see Files and Scripts on the project's own folder | `app/starter/features/files.yaml`, `scripts.yaml` (`folder: .`, `version: 2`) |
+| see how a template is saved from such a project | `copy_root_filtered` in `rust/crates/pw-core/src/projects.rs` (never `project.yaml`, hidden entries, chats) |
+| see the tests | `tests/contract/folders.test.js` |
+
+**.gitignore** (plan `docs/plans/GITIGNORE.md`). Every new project gets one, written once: `write_project_gitignore`
+and `PROJECT_GITIGNORE` in `rust/crates/pw-core/src/workspace.rs`. Not when one is there, not for a project with
+`location:`. It is never changed afterwards. Test: `tests/contract/gitignore.test.js`.
+
+**Dashboard blocks from the old Overview** (plan `docs/plans/DASHBOARD-OVERVIEW-BLOCKS.md`): `what: overview` with
+`show: tiles / upcoming / open / recent`; saving in `set_dashboard` (`pw-core/src/projects.rs`), drawing in
+`overviewPart` (`app/public/app.js`).

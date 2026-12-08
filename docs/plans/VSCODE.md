@@ -1,5 +1,7 @@
 # Plan: VS Code
 
+**Replaced in 1.0.3 by the Editor** (plan [EDITOR](EDITOR.md), 7 Dec 2026): the VS Code tab and the buttons "Open in VS Code" are gone from the screens. This plan stays as history.
+
 **Ready 2 Deploy** · **built** (steps 1–5, tests green on Windows + Linux: https://github.com/GFGMNET/Workspace/actions/runs/44571895704) · **tested OK by the maintainer 2026-11-20** (step 6) · **released in 1.0.0** (26 Nov 2026)
 
 

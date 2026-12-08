@@ -1,6 +1,6 @@
 # Getting started
 
-This guide takes about 10 minutes. By the end you'll have the workspace running, your first project with a few features, and Claude and VS Code connected.
+This guide takes about 10 minutes. By the end you'll have the workspace running, your first project with a few features, and Claude connected.
 
 ## 1. Install
 
@@ -133,8 +133,8 @@ Updating by hand works too: download the new version and replace everything **ex
 | "Port 4321 is already in use" | The workspace is already running: just open http://localhost:4321 |
 | Chat says *Claude CLI not found* | Install Claude CLI and sign in once with `claude` in a terminal |
 | Chat says to use */login* | Sign in with `claude` in a terminal (`/login`). If you just did, send the message again; if it persists, quit the app (tray → Quit) and start it again |
-| VS Code button does nothing | In VS Code run *Shell Command: Install 'code' command in PATH* (macOS), or reinstall VS Code with "Add to PATH" ticked (Windows) |
-| VS Code tab stays blank or black | Click **Reload** in the tab, or *Open in new window*. Check that VS Code is installed (`code --version` in a terminal) |
+| *(until 1.0.2)* VS Code button does nothing | In VS Code run *Shell Command: Install 'code' command in PATH* (macOS), or reinstall VS Code with "Add to PATH" ticked (Windows) |
+| *(until 1.0.2)* VS Code tab stays blank or black | Click **Reload** in the tab, or *Open in new window*. Check that VS Code is installed (`code --version` in a terminal) |
 | Windows says *Windows protected your PC* | The app isn't code-signed yet (#31): **More info → Run anyway** |
 
 More help: **Help & wiki** in the app's side bar (all wiki pages, also offline), the [wiki](https://github.com/GFGMNET/Workspace/wiki), and the [FAQ](https://github.com/GFGMNET/Workspace/wiki/FAQ) says where to report bugs, ideas and security problems.
