@@ -287,8 +287,11 @@ for (const [seed, people, kind] of [[11, 2, 'lines'], [12, 3, 'lines'], [13, 4, 
   // the update: the same copy step the app's updater runs (rust/crates/pw-server/src/updater.rs, run_swap)
   const neu = path.join(root, 'new-version'); put(neu, 'workspace-server', 'new program'); put(neu, 'app/public/index.html', 'new screens');
   put(prog, 'workspace-server', 'old program'); put(prog, 'data/keep.txt', 'the data');
-  if (process.platform === 'win32') spawnSync('robocopy', [neu, prog, '/E', '/MOVE', '/XD', 'data', '.update', '/R:2', '/W:1', '/NFL', '/NDL', '/NJH', '/NJS', '/NP'], { stdio: 'ignore' });
-  else execFileSync('/bin/sh', ['-c', `cp -a '${neu}'/. '${prog}'/`]);
+  if (process.platform === 'win32') {
+    const r = spawnSync('robocopy', [neu, prog, '/E', '/MOVE', '/XD', 'data', '.update', '/R:2', '/W:1', '/NFL', '/NDL', '/NJH', '/NJS', '/NP'], { encoding: 'utf8' });
+    if (r.error || r.status >= 8) info(`robocopy: status ${r.status} ${r.error || ''} ${(r.stdout || '').trim().slice(0, 400)}`);
+  } else execFileSync('/bin/sh', ['-c', `cp -a '${neu}'/. '${prog}'/`]);
+  if (!fs.existsSync(path.join(prog, LOCATION_FILE)) || get(prog, 'workspace-server') !== 'new program') info(`after the copy step: ${walk(prog).join(', ')} — program file: "${get(prog, 'workspace-server')}"`);
   res(get(prog, 'workspace-server') === 'new program' && fs.existsSync(path.join(prog, LOCATION_FILE)) && path.resolve(dataFolder(prog).dir) === path.resolve(share), 'function 5: after the copy step of an update the file is still there and still names the data folder');
   const rust = fs.readFileSync(path.join(__dirname, '..', '..', '..', 'rust', 'crates', 'pw-server', 'src', 'lib.rs'), 'utf8');
   res((rust.match(/WORKSPACE_DIR"/g) || []).length === 1, 'function 5: the app has exactly one place where it decides where the data folder is (WORKSPACE_DIR in pw-server/src/lib.rs) — the file would be read there');
