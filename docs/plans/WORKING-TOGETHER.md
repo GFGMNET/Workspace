@@ -1,6 +1,6 @@
 # Plan: Working together on the same project
 
-**Draft** (8 Dec 2026) — not approved, nothing built. Checked on 8 Dec 2026 with a trial version of the solution, not with the app (part 3). **No risk is rated major any more: risks 1, 3 and 4 were taken out on the maintainer's word on 8 Dec 2026 (obsolete with the changed solution), the three that are left are rated minor by him.** Comes from the vote idea #122 and the maintainer's meeting of 8 Dec 2026.
+**Ready 2 Deploy** (8 Dec 2026, 11:26 — the maintainer: "Plan: Working together on the same project is ready 2 deploy"). Nothing built yet; the build starts at his word. Checked on 8 Dec 2026 with a trial version of the solution, not with the app (part 3). Approved with the four open points of part 5 unanswered and with the list "not covered by the check" in part 3: where the build reaches one of them, it stops and asks him. **No risk is rated major any more: risks 1, 3 and 4 were taken out on the maintainer's word on 8 Dec 2026 (obsolete with the changed solution), the three that are left are rated minor by him.** Comes from the vote idea #122 and the maintainer's meeting of 8 Dec 2026.
 
 ## 1) Name
 
@@ -8,7 +8,7 @@ Working together on the same project
 
 ## 2) Planned release version
 
-Not decided (maintainer, 8 Dec 2026: "for the version i am currently not sure. i want to see first the plan").
+Not decided (maintainer, 8 Dec 2026: "for the version i am currently not sure. i want to see first the plan"). He did not name one when he approved the plan. By the rules in `CLAUDE.md` an approved feature goes into the open version, which is 1.0.4 — unless he says fast track (then a four-number version on top of the latest release).
 
 ## 3) Feasible? Checked per function, with the result
 
@@ -128,7 +128,7 @@ Risk 5 (secrets and settings in a shared data folder) was taken out on the maint
 
 ## 8) Detail workflow
 
-**The solution, worked out by Claude on 8 Dec 2026** (the maintainer: "the solution must come from you, not me or the user"), **changed the same day** after his words on avoiding the risks (decision 9) and his example of Mike and Anna (part 4). Checked with a trial version on 8 Dec 2026 (part 3), not approved. What in it is not his words stands in part 5.
+**The solution, worked out by Claude on 8 Dec 2026** (the maintainer: "the solution must come from you, not me or the user"), **changed the same day** after his words on avoiding the risks (decision 9) and his example of Mike and Anna (part 4). Checked with a trial version on 8 Dec 2026 (part 3); the plan is Ready 2 Deploy since 8 Dec 2026. What in it is not his words stands in part 5.
 
 What the user notices: the other person's changes appear in the open file, with that person's name. No message, no question, nothing to set up.
 
@@ -147,4 +147,4 @@ Not needed any more: cleaning away conflict copies of the sharing tool (step 5 o
 
 What the test had to show (shown with the trial version, part 3) (local copy, two sessions, as the maintainer said; with delays made on purpose): that nothing is ever lost in steps 2 and 3, that all sessions end with the same page, that no file in the shared folder is ever written by two sessions, that a line typed in one session appears in the other with the name (step 5), and that typing is not disturbed in step 4.
 
-By the plan rules: the test has run (part 3, 8 Dec 2026) → the open points (part 5) and what the check did not cover (part 3) → he approves (Ready 2 Deploy) → build.
+By the plan rules: the test has run (part 3, 8 Dec 2026) → he approved (Ready 2 Deploy, 8 Dec 2026) → build, when he says so (skill `build-feature`). The open points (part 5) and what the check did not cover (part 3) are asked when the build gets there.
