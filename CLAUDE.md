@@ -82,7 +82,9 @@ A file-based project workspace (no database) with a GUI, Claude CLI integration 
   is an example, not a rule. He describes the workflow and how it should feel for the user; how it is built is the assistant's job
   and is not asked back to him. **Open points in a plan are questions he has to answer so that the assistant can build** — written
   as questions, about what the user experiences; the assistant's own technical choices are not open points (8 Dec 2026). When a plan changes, **update the plan first**, before any other work ("the order is important").
-  Don't start checks or builds until he says so ("i never said start it"). Choosing a new screen layout: show three layouts as
+  Don't start checks until he says so ("i never said start it"). **Ready 2 Deploy is his approval and the word to build**
+  (8 Dec 2026: "Ready 2 Deploy means I approved it once, so I don't see the reason to approve it again"): build it, push it to
+  GitHub and get the tests green, into the open version, without asking again. A plan that is not Ready 2 Deploy is not built. Choosing a new screen layout: show three layouts as
   pictures, he scores each 0 (unusable) to 15 (perfect); a layout with 0–4 is replaced by a new one; none above 5 → three new ones.
 - **Bugs and urgent fixes (decided 2026-11-25):** the maintainer alone decides bug or hiccup (he sets the label) and whether a bug is
   serious. Security holes are most likely serious; lost data is the user's responsibility (wiki Backup); "doesn't start" → FAQ first.

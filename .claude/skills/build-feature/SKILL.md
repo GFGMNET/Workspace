@@ -6,7 +6,8 @@ description: Use when building a feature (or an upgrade of one) whose plan in do
 # Build a feature from its plan
 
 Only build what a plan in `docs/plans/<NAME>.md` describes, and only when it is **Ready 2 Deploy** (approved by the
-maintainer). The plan's point 8 (detail workflow) is the list of steps. If a step can't be done as planned: **stop and ask**
+maintainer). **Ready 2 Deploy is also the word to start** (maintainer, 8 Dec 2026: he approved it once and does not approve it
+again): build it, push it and get the tests green, into the open version — don't ask whether to start. The plan's point 8 (detail workflow) is the list of steps. If a step can't be done as planned: **stop and ask**
 the maintainer in plain words — no new design of your own.
 
 ## Before you start
