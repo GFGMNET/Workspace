@@ -17,10 +17,13 @@ Not decided (maintainer, 8 Dec 2026: "for the version i am currently not sure. i
 | 1 | Several people work in the same project at the same time, on different files | **not checked yet** |
 | 2 | Several people work on the same file at the same time, and both people's changes are kept | **not checked yet** |
 | 3 | It works with any way of sharing the folder (network drive, DAV, OneDrive, whatever the user wants) | **not checked yet** |
+| 4 | Nothing is ever lost: where the app can't put two changes together by itself, both are kept | **not checked yet** |
 
-Checked: 0 · OK: 0 · Failed: 0 · Unchecked: 3
+Checked: 0 · OK: 0 · Failed: 0 · Unchecked: 4
 
-- No check is written and none was started. Which checks to run is open point 3.
+- No check is written and none was started. It starts when the maintainer says so.
+- The check will be: two apps on one shared folder on the same test machine (Windows and Linux) — different files; the same file with changes in different places; the same file with changes in the same place; a file that is not text.
+- A real network drive, DAV or OneDrive can't be checked on GitHub. Only the maintainer or his testers can try that.
 
 ## 4) Description
 
@@ -32,6 +35,13 @@ The maintainer, 8 Dec 2026, after showing the beta to his users (about 45):
 - Asked whether they mean several people in one project on different files, or typing in the same file together: "actually they mean both".
 - How the folder is shared "is not important as this should be variable, so every user can share this over network drive, dav, onedrive or whatever he/she wants".
 - "The goal is that multiple users can work together": on the same file, both changes are updated; or on different files in the same project.
+
+How Claude understood the goal (told to the maintainer on 8 Dec 2026):
+
+1. Everyone keeps their own app. The project lies in a folder that is shared any way the user likes.
+2. Several people work in the same project at the same time. Each sees the others' changes as soon as the sharing has brought them.
+3. Two people change the same file: both people's changes end up in the file.
+4. Nobody's work is ever overwritten or lost. Where the app can't put two changes together by itself (the same line of a text, a picture), both are kept.
 
 How it is today (read from the code and the wiki FAQ, not tried):
 
@@ -46,11 +56,7 @@ How it is today (read from the code and the wiki FAQ, not tried):
 
 ## 5) Open points, only about this feature
 
-1. **When does a person see the other's change?** With sharing over any folder, a change arrives when the sharing tool has brought the file — seconds or minutes later, not letter by letter while the other types. Is that what is meant?
-2. **Two changes that the app can't put together** — both people changed the same line of a text, or the same picture or other file that is not text. What should happen then?
-3. **Checks (proposal, nothing started):**
-   - a) Two apps on one shared folder on the same test machine (Windows and Linux): different files, and the same file — both changes are there afterwards.
-   - b) A real network drive, DAV or OneDrive can't be checked on GitHub — only you or your testers can try that.
+None.
 
 ## 6) Decisions, only about this feature
 
@@ -63,13 +69,13 @@ How it is today (read from the code and the wiki FAQ, not tried):
 ## 7) Risks
 
 - **The sharing tool is not in the app's hands.** Network drives, DAV and OneDrive bring changes late, each in its own way, and some make conflict copies. The app can't control that, and it can't be tried with every tool.
-- **Changes that can't be put together** (open point 2) will happen; whatever is decided there must never lose anything silently.
+- **Changes that can't be put together** will happen (the same line, a picture). Both are kept then (function 4); a person has to look at them afterwards.
 - **Never tried on shared drives.** Whether the app notices changes that arrive over OneDrive or a network drive is not known.
 - **Secrets and settings stay shared** in a shared `data` folder, as the FAQ says today (decision 2).
 - **The look is fixed.** Anything new on a screen (for example who else is in a file) needs pictures you approve first.
 
 ## 8) Detail workflow
 
-Not written yet. The steps depend on the answers to part 5.
+Not written yet. It is written after the checks, because they show how it can be built.
 
-By the plan rules: your answers → the plan is updated → checks, when you say so → results into part 3 → you approve (Ready 2 Deploy) → build.
+By the plan rules: checks, when the maintainer says so → results into part 3 → the steps are written here → he approves (Ready 2 Deploy) → build.
