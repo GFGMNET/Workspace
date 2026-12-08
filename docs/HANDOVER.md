@@ -73,11 +73,24 @@ under "Rules". 1.0.3 is out (8 Dec 2026, fast track); the open version is **1.0.
 
 **1.0.3 is out since 8 Dec 2026** (fast track, see the row "Latest release"). Its wiki pages are in `docs/wiki/`, the README is the one of 1.0.3.
 One step of the Editor plan is still open (the unused VS Code part inside the program, see the row "Editor") — ask him
-whether it goes into 1.0.3 or later. The next open version for new requests is **1.0.4**. When the maintainer asks for something:
+when it comes out. The open version for new requests is **1.0.4**.
 
-1. **A new feature or an upgrade** → skill `write-plan` (functions from him, open points as questions, checks) → he approves
-   (*Ready 2 Deploy*) → skill `build-feature` → it goes into the open version (1.0.4), which is open for 5 workdays (until the end of 14 Dec 2026) or until he says "close 1.0.4"
-   → complete beta → 5 test days → release (rules in `CLAUDE.md`; skill `release`).
+**How it goes from now on (the maintainer's rules of 8 Dec 2026 — all in `CLAUDE.md`):**
+
+| Step | What happens | Who says go |
+|---|---|---|
+| A feature is asked for | skill `write-plan`. He describes the workflow and how it feels for the user; how it is built is your job and is not asked back. Open points are only questions he must answer so that you can build | he asks |
+| Risks | he rates each one himself (1 major, 2 normal, 3 minor). A major risk = no release: avoid it where possible, or solve it | he rates |
+| Checks | written and run only at his word ("run the checks") | he says so |
+| **Ready 2 Deploy** | his approval **and the word to build**: build it (skill `build-feature`), push it, get the tests green — don't ask again | he says it once |
+| The open version | open for **5 workdays** (Mon–Fri) from its first feature, then closed by itself; he can close it earlier | the calendar, or he |
+| A closed version | gets nothing new — only security patches and fixes for bugs of its test days | — |
+| Complete beta → 5 test days → release | as before (release rule); the release needs his OK | he gives the OK |
+| **Fast track** | only at his word: the test period is skipped. Answer first with: which date and time? · the changes in short · the risks of every feature in it. A fast-track feature with no version planned = a four-number version on top of the latest release | he asks for it |
+
+When the maintainer asks for something:
+
+1. **A new feature or an upgrade** → the table above.
 2. **A bug** (he sets the label `bug`) → fix it in the next version; a serious one or a security hole → urgent fix version
    with four numbers (1.0.1.1) as soon as possible.
 3. **A pull request from someone else** → skill `check-pull-request`; only he merges.
