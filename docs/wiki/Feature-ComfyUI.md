@@ -48,7 +48,7 @@ Every setting can also be set **for one project only**, under the feature key in
 | `icon` | Tab icon: book, lightbulb, image, folder, puzzle, plug, chat, kanban, calendar, users, map, diagram, contact, server, table, list, cards, file, terminal, issue, github, audio, key, layers | by layout |
 | `aliases` | Other keys in project.yaml that mean this feature | none |
 | `url` | The address of ComfyUI, e.g. `http://127.0.0.1:8188` | **required** |
-| `folder` | Folder inside the project for the workflows (and the results, when there is no Gallery) | `comfyui` |
+| `folder` | Folder inside the project for the workflows (and the results, when there is no Gallery). Since 1.0.3: when the **project** names a folder (`comfyui:` → `folder: Media` in `project.yaml`), the results are saved in that folder | `comfyui` |
 
 ## Using it
 
@@ -63,6 +63,7 @@ Every setting can also be set **for one project only**, under the feature key in
 projects/<project>/comfyui/workflows/   the workflows (+ labels.json)
 projects/<project>/gallery/KI_Pictures/ the results, when the project has a Gallery
 projects/<project>/comfyui/results/     the results otherwise
+projects/<project>/<folder>/            the results, when project.yaml names a folder for ComfyUI (since 1.0.3)
 ```
 
 See also: [[Features]] · [[Gallery|Feature-Gallery]]

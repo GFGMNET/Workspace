@@ -78,7 +78,7 @@ reports_to: alex
 | `text` | one line | default |
 | `longtext` | several lines | not shown in tables |
 | `number` | number | stored as a number |
-| `date` / `datetime` | date picker | `2026-11-20`; used by calendar, overview *coming up* |
+| `date` / `datetime` | date picker | `2026-11-20`; used by calendar and the dashboard block *Coming up* |
 | `select` | drop-down | needs `options: [a, b, c]` |
 | `bool` | tick box | shown as ✓ |
 | `url` / `email` | link | clickable |

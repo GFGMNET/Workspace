@@ -50,8 +50,6 @@ See [[Moving to 1.0|Moving-to-1.0]].
 | Port | `PORT` environment variable, or start with a port number (`Workspace.exe 4322`) | 4321 |
 | Data folder | `WORKSPACE_DIR` | `data/` |
 | Claude CLI command | `CLAUDE_COMMAND` | `claude` |
-| VS Code command | `VSCODE_COMMAND` | `code` |
-| In-app VS Code | `data/settings.yaml` → `ide:` (keep the values in quotes) | `code serve-web` on port 8740 |
 | GitHub token (private repositories) | `data/settings.yaml` → `github: token: ${secret:github-token}` | none |
 | Tray, reminders, start with Windows | tray icon menu (desktop app), stored in `data/.desktop.json` | tray and reminders on, autostart off |
 | Update check | `data/settings.yaml` → `updates: check:` / `repo:` | weekly, GFGMNET/Workspace |

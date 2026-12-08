@@ -1,8 +1,11 @@
 # Dashboard
 
-Every project has its own dashboard at the top of its **Overview** tab. A dashboard is made of blocks. Each block shows one
-part of the project — for example the open issues, the tasks of one person, the pages with a tag — as a **number** or as a
-**list**.
+Every project has its own dashboard on its **Overview** tab. A dashboard is made of blocks. A block shows one part of the
+project — for example the open issues, the tasks of one person, the pages with a tag — as a **number** or as a **list**.
+Or it is one of the four ready-made blocks: **Tiles**, **Coming up**, **Open tasks**, **Recently changed**.
+
+**Since 1.0.3 the Overview shows only your dashboard.** The tiles and the three lists that were always below it are now
+blocks you add yourself — see *The four ready-made blocks*.
 
 ## What you need
 
@@ -16,10 +19,12 @@ Nothing. New and existing projects start with an empty dashboard.
 
    | Field | What to choose |
    |---|---|
-   | **What** | a feature of the project, e.g. *Tasks*, *Issues*, *Ticket*, *Wiki* |
+   | **What** | one of the four ready-made blocks (*Tiles*, *Coming up*, *Open tasks*, *Recently changed*), or a feature of the project, e.g. *Tasks*, *Issues*, *Ticket*, *Wiki* |
    | **Show as** | **Number** (how many there are) or **List** (the entries, each one is a link) |
    | **Filter** | optional — see *Filters* below |
    | **How many (lists)** | how many entries a list shows (1–50, default 5) |
+
+   The last three fields are only there for a feature. A ready-made block has no settings.
 
 4. Arrange the blocks:
    - **Move:** drag a block onto another one.
@@ -28,6 +33,21 @@ Nothing. New and existing projects start with an empty dashboard.
 5. Click **Save**. **Cancel** throws away the changes.
 
 Click a number to open that feature's tab; click an entry in a list to open it.
+
+## The four ready-made blocks
+
+| Block | What it shows |
+|---|---|
+| **Tiles** | one small box per feature of the project with its count; a click opens the tab |
+| **Coming up** | the dates of the next 30 days, from calendar events and date fields like "due"; overdue tasks in red |
+| **Open tasks** | the cards of a Kanban board that are not in the last column, with status and owner |
+| **Recently changed** | the 12 entries that were changed last |
+
+They look and work as they did on the Overview before 1.0.3. You add, move, resize and remove them like every block.
+If a list is longer than its block, scroll inside the block or make the block bigger.
+
+To get the Overview of before 1.0.3 back: **Edit** → **Add block** four times (Tiles, Coming up, Open tasks, Recently
+changed) → **Save**.
 
 ## Filters
 
@@ -63,6 +83,12 @@ dashboard:
     y: 0
     w: 2
     h: 2
+  - what: overview      # a ready-made block
+    show: upcoming      # tiles | upcoming | open | recent
+    x: 0
+    y: 1
+    w: 2
+    h: 3
 ```
 
 ## Good to know

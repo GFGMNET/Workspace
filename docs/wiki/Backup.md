@@ -17,7 +17,7 @@ data/
   .desktop.json    tray / reminders / autostart      ← optional
   .window.json     window size                       ← not needed
   .app/            left over from 0.x                ← see below (only if you came from 0.x)
-  .ide-token       VS Code's login token             ← not needed
+  .ide-token       login token of the old VS Code tab (until 1.0.2) ← not needed
 ```
 
 The program folder itself (`Workspace.exe`, `app/`, `.update/`) is **not** needed — download it again.

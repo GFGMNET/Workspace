@@ -1,6 +1,6 @@
 # Plan: A .gitignore in every new project
 
-**Ready 2 Deploy** (approved by the maintainer on 7 Dec 2026: "`.gitignore` is ready 2 deploy so include it please") · built on 7 Dec 2026 for 1.0.3, not released yet — from the vote idea #124.
+**Ready 2 Deploy** (approved by the maintainer on 7 Dec 2026: "`.gitignore` is ready 2 deploy so include it please") · built on 7 Dec 2026 · **Released in 1.0.3** (8 Dec 2026) — from the vote idea #124.
 
 ## 1) Name
 

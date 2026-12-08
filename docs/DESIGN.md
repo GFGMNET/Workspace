@@ -633,7 +633,7 @@ CLAUDE.md (8-part plan → checks in `plans/checks/` → *Ready 2 Deploy* → ne
 | 1.0 ✅ | Ticket tab (GLPI 11), VS Code opens by itself, own signing certificate | [TICKETSYSTEM](plans/TICKETSYSTEM.md), [VSCODE](plans/VSCODE.md), [SIGNING](plans/SIGNING.md) | #59, #105, #49 |
 | 1.0.1 ✅ | Built-in features, Version Control, ComfyUI, Forgejo, text layouts, MCPs (6), LM Studio, Help, Dashboard | [plans/](plans/) | #60, #93–#96, #100, #109–#116 |
 | 1.0.2 ✅ | MCPs from YAML files, Higgsfield, Skills folder, "Download default" | [MCP-YAML](plans/MCP-YAML.md), [HIGGSFIELD](plans/HIGGSFIELD.md), [SKILLS-FOLDER](plans/SKILLS-FOLDER.md), [DOWNLOAD-DEFAULT](plans/DOWNLOAD-DEFAULT.md) | #128–#130 |
-| 1.0.3 (built, in its test days) | Dashboard: the old Overview parts as blocks, Folders, .gitignore in every new project, Editor (replaces the VS Code tab; #62 closed with it) | [DASHBOARD-OVERVIEW-BLOCKS](plans/DASHBOARD-OVERVIEW-BLOCKS.md), [FOLDERS](plans/FOLDERS.md), [GITIGNORE](plans/GITIGNORE.md), [EDITOR](plans/EDITOR.md) | #124 |
+| 1.0.3 (released 8 Dec 2026) | Dashboard: the old Overview parts as blocks, Folders, .gitignore in every new project, Editor (replaces the VS Code tab; #62 closed with it) | [DASHBOARD-OVERVIEW-BLOCKS](plans/DASHBOARD-OVERVIEW-BLOCKS.md), [FOLDERS](plans/FOLDERS.md), [GITIGNORE](plans/GITIGNORE.md), [EDITOR](plans/EDITOR.md) | #124 |
 | later | Version Control: write and push (an upgrade, own plan) | | |
 | — | macOS app | ❌ not planned (2026-11-18) | #56 |
 | — | Feature requests from users | paused for a review (2026-11-23) | |

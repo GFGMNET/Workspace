@@ -59,6 +59,16 @@ mcp:
 Only the MCPs you name are used in that project. The chat then can use these programs, and what Claude makes with them
 is saved in the project, in the folder named after the MCP (`blender/`, `godot/`, …).
 
+Since 1.0.3 the project can name another folder for an MCP, for example the one of the Gallery:
+
+```yaml
+mcp:
+  - name: higgsfield
+    folder: Media
+```
+
+See *Folders* on the page [[Projects]].
+
 To switch one off in a project, delete its card in the MCP tab.
 
 ## Add a new MCP

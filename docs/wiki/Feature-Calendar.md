@@ -78,7 +78,7 @@ location: Office
 | `text` | one line | default |
 | `longtext` | several lines | not shown in tables |
 | `number` | number | stored as a number |
-| `date` / `datetime` | date picker | `2026-11-20`; used by calendar, overview *coming up* |
+| `date` / `datetime` | date picker | `2026-11-20`; used by calendar and the dashboard block *Coming up* |
 | `select` | drop-down | needs `options: [a, b, c]` |
 | `bool` | tick box | shown as ✓ |
 | `url` / `email` | link | clickable |
@@ -98,6 +98,6 @@ projects/<project>/calendar/
 
 ## Tips
 
-- Any records feature with a `date` field also feeds the Overview's *coming up* list.
+- Any records feature with a `date` field also feeds the block *Coming up* of the project's [[Dashboard]] (add the block there).
 
 See also: [[Features]] · [[Building Blocks|Building-Blocks]] · [[Projects]]

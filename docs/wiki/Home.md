@@ -1,6 +1,6 @@
 # Workspace
 
-One workspace for very different projects. A project's `project.yaml` says **which features** it has, and `features/*.yaml` says **what they mean**. There is no database: everything is plain files. It works with **Claude CLI** and **VS Code**.
+One workspace for very different projects. A project's `project.yaml` says **which features** it has, and `features/*.yaml` says **what they mean**. There is no database: everything is plain files. It works with **Claude CLI** and has its own **editor** for every file of a project.
 
 ![Workspace home](https://raw.githubusercontent.com/GFGMNET/Workspace/main/docs/screenshots/home.png)
 
@@ -35,7 +35,7 @@ How Claude uses other programs. Every MCP page starts with **what you need** for
 - [[Dashboard]]: your own blocks on each project's Overview
 - [[Building Blocks|Building-Blocks]]: pages, tables, Kanban, calendar, org chart, map, diagrams, scripts, chat …
 - [[Claude]]: chat, skills, workspace MCP server
-- [[VS Code and Explorer|VS-Code-and-Explorer]] · [[Desktop App|Desktop-App]]: its own window, tray, reminders, start with Windows
+- [[Editor and Explorer|Editor]] · [[Desktop App|Desktop-App]]: its own window, tray, reminders, start with Windows
 - [[Secrets]]: API keys and passwords, kept encrypted
 - [[Security]] · [[Signing certificate|Signing-certificate]]: what protects you, how to trust the program
 - [[Data and Updates|Data-and-Updates]]: where your data lives, how to update

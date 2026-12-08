@@ -24,7 +24,7 @@ Download the zip for your system from the [latest release](https://github.com/GF
 
 ## Upcoming changes
 
-**1.0.3** (in testing since 7 Dec 2026, beta 0.9.4.2; planned for 12 Dec 2026 if no bug is reported): the Overview shows only your dashboard — the tiles, *Coming up*, *Open tasks* and *Recently changed* become blocks you add yourself; `project.yaml` says where a feature or an MCP saves (`folder:`), and Files and Scripts use the project's own folder; every new project gets a `.gitignore`; the VS Code tab is replaced by the Editor (the switch Project / Files). Ideas you can vote for: [Vote for features](https://github.com/GFGMNET/Workspace/wiki/Vote-for-features). What came with each version: [releases](https://github.com/GFGMNET/Workspace/releases).
+**Planned** (no version and no date yet): working together — several people in the same project, and in the same file, at the same time. Ideas you can vote for: [Vote for features](https://github.com/GFGMNET/Workspace/wiki/Vote-for-features). What came with each version: [releases](https://github.com/GFGMNET/Workspace/releases).
 
 ## How it works
 
@@ -51,7 +51,7 @@ Each feature key becomes a tab on the project page. The content lives in the pro
 
 **Building blocks:** pages · cards · list · journal · book · sticky notes · board · blog · picture and video grid · files · scripts (code editor) · table · kanban · calendar · org chart · offline map (your own image with pins) · Mermaid diagrams · chat with Claude CLI or LM Studio · ComfyUI · Version Control (Git, SVN).
 
-Every project also has an **Overview** (with its own dashboard), an **Explorer** with all its files, and the full **VS Code** in a tab. The gear icon (**Manage**) holds the project folder (copy path, Claude CLI command, open in the installed VS Code), rename, features, templates, archive and delete. Tabs that don't fit go into **More**. A project can live in an existing folder (`location:`), so the workspace can even manage itself: see the example *Workspace (development)*.
+Every project also has an **Overview** (with its own dashboard), an **Explorer** with all its files, and an **editor** for every file of the project (the switch **Project / Files**: two files side by side, maximize, nothing to install). The gear icon (**Manage**) holds the project folder (copy path, Claude CLI command), rename, features, templates, archive and delete. Tabs that don't fit go into **More**. A project can live in an existing folder (`location:`), so the workspace can even manage itself: see the example *Workspace (development)*.
 
 **Also:** projects can be renamed, archived and saved as **templates**; the home page shows what's **coming up in all projects**; API keys and passwords are kept as encrypted **secrets** (`${secret:name}` in YAML); the desktop app has a **tray icon, reminders** and can start with the computer.
 
@@ -88,6 +88,6 @@ Every project also has an **Overview** (with its own dashboard), an **Explorer**
 - Security, reporting a vulnerability: [SECURITY.md](SECURITY.md) · [Code signing policy](CODE-SIGNING-POLICY.md)
 - Bugs: first [Known bugs](https://github.com/GFGMNET/Workspace/wiki/Known-bugs) / [Known hiccups](https://github.com/GFGMNET/Workspace/wiki/Known-hiccups), then [Issues](https://github.com/GFGMNET/Workspace/issues) · Ideas: **[vote for features](https://github.com/GFGMNET/Workspace/wiki/Vote-for-features)** (👍 / 👎) or the form [New idea](https://github.com/GFGMNET/Workspace/issues/new?template=new-idea.yml) · Security problems: privately (Security tab → Report a vulnerability) · [Known security issues](https://github.com/GFGMNET/Workspace/wiki/Known-security-issues)
 - Tests: `npm test` (unit checks), `npm run test:contract` (API contract, run against the Rust version), `npm run test:yaml`
-- Settings (environment variables): `PORT` (default 4321), `CLAUDE_COMMAND` (default `claude`), `VSCODE_COMMAND`
+- Settings (environment variables): `PORT` (default 4321), `CLAUDE_COMMAND` (default `claude`)
 
-Bundled for offline use: Mermaid (MIT) for diagrams and highlight.js (BSD-3-Clause) for syntax colours in `app/public/vendor/`.
+Bundled for offline use: Mermaid (MIT) for diagrams, highlight.js (BSD-3-Clause) for syntax colours and Monaco (MIT) for the editor in `app/public/vendor/`.

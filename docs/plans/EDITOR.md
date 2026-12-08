@@ -1,6 +1,6 @@
 # Plan: Editor (Monaco replaces VS Code)
 
-**Ready 2 Deploy** (the maintainer, 7 Dec 2026: "if no checks break for the editor it will be ready2deploy" — the check passed on 7 Dec 2026, see part 3) · built on 7 Dec 2026 for 1.0.3, not released yet. One step is still open: the VS Code part inside the program (not visible to the user) is not taken out yet — part 8, step 3.
+**Ready 2 Deploy** (the maintainer, 7 Dec 2026: "if no checks break for the editor it will be ready2deploy" — the check passed on 7 Dec 2026, see part 3) · built on 7 Dec 2026 · **Released in 1.0.3** (8 Dec 2026). One step is still open: the VS Code part inside the program (not visible to the user) is not taken out yet — part 8, step 3.
 
 ## 1) Name
 

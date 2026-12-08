@@ -37,6 +37,6 @@ github:
 
 - Stored in `data/.secrets.json`, encrypted (AES-256-GCM).
 - The key is protected for your user: on **Windows** by Windows itself, on **Linux** by the system's key store (Secret Service / keyring). A copied `data` folder doesn't reveal the values. On another computer or user they can't be read: remove them and enter them again (see [[Backup]]).
-- The Explorer, VS Code tab and the workspace MCP server can't open `.secrets.json`.
+- The Explorer, the Editor and the workspace MCP server can't open `.secrets.json`.
 
 See also: [[MCP|Feature-MCP]], [[Claude]].

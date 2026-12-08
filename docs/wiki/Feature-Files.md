@@ -1,6 +1,7 @@
 # Files
 
-Any documents — PDF, Office files, archives — in folders, with upload, download and delete.
+Any documents — PDF, Office files, archives — in folders, with upload, download and delete. Since 1.0.3 the Files tab shows
+the **project's own folder** (everything in the project), not a folder `files/` inside it.
 
 ## What you need
 
@@ -20,6 +21,15 @@ files:
   - Manuals
 ```
 
+To keep the files in a folder of their own instead of the project's folder, name it:
+
+```yaml
+files:
+  folder: Papers
+```
+
+See *Folders* on the page [[Projects]].
+
 Or click **+ Feature** in the project's tab row.
 
 ## The definition
@@ -29,6 +39,9 @@ This is the starter definition. Change it under **Features** in the app, or in t
 ```yaml
 # Any documents (PDF, Office, ...) in folders.
 name: Files
+version: 2
+# the project's own folder (since 1.0.3); a project can name another one with folder: in project.yaml
+folder: .
 icon: folder
 stores: files
 layout: files
@@ -43,7 +56,7 @@ Every setting can also be set **for one project only**, under the feature key in
 |---|---|---|
 | `name` | Name shown on the tab | from the key |
 | `icon` | Tab icon: book, lightbulb, image, folder, puzzle, plug, chat, kanban, calendar, users, map, diagram, contact, server, table, list, cards, file, terminal, issue | by layout |
-| `folder` | Folder inside the project where the content goes | the key |
+| `folder` | Folder inside the project where the content goes; `.` is the project's own folder | `.` |
 | `search` | Show the search box | false |
 | `new_item` | Label of the **+ New** button | Folder |
 | `aliases` | Other keys in project.yaml that mean this feature | none |

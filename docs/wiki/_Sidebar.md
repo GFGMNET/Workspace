@@ -57,7 +57,7 @@
 - [[Building Blocks|Building-Blocks]]
 - [[Help inside the app|Help]]
 - [[Claude]]
-- [[VS Code and Explorer|VS-Code-and-Explorer]]
+- [[Editor and Explorer|Editor]]
 - [[Desktop App|Desktop-App]]
 - [[Secrets]]
 - [[Security]]

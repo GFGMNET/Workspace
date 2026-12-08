@@ -15,7 +15,7 @@ A feature is a combination of **what it stores** and **how it looks**. Everythin
 | **blog** | markdown | `.md` with `date:` | Pages one after another, newest first — [[Blog|Layout-Blog]] |
 | **grid** | images | `<folder>/<album>/*.jpg…` (also videos and audio) | Albums with covers, sort by date/name/size, group by album/month/year, photo dates from EXIF, lightbox |
 | **files** | files | any files | Folders, upload, download |
-| **code** | files | any text files | Explorer with code editor (syntax colours), script templates, Open in VS Code |
+| **code** | files | any text files | Explorer with code editor (syntax colours), script templates |
 | **table** | records | `<folder>/<item>.yaml` | Sortable, filterable table |
 | **kanban** | records | `.yaml` | Columns, drag cards between them |
 | **calendar** | records | `.yaml` | Month view, multi-day events, coming up |

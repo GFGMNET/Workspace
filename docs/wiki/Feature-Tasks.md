@@ -1,6 +1,6 @@
 # Tasks
 
-A Kanban board: cards in columns, dragged from *To do* to *Done*. Open tasks with a due date appear on the project **Overview** (overdue ones in red).
+A Kanban board: cards in columns, dragged from *To do* to *Done*. Open tasks and tasks with a due date appear in the blocks *Open tasks* and *Coming up* of the project's [[Dashboard]] (overdue ones in red), when you add these blocks.
 
 ## What you need
 
@@ -87,7 +87,7 @@ related: [devices/router]
 | `text` | one line | default |
 | `longtext` | several lines | not shown in tables |
 | `number` | number | stored as a number |
-| `date` / `datetime` | date picker | `2026-11-20`; used by calendar, overview *coming up* |
+| `date` / `datetime` | date picker | `2026-11-20`; used by calendar and the dashboard block *Coming up* |
 | `select` | drop-down | needs `options: [a, b, c]` |
 | `bool` | tick box | shown as ✓ |
 | `url` / `email` | link | clickable |

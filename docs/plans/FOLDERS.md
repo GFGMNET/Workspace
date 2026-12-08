@@ -1,6 +1,6 @@
 # Plan: Folders: the project says where a feature saves
 
-**Ready 2 Deploy** (approved by the maintainer on 7 Dec 2026: "Plan: folder is ready2deploy") · built on 7 Dec 2026 for 1.0.3, not released yet.
+**Ready 2 Deploy** (approved by the maintainer on 7 Dec 2026: "Plan: folder is ready2deploy") · built on 7 Dec 2026 · **Released in 1.0.3** (8 Dec 2026).
 
 ## 1) Name
 

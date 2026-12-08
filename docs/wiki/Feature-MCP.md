@@ -80,7 +80,8 @@ A connection without command/url takes its information from the file with its na
 and is shown as **from the MCP folder**. If there is no such file, it is shown as **not set up yet** and left out of `.mcp.json`.
 What a connection says itself always counts: the file is only used when the connection has no command and no url.
 
-What Claude makes with an MCP from the folder is saved in the project folder named after it (`blender/`, …).
+What Claude makes with an MCP from the folder is saved in the project folder named after it (`blender/`, …) — or, since
+1.0.3, in the folder you name with `folder:` under its entry in `project.yaml` (see *Folders* on the page [[Projects]]).
 
 ## Download default
 
