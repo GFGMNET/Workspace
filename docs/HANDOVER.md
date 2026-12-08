@@ -76,7 +76,7 @@ One step of the Editor plan is still open (the unused VS Code part inside the pr
 whether it goes into 1.0.3 or later. The next open version for new requests is **1.0.4**. When the maintainer asks for something:
 
 1. **A new feature or an upgrade** → skill `write-plan` (functions from him, open points as questions, checks) → he approves
-   (*Ready 2 Deploy*) → skill `build-feature` → it goes into the open version (1.0.4) until he says "close 1.0.4"
+   (*Ready 2 Deploy*) → skill `build-feature` → it goes into the open version (1.0.4), which is open for 5 workdays (until the end of 14 Dec 2026) or until he says "close 1.0.4"
    → complete beta → 5 test days → release (rules in `CLAUDE.md`; skill `release`).
 2. **A bug** (he sets the label `bug`) → fix it in the next version; a serious one or a security hole → urgent fix version
    with four numbers (1.0.1.1) as soon as possible.
