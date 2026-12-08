@@ -93,7 +93,7 @@ Each risk with what takes it down — expected, proven only when the check has r
 | 2 | Two changes can't be put together (the same line, a picture) | Both are kept (function 4) | **1 major** |
 | 3 | The app does not notice changes that arrive over a shared drive | The app does not rely on being told: it looks at the file when it is opened and when it is saved | **1 major** |
 | 4 | The sharing tool makes its own conflict copy when two PCs save in the same seconds | Can't be switched off from the app. Nothing is lost: the copy is an extra file | **1 major** |
-| 6 | People with different versions of the app on the same data folder | The older app says so and asks for the update (function 6) | |
+| 6 | People with different versions of the app on the same data folder | The older app says so and asks for the update (function 6) | **3 minor** |
 | 7 | Real network drives, DAV and OneDrive can't be checked on GitHub | The check runs with two apps on one folder; the real drives are tried by the maintainer and his testers in the test days of the version | |
 | 8 | The look of the app is fixed | Nothing new on a screen without a picture he approved | |
 
