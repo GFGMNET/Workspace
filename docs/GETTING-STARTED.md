@@ -57,6 +57,61 @@ chat:
   permissions: ask  # settings just for this project
 ```
 
+### Where a project keeps its things: the folders
+
+A project is one folder, `data/projects/<your project>/`. When the project is created, every feature that saves files gets
+a folder in it. You don't have to make these folders yourself.
+
+**Example 1 — nothing set (the default).** Every feature gets a folder with its own name:
+
+```yaml
+name: Blueprints
+wiki:
+gallery:
+comfyui:
+tasks:
+files:
+```
+
+```
+data/projects/blueprints/
+  project.yaml
+  wiki/        the wiki pages
+  gallery/     the pictures
+  comfyui/     the ComfyUI workflows (the pictures it makes go into the gallery)
+  tasks/       one file per task
+```
+
+**Files** and **Scripts** make no folder: they show the project's own folder. **Chat** uses a folder called `chats`.
+**Issues** and **Ticket** keep nothing in the project — their content lives on GitHub, Forgejo or GLPI (in 1.0.3 an empty
+folder `ticketsystem` is still made; from 1.0.4 it is not).
+
+**Example 2 — you name the folders.** Write `folder:` under a feature. Features that name the same folder share it:
+
+```yaml
+name: Blueprints
+wiki:
+  folder: docs        # the wiki pages go into docs/ instead of wiki/
+gallery:
+  folder: Media
+comfyui:
+  folder: Media       # the same folder as the gallery: one place for all pictures
+tasks:
+files:
+```
+
+```
+data/projects/blueprints/
+  project.yaml
+  docs/        the wiki pages
+  Media/       the gallery's pictures, and ComfyUI's
+  tasks/       one file per task (no folder: named, so the default)
+```
+
+Good to know: when you add or change `folder:` later, the app moves nothing — move the files that are already there
+yourself. Write a folder's name the same way everywhere (`Media` and `media` are one folder on Windows, two on Linux).
+More: wiki [Projects](https://github.com/GFGMNET/Workspace/wiki/Projects).
+
 **`data/features/<name>.yaml`** says *what* a feature is, once for all projects:
 
 ```yaml
