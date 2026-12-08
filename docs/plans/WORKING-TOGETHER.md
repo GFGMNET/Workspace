@@ -27,7 +27,7 @@ Checked: 0 · OK: 0 · Failed: 0 · Unchecked: 6
 - The check will be: two apps on one shared folder on the same test machine (Windows and Linux) — different files; the same file with changes in different places; the same file with changes in the same place; a file that is not text.
 - For function 5: the app starts with a data folder named in the YAML file, without the file, and with a folder that does not exist; the program folder copied to another place still finds the same data folder; the file is still there after an update.
 - For function 6: an older and a newer app on one data folder.
-- A real network drive, DAV or OneDrive can't be checked on GitHub. Only the maintainer or his testers can try that.
+- Real network drives, DAV or OneDrive are not needed for the check: "it can be tested with a local copy, just try to edit in 2 sessions" (maintainer, 8 Dec 2026).
 
 ## 4) Description
 
@@ -94,10 +94,9 @@ Each risk with what takes it down — expected, proven only when the check has r
 | 3 | The app does not notice changes that arrive over a shared drive | The app does not rely on being told: it looks at the file when it is opened and when it is saved | **1 major** |
 | 4 | The sharing tool makes its own conflict copy when two PCs save in the same seconds | Can't be switched off from the app. Nothing is lost: the copy is an extra file | **1 major** |
 | 6 | People with different versions of the app on the same data folder | The older app says so and asks for the update (function 6) | **3 minor** |
-| 7 | Real network drives, DAV and OneDrive can't be checked on GitHub | The check runs with two apps on one folder; the real drives are tried by the maintainer and his testers in the test days of the version | |
 | 8 | The look of the app is fixed | Nothing new on a screen without a picture he approved | |
 
-Risk 5 (secrets and settings in a shared data folder) was taken out on the maintainer's word (decision 2); the numbers of the other risks stay as they were. Found by Claude on 8 Dec 2026 while going through the risks: risk 6.
+Risk 5 (secrets and settings in a shared data folder) was taken out on the maintainer's word (decision 2); the numbers of the other risks stay as they were. Risk 7 (real shared drives can't be checked on GitHub) was taken out too: not a risk — it is tested with a local copy and two sessions (maintainer, 8 Dec 2026). Found by Claude on 8 Dec 2026 while going through the risks: risk 6.
 
 ## 8) Detail workflow
 
