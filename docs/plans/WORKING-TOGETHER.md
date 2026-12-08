@@ -1,6 +1,6 @@
 # Plan: Working together on the same project
 
-**Draft** (8 Dec 2026) — not approved, nothing checked, nothing built. Comes from the vote idea #122 and the maintainer's meeting of 8 Dec 2026.
+**Draft** (8 Dec 2026) — not approved, nothing checked, nothing built. **Four risks are rated major by the maintainer: as long as they are, this feature goes into no release.** Comes from the vote idea #122 and the maintainer's meeting of 8 Dec 2026.
 
 ## 1) Name
 
@@ -81,7 +81,7 @@ None.
 4. How the folder is shared is the user's choice — network drive, DAV, OneDrive or anything else. The app must not depend on one of them (maintainer, 8 Dec 2026).
 5. Two people in the same file: both changes are kept (maintainer, 8 Dec 2026: "same file both changes are update").
 6. Where the data folder is stands in a YAML file; the default stays: in the program's folder. Not the environment variable alone: "if someone copies the app to a new client he has to not forget to set the environment variable to get it working again, so that is actually bad" — "why we not use the current in-place setting in the YAML file" (maintainer, 8 Dec 2026). So the YAML file sets what `WORKSPACE_DIR` sets today.
-7. The risks should be only minor ones, and how big a risk is, he rates himself: 1 major, 2 normal, 3 minor (maintainer, 8 Dec 2026).
+7. The risks should be only minor ones, and how big a risk is, he rates himself: 1 major, 2 normal, 3 minor (maintainer, 8 Dec 2026). **A major risk means the feature does not get into any release** (maintainer, 8 Dec 2026). So this plan can't be approved while a risk is rated major; the major risks have to be solved, not described.
 8. No notifications: the app does not tell the user that someone else changed something, and does not ask him anything about it. No troubleshooting of the shared medium by the user: late changes and conflict copies of the sharing tool are the app's problem, not his (maintainer, 8 Dec 2026).
 
 ## 7) Risks

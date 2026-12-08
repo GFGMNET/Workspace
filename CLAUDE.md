@@ -141,6 +141,7 @@ gets the open points and risks, and nothing begins until they have seen them. Wh
 done as planned, stop and ask the maintainer — no new design on your own.
 A plan that is not **Ready 2 Deploy** when its version is due is skipped: it moves to a later version (decided 2026-11-19).
 Part 3 is a list, one line per function with its result — a failed check stands in that list too (2026-12-07).
+Part 7: the maintainer rates each risk himself — 1 major, 2 normal, 3 minor; never write a rating for him. A plan with a major risk gets into no release: the risk has to be solved first (2026-12-08).
 Release timing for every version: complete beta → 5 test days → release, or once 5 days later
 if a bug is reported in the test days (decided 2026-11-25; the daily "release train" of 2026-11-23 is switched off).
 The README as it should look after the next release is kept in `docs/readme-next/README.md`; the release copies it over `README.md`
