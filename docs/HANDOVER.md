@@ -1,7 +1,7 @@
 # Handover — state on 8 Dec 2026 (Berlin)
 
 For any assistant (Claude or another model) that takes over this project. Read **`CLAUDE.md` first**: it holds all
-rules and the maintainer's decisions (some of its dates are history now — see *Lines in CLAUDE.md that are history now* below). Then **[AGENT-GUIDE.md](AGENT-GUIDE.md)** (how to build, what to consider) and
+rules and the maintainer's decisions (brought up to date on 8 Dec 2026). Then **[AGENT-GUIDE.md](AGENT-GUIDE.md)** (how to build, what to consider) and
 **[LAYOUT-AND-DESIGN.md](LAYOUT-AND-DESIGN.md)** (the fixed look). This file says **where things stand** and **what comes next**.
 
 ## The maintainer
@@ -26,25 +26,12 @@ On 26 Nov 2026 Claude did some things beyond the maintainer's steps. They are li
 What was forgotten or couldn't be finished — **above all: the new 1.0.1 screens were never tested in the real app, and the Dashboard's Edit doesn't work** — plus release texts on GitHub, screenshots, help in the installed app, is in
 **[FORGOTTEN-2026-11-26.md](FORGOTTEN-2026-11-26.md)**.
 
-## Lines in CLAUDE.md that are history now — don't act on them
+## CLAUDE.md is current again (8 Dec 2026)
 
-`CLAUDE.md` was not changed after 1.0.1 (the maintainer's wish: don't update the rules). Some of its lines describe a timeline
-that is **already over**. They are history, **not tasks**:
-
-| Line in CLAUDE.md | What really happened |
-|---|---|
-| "`rust/` — version 1.0 in Rust + Tauri, **in progress** … Continue where its status table says." | Done. 1.0.0 and 1.0.1 are released; MIGRATION-RUST.md is history. |
-| "`app/` — today's version 0.x: Node.js server …, desktop app (Electron, `app/electron/`)" | The Electron app was removed (#125). `app/public` + `app/starter` are the screens and built-in features of the Rust app; `app/server.js` + `app/lib/` are only the old reference for the contract tests. |
-| "exception: beta pre-releases `v1.0.0-beta.N`" | Betas were numbered 0.9.0.N / 0.9.1.N. For the next version, ask the maintainer how betas are numbered. |
-| "only two releases — 1.0 on 27 Nov … and 1.0.1 with ALL remaining plans … Building starts on 27 Nov" | 1.0.0 **and** 1.0.1 were both released on **26 Nov 2026**, at the maintainer's request, 1.0.1 as a final release **without a beta and without test days**. |
-| "Test betas for 1.0.1 are numbered 0.9.2.N" | No 0.9.2.N beta was made. The betas of **1.0.2 are numbered 0.9.3.N** (first: 0.9.3.1, 1 Dec 2026) — chosen by Claude as the next in line (0.9.0.N, 0.9.1.N, 0.9.2.N) and told to the maintainer; he can change it for the next beta. |
-| "1.0 timing (2026-11-25): pre-flight check on 26 Nov 12:00 … CODE FREEZE … Release 27 Nov 06:00 … building 1.0.1 starts 27 Nov 07:00" | **Over. No pre-flight, no code freeze, no release on 27 Nov.** Nothing is scheduled. |
-| "#59 closes with the 1.0 release" | Closed. |
-| "Release timing: 1.0 on 27 Nov 2026; then 1.0.1 …" (plan section) | Over (see above). |
-| Section "Where the maintainer is needed" (build first, beta test, signing last, versions 0.9.0 / 0.9.1 / 1.0.0) | All done. Signing is in place since 0.9.1. |
-| "The VS Code tab works; a focused layout is a later improvement (#62)." and "VS Code (VSCODE.md) is in **1.0**" | Changed by the maintainer on 7 Dec 2026: the VS Code tab sometimes stayed black, so the **Editor** (Monaco, plan `docs/plans/EDITOR.md`) replaces it in 1.0.3. #62 is closed. |
-| "Skills from the internet … later, not planned" and "First idea: #118" | #118 was closed by the maintainer as not planned on 7 Dec 2026. The only open vote idea is #122. |
-| "MCPs (decided 2026-11-20) … switched on per project with `programs:` in `project.yaml` (not `mcp:` …)" | Changed by the maintainer on 1 Dec 2026 (plan `docs/plans/MCP-YAML.md`, 1.0.2): an MCP is a YAML file in `data/mcp/` (the ones that come with the app: `app/starter/mcp/`), and a project names it under its feature MCP (`mcp:`). `programs:` and the tick boxes are gone. Still valid: named after the program, use the existing solution if possible, the wiki article is required, results in the project folder named after the MCP. |
+Until 8 Dec 2026 `CLAUDE.md` was not changed after 1.0.1, and this place held a table of its lines that were history.
+On 8 Dec 2026 the maintainer allowed updating it ("you are allowed to update claude.md"); the old timeline lines were
+replaced by what really happened and the decisions of 1, 7 and 8 Dec were added. **Keep it current from now on** — it
+belongs to the documents that every change updates.
 
 **Still valid** for every version from now on: the release rule (complete beta → 5 test days → release, once 5 days later on a
 bug), urgent fixes with four numbers, the security gate, the plan rules, the bug/hiccup rules, the vote rules and everything

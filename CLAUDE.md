@@ -1,29 +1,36 @@
 # Working on Project Workspace (rules for Claude and other agents)
 
-Read this first (then `docs/HANDOVER.md` for the current state). The maintainer is not a developer: talk to them in plain words, short, no jargon,
+Read this first (then `docs/HANDOVER.md` for the current state). Last brought up to date: 8 Dec 2026 (the maintainer: "you are allowed to update claude.md"). The maintainer is not a developer: talk to them in plain words, short, no jargon,
 and only ask when a decision is really theirs.
 
 ## What this is
 
-A file-based project workspace (no database) with a GUI, Claude CLI integration and VS Code.
-- `app/` — today's version 0.x: Node.js server (`app/server.js`, `app/lib/`), screens (`app/public/`),
-  desktop app (Electron, `app/electron/`), starter features/examples (`app/starter/`).
-- `rust/` — version 1.0 in Rust + Tauri, **in progress**: `docs/MIGRATION-RUST.md` is the plan
-  (phases, steps, status, decisions). Continue where its status table says.
+A file-based project workspace (no database) with a GUI, Claude CLI integration and a built-in editor.
+- `rust/` — the app: Rust + Tauri (`pw-core`, `pw-server`, `pw-app`), released since 1.0.0. `docs/MIGRATION-RUST.md` is history.
+- `app/` — the app's screens (`app/public/`) and what comes with it: built-in features, MCP files, examples (`app/starter/`).
+  `app/server.js` and `app/lib/` are the old 0.x Node.js server: kept only as the reference the contract tests were
+  written against — no features go there. The Electron app is removed (#125; leftovers removed 2026-12-07).
 - `docs/` — `DESIGN.md` (how everything works), `REQUIREMENTS.md` (everything wanted, with status),
-  `GETTING-STARTED.md`, `wiki/` (published to the GitHub wiki by a workflow), `plans/` (planned features),
-  `releases/vX.Y.Z.md` (release notes).
+  `GETTING-STARTED.md`, `wiki/` (published to the GitHub wiki by a workflow), `wiki-next/` and `readme-next/` (pages of a
+  version that is not out yet), `plans/` (planned features), `releases/vX.Y.Z.md` (release notes); for assistants:
+  `HANDOVER.md`, `AGENT-GUIDE.md`, `LAYOUT-AND-DESIGN.md`, `SKILLS.md`.
 - `tests/contract/` + `tests/yaml-corpus/` — the safety net: the Rust version must pass the same tests as 0.x.
+  `tests/ui/` — screen tests in a real browser.
 
 ## Rules
 
 - **Never** touch, copy or commit a client's `data/` folder. Test data lives in temp folders.
-- **No release without the maintainer's OK** (exception: beta pre-releases `v1.0.0-beta.N` of the Rust version,
-  which installed apps never pick up). Release steps: `.claude/skills/release/SKILL.md`.
-- Every bug or improvement you find → a **GitHub issue** (labels: bug / enhancement / security; Rust work: milestone *v1.0 (Rust)*).
+- **No release without the maintainer's OK** (exception: betas — pre-releases that installed apps
+  never pick up; he asks for one in the chat when he needs something to test). Release steps: `.claude/skills/release/SKILL.md`.
+- Every bug or improvement you find → a **GitHub issue** (labels: bug / enhancement / security).
   Commits that fix one say `Closes #n`.
 - Keep **docs current** with every change: DESIGN.md, REQUIREMENTS.md, the wiki pages in `docs/wiki/`, the next release
   notes in `docs/releases/`. Plain words, short sentences.
+  **Decided 2026-12-08: documentation is always updated, with every change, without him asking** — every document the
+  change touches, for users and for assistants (HANDOVER, AGENT-GUIDE, LAYOUT-AND-DESIGN, the skills, this file). Search all
+  documents for what the change adds, changes or removes; say in the report which were updated. Every release ends with a
+  pass over every document (skill `release`). Not updated on purpose: his workflow charts, history documents, old plans
+  and old release notes.
   Release notes are detailed for users — what is new or changed and how to use it — following `docs/releases/TEMPLATE.md`
   (decided 2026-11-24); the README table stays short.
 - Run `npm test` (unit checks) before committing; contract tests: `npm run test:contract`; YAML: `npm run test:yaml`.
@@ -38,7 +45,7 @@ A file-based project workspace (no database) with a GUI, Claude CLI integration 
 
 ## Decisions already made (don't ask again)
 
-- **1.0.0 released 2026-11-26.** 0.x (Node/Electron) is deprecated: no more 0.x releases; the 1.0 code freeze is over. 1.0 = Rust + Tauri (go after the prototype, 2026-11-16).
+- **1.0.0 and 1.0.1 released 2026-11-26, 1.0.2 on 2026-12-07.** 1.0.3 is closed since 2026-12-07 and in its test days (where things stand: `docs/HANDOVER.md`). 0.x (Node/Electron) is deprecated: no more 0.x releases; the 1.0 code freeze is over. 1.0 = Rust + Tauri (go after the prototype, 2026-11-16).
 - 1.0 drops the Node.js package (start.bat/start.sh); screens stay as files on disk; no macOS and no arm64 version (dropped 2026-11-18, #56, #64); Windows 11 only — Windows 10 not supported (#73).
 - Signing: GitHub account is protected (done). Windows software is only released **signed**. SignPath Foundation declined (2026-11-19).
   **Decided 2026-11-19: own (self-made) certificate, stored in the repository (no password) — plan
@@ -48,29 +55,41 @@ A file-based project workspace (no database) with a GUI, Claude CLI integration 
   says so) — if that can't be confirmed, don't present it. Checked and not possible: Azure Trusted Signing (companies only in the EU),
   Sectigo/Comodo (no individual purchase confirmed).
 - 1.0 is called **Workspace** everywhere (window, tray, `Workspace.exe`, `workspace`, `workspace-server`, zips `workspace-v…`); decided 2026-11-18 (#77).
-- Ticketsystem = GLPI 11 only, by entity, in **1.0** (moved from 1.1 on 2026-11-19; osTicket dropped; #59 closes with the 1.0 release). Versions (Git first, then SVN; server by IP + port) in **1.0.1**. VS Code (VSCODE.md) is in **1.0** (decided 2026-11-24; it was already in the betas).
-  **Versions (decided 2026-11-25): only two releases — 1.0 on 27 Nov (the tested version) and 1.0.1 with ALL remaining plans**
-  (BUILTIN, VERSION-CONTROL, COMFYUI, FORGEJO, LAYOUTS, BLENDER, UNITY, UNREAL, LMSTUDIO, HELP, GODOT, OPENSCAD, FREECAD, DASHBOARD).
-  Building starts on 27 Nov after the 1.0 release (not earlier, his choice), several features per test round; betas in between for him
-  and his testers. **1.0.1 release rule (2026-11-25):** when everything is built, a complete 1.0.1 beta starts 5 test days; no bug
+- Ticketsystem = GLPI 11 only, by entity, in **1.0** (moved from 1.1 on 2026-11-19; osTicket dropped; #59 is closed). Versions (Git first, then SVN; server by IP + port) in **1.0.1**. VS Code (VSCODE.md) was in 1.0 to 1.0.2; the Editor replaces it in 1.0.3 (see "Editor" below).
+  **Versions (history):** 1.0 and 1.0.1 (with all plans of that time: BUILTIN, VERSION-CONTROL, COMFYUI, FORGEJO, LAYOUTS, BLENDER,
+  UNITY, UNREAL, LMSTUDIO, HELP, GODOT, OPENSCAD, FREECAD, DASHBOARD) both came out on 26 Nov 2026 at his request, 1.0.1 without a
+  beta and without test days. The rule below was not changed by that and applies to every version.
+  **Release rule (2026-11-25; written for 1.0.1, valid for every version):** when everything is built, a complete 1.0.1 beta starts 5 test days; no bug
   (label `bug`) in those 5 days → 1.0.1 is released on day 5; a bug in those 5 days → the release moves ONCE by 5 days and brings all fixes;
   bugs found in the extra days go into the next version; hiccups never delay. A new feature asked for once the complete beta is out (test days or extra days) never goes into 1.0.1 — it goes into 1.0.2 (decided 2026-11-25). **Every version after 1.0.1 works the same way** (maintainer, 2026-11-25: "as quick and secure as possible"): he asks for a feature → plan → Ready 2 Deploy → built into the next version → complete beta → only then is the release date set (day 5 of the test days, or once 5 days later) — no release dates fixed in advance. **Several features in one version (2026-11-25):** for now (B) features he asks for go into the open version until he says "close 1.0.x"; then the complete beta is built and the test days start. Long term (C) a fixed collection period after the first request closes the version by itself — he says when to switch and how many days. When he closes a version, plans that are not Ready 2 Deploy stay out, and Claude warns him which ones are not in the release. A plan he changes after Ready 2 Deploy loses that state until the new part is checked and he approves again. **Upgrades** (an existing feature gets new functions, e.g. Version Control: write and push) go the same way as a new feature, with their own short plan "<Feature>: <upgrade>" that refers to the existing plan; a built-in feature's `version:` goes up (2026-11-25). When the complete beta is out, Claude sets a one-time
   scheduled task (cloud) for day 5 that applies this rule (security gate included). The old daily 5-day release train stays off.
-  1.0 timing (2026-11-25): pre-flight check on 26 Nov 12:00 (security, tests, bugs — fix what is found); after that a CODE FREEZE:
-  nothing changes on main until 1.0 is out, bugs reported after 26 Nov 12:00 go into 1.0.1. Release 27 Nov 06:00 (out ~06:30);
-  building 1.0.1 starts 27 Nov 07:00 (waits if 1.0 isn't published yet — never push while the release build runs).
-  (History: on 2026-11-24 the versions were 1.0.1–1.0.5 every 5 days; rule "rather merge releases than go up in the version number".)
+  Never push while a release build runs.
+  (History: the 1.0 timing of 2026-11-25 — pre-flight check, code freeze, release on 27 Nov — is over. On 2026-11-24 the versions were 1.0.1–1.0.5 every 5 days; rule "rather merge releases than go up in the version number".)
   The whole data folder is not versioned.
 - Git history inside the app for the tool itself: not wanted (the tool's repo is only for development).
-- The VS Code tab works; a focused layout is a later improvement (#62).
+- **Editor (decided 2026-12-07):** the VS Code tab sometimes stayed black, so Monaco (the editor part of VS Code, packed into the
+  app) replaces VS Code **in total**; the feature VS Code is deprecated, the new feature is called Editor (plan `docs/plans/EDITOR.md`,
+  1.0.3; #62 closed). Layout approved by him from pictures: switch Project / Files, file list + editor, maximize, two files side by side.
+- **Folders (decided 2026-12-07):** `project.yaml` says where a feature or an MCP saves (`folder:`); features may share a folder; no
+  special rules per feature baked into the program. Files shows the project's own folder; Scripts has no folder of its own
+  (plan `docs/plans/FOLDERS.md`, 1.0.3).
+- **Dashboard (decided 2026-12-07):** the old dashboard under Overview is gone; its four parts (Tiles, Coming up, Open tasks, Recently
+  changed) are blocks to add in the dynamic dashboard, exactly as they were — no filter, no settings (plan `docs/plans/DASHBOARD-OVERVIEW-BLOCKS.md`, 1.0.3).
+- **A `.gitignore` in every new project** (from #124; plan `docs/plans/GITIGNORE.md`, 1.0.3).
+- **MCP folder, Skills folder, "Download default" (decided 2026-12-01, 1.0.2):** plans `MCP-YAML.md`, `SKILLS-FOLDER.md`,
+  `DOWNLOAD-DEFAULT.md`; how they work and how to add an MCP: `docs/AGENT-GUIDE.md` §9 and §10.
+- **Working with him (his words, 2026-12-07/08):** answers short. Don't ask what is obvious from what he said. An example he gives
+  is an example, not a rule. When a plan changes, **update the plan first**, before any other work ("the order is important").
+  Don't start checks or builds until he says so ("i never said start it"). Choosing a new screen layout: show three layouts as
+  pictures, he scores each 0 (unusable) to 15 (perfect); a layout with 0–4 is replaced by a new one; none above 5 → three new ones.
 - **Bugs and urgent fixes (decided 2026-11-25):** the maintainer alone decides bug or hiccup (he sets the label) and whether a bug is
   serious. Security holes are most likely serious; lost data is the user's responsibility (wiki Backup); "doesn't start" → FAQ first.
-  A serious bug gets an urgent fix version with four digits (1.0.1 → 1.0.1.1; 1.0 → 1.0.0.1). The app compares all four numbers (#123). Test betas for 1.0.1 are numbered 0.9.2.N (decided 2026-11-25; never 1.0.0.N, which is for urgent fixes). He tests it as long as the fix needs; security holes are closed as soon as possible;
+  A serious bug gets an urgent fix version with four digits (1.0.1 → 1.0.1.1; 1.0 → 1.0.0.1). The app compares all four numbers (#123). Betas are never numbered like 1.0.0.N (that form is for urgent fixes; decided 2026-11-25). Used so far: 0.9.3.N for 1.0.2, 0.9.4.N for 1.0.3 (0.9.2.N was planned for 1.0.1 and never used). He tests it as long as the fix needs; security holes are closed as soon as possible;
   the fix also goes into the next version, which keeps its date. A security finding in a version that is already out is always an urgent fix, as soon as possible (e.g. 1.0.1.1; 2026-11-25). Duplicate check (`duplicate-check.yml`): new ideas are compared with open ideas and votes, bugs (when he sets `bug`) with all bugs → comment + label `possible-duplicate`. Workflow flowcharts: the maintainer makes them himself (2026-11-25) — Claude doesn't create or change them unless he asks.
 - **Vote for features (decided 2026-11-25):** unplanned ideas are GitHub issues with the label `vote`, created only by the maintainer
   (or by Claude when he asks); users vote 👍/👎 on the first post (comments stay possible — locking would switch votes off too).
   List: wiki page `Vote-for-features` (in docs/wiki and docs/wiki-next) + README link; sorted by 👍. Votes never move a release.
-  First idea: #118 Skills from the internet. The counts are written into the wiki page once a day by the "Publish wiki" workflow
+  First idea: #118 Skills from the internet (closed by him as not planned, 2026-12-07); open now: #122. The counts are written into the wiki page once a day by the "Publish wiki" workflow
   (`tools/vote-counts.js`, only on the built wiki page — never on main). Only ideas created by GFGMNET are listed (filter, 2026-11-25).
   Workflow for ideas from others (ask → new vote issue by him → close theirs with a link) — remind him of it.
 - Feature requests from users (idea channel): **not cancelled — paused for review** (2026-11-23). Before going on, the whole workflow
@@ -88,7 +107,7 @@ A file-based project workspace (no database) with a GUI, Claude CLI integration 
 
 - Skills from the internet (paste a skills.rest / skills.sh / GitHub link → info → install at your own risk): **later, not planned**
   (2026-11-25, "nice to have"). Checked and feasible (`docs/plans/checks/skills-online-check.js`, 18/18 on Windows + Linux); the plan
-  draft had 6 open points (button, warning text, same name, size limit, keep the source, keys → Secrets). Only when he asks for it.
+  draft had 6 open points (button, warning text, same name, size limit, keep the source, keys → Secrets). Only when he asks for it. Its vote issue #118 was closed by him as not planned on 2026-12-07.
 
 - **Security gate (decided 2026-11-24):** before every release (1.0 and each version after it) and when a version is built, the
   security checks run and must be clean: "Rust security check" (rust-security.yml, cargo-deny: known vulnerabilities in the
@@ -121,22 +140,25 @@ or whose check failed cannot be approved. Checks live in `docs/plans/checks/`. B
 gets the open points and risks, and nothing begins until they have seen them. While building: if a step cannot be
 done as planned, stop and ask the maintainer — no new design on your own.
 A plan that is not **Ready 2 Deploy** when its version is due is skipped: it moves to a later version (decided 2026-11-19).
-Release timing: 1.0 on 27 Nov 2026; then 1.0.1 with everything else: complete beta → 5 test days → release, or once 5 days later
+Part 3 is a list, one line per function with its result — a failed check stands in that list too (2026-12-07).
+Release timing for every version: complete beta → 5 test days → release, or once 5 days later
 if a bug is reported in the test days (decided 2026-11-25; the daily "release train" of 2026-11-23 is switched off).
 The README as it should look after the next release is kept in `docs/readme-next/README.md`; the release copies it over `README.md`
 (decided 2026-11-25) — keep it current with every change of that release.
 Wiki pages of a version that is not out yet go into `docs/wiki-next/vX.Y.Z/` (not `docs/wiki/`, which is published on every push);
 the release of that version moves them into `docs/wiki/` (see `docs/wiki-next/README.md`).
 MCPs (decided 2026-11-20): named after the program they use (Blender, Unity, Unreal); use the existing solution if possible;
-no checks and no test phase — instead a wiki article with what is needed and how to connect; switched on per project with `programs:` in `project.yaml` (not `mcp:`, that is the MCP connections feature; decided 2026-11-20);
+no checks and no test phase — instead a wiki article with what is needed and how to connect; since 1.0.2 (decided 2026-12-01, plan
+`docs/plans/MCP-YAML.md`) an MCP is one YAML file in the MCP folder `data/mcp/` (the ones that come with the app: `app/starter/mcp/`) and a
+project names it under its feature MCP (`mcp:` in `project.yaml`) — `programs:` is gone; adding an MCP needs the plan, the YAML file and
+the documentation, nothing else;
 no own beta for an MCP — it goes out with the release of its version; every result of an MCP is saved in the Workspace project, in the
-folder named after the program (`blender/`, `unity/`, …; the app tells Claude in the chat). The **wiki article is required**: an MCP is
+folder named after the MCP (`blender/`, `unity/`, …; the app tells Claude in the chat), or in the folder the project names for it (`folder:`, 1.0.3). The **wiki article is required**: an MCP is
 only released together with its wiki article (what is needed, how to connect the program and the app, an example for the chat).
 
 ## Where the maintainer is needed
 
-Decided 2026-11-16: **build everything first** (phases 2 and 3 without stopping), then the maintainer tests the beta once
-(chat with the real Claude CLI, VS Code tab, tray, everything), **signing last** (just before 1.0; own certificate, `docs/plans/SIGNING.md`), then the OK to release 1.0.
-Version numbers: 0.9.0 = Rust beta (pre-release, unsigned), more betas as 0.9.0.N (e.g. 0.9.0.5, set with the input of build-rust.yml), 0.9.1 = signed, 1.0.0 = final.
-Decided 2026-11-17: in 1.0 the window's X quits the app (no hiding to the tray).
+He decides: what a feature does, when a plan is Ready 2 Deploy, when a version is closed, bug or hiccup, the OK for every release,
+the look of the app. Decided 2026-11-17: in 1.0 the window's X quits the app (no hiding to the tray).
+(History, all done: build everything first, one beta test, signing last, versions 0.9.0 / 0.9.1 / 1.0.0 — decided 2026-11-16.)
 Everything else: keep going and report progress briefly.

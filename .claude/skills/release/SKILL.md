@@ -23,9 +23,9 @@ released are in `CLAUDE.md` (complete beta → 5 test days → release); follow 
 3. **Go through every document** (decided by the maintainer on 8 Dec 2026; the last check before every release, not optional. The documents are updated with every change anyway — this step only makes sure nothing was missed):
    list them all (`git ls-files '*.md'`) and check each against what this version changes — the documents for users (wiki,
    wiki-next, README, readme-next, GETTING-STARTED, release notes, SECURITY.md) **and** the ones for assistants (HANDOVER,
-   AGENT-GUIDE, LAYOUT-AND-DESIGN, DESIGN, REQUIREMENTS, TRANSFER-CHECKLIST, SKILLS, the skills, the plans' status lines).
+   AGENT-GUIDE, LAYOUT-AND-DESIGN, DESIGN, REQUIREMENTS, TRANSFER-CHECKLIST, SKILLS, `CLAUDE.md`, the skills, the plans' status lines).
    Search every document for each thing the version changes or removes. Correct what is out of date, then tell the
-   maintainer what was checked and what was corrected. `CLAUDE.md` and his workflow charts are his — report, don't change.
+   maintainer what was checked and what was corrected. `CLAUDE.md` is checked too (he allowed updating it on 8 Dec 2026). His workflow charts are his — report, don't change.
 4. Release notes `docs/releases/vX.Y.Z.md` written as in `docs/releases/TEMPLATE.md` — **"## In short" is required**
    (the app's update window shows only that part). Plain words, for users.
 5. Wiki pages of this version: move `docs/wiki-next/vX.Y.Z/*.md` into `docs/wiki/` (whole files), delete the folder, update

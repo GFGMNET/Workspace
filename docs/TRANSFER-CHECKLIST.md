@@ -17,11 +17,10 @@ State 26 Nov 2026; the parts on plan checks, branches and milestones were update
 **Read order:** `AGENTS.md` → `CLAUDE.md` → `docs/HANDOVER.md` → `docs/NOT-REQUESTED-2026-11-26.md` →
 `docs/FORGOTTEN-2026-11-26.md` → `docs/AGENT-GUIDE.md` → `docs/LAYOUT-AND-DESIGN.md` → `docs/SKILLS.md`.
 
-### CLAUDE.md has an old timeline — don't act on it
+### CLAUDE.md is current
 
-CLAUDE.md still says: pre-flight check 26 Nov 12:00 with a code freeze, release 1.0 on 27 Nov 06:00, building 1.0.1 from
-27 Nov 07:00. **That is over** — 1.0.0 and 1.0.1 were both released on 26 Nov 2026. Which lines are history and which rules
-still apply: [HANDOVER.md](HANDOVER.md), section *Lines in CLAUDE.md that are history now*.
+Until 8 Dec 2026 CLAUDE.md still held the old timeline of 26–27 Nov. The maintainer allowed updating it on 8 Dec 2026;
+it now says what really happened and is kept current with every change.
 
 ### Things named after Claude that apply to you
 
