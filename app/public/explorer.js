@@ -164,7 +164,7 @@ async function explorer(el, opts) {
       if (mode === 'preview') { const e = $('[data-edit]', pane); if (e) e.onclick = () => { mode = 'edit'; render(); }; return; }
       const ed = codeEditor($('[data-ce]', pane), { value: saved, lang, readOnly: mode !== 'edit', onSave: v => save(v), onChange: v => { App.dirty = v !== saved; } });
       const save = async v => {
-        try { await api(`/api/fs/file?scope=${enc(scope)}&path=${enc(f.path)}`, { method: 'PUT', body: { content: v } }); saved = v; App.dirty = false; toast('Saved'); App.refreshProjects(); mode = isMd ? 'preview' : 'view'; dropEditFlag(); render(); }
+        try { await api(`/api/fs/file?scope=${enc(scope)}&path=${enc(f.path)}`, { method: 'PUT', body: { content: v, base: saved } }); saved = v; App.dirty = false; toast('Saved'); App.refreshProjects(); mode = isMd ? 'preview' : 'view'; dropEditFlag(); render(); }
         catch (e) { toast('Error: ' + e.message); }
       };
       const ebtn = $('[data-edit]', pane); if (ebtn) ebtn.onclick = () => { mode = 'edit'; render(); };

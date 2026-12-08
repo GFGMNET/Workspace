@@ -90,3 +90,25 @@ test('a shared folder that already holds a data folder: its projects are taken o
   assert.equal(fs.readFileSync(path.join(shared, 'projects/home-lab/wiki/home.md'), 'utf8'), '# Home\nWelcome.\n');
   assert.ok(!fs.existsSync(path.join(dana.pages, '.secrets.json')), 'secrets are not taken over from the shared folder');
 });
+
+test('a save of a page that was open while someone else changed it takes nothing away; the app knows who is changing a file', { skip: !RUST }, async () => {
+  const shared = path.join(root, 'share three'); fs.mkdirSync(shared, { recursive: true });
+  const anna = await pc('Anna3', shared), mike = await pc('Mike3', shared);
+  const p = (await anna.api('POST', '/api/projects', { body: { yaml: 'name: Late saves\nwiki:\nfiles:\n' } })).body.slug;
+  await anna.api('POST', `/api/projects/${p}/f/wiki/items`, { body: { title: 'Plan', content: 'one\ntwo\nthree\n' } });
+  await anna.api('PUT', `/api/fs/file?scope=p/${p}&path=notes.txt&create=1`, { body: { content: 'alpha\nbeta\ngamma\n' } });
+  await until('Mike has the page and the file', async () => (await page(mike, p, 'plan')) === 'one\ntwo\nthree\n' && (await mike.api('GET', `/api/fs/file?scope=p/${p}&path=notes.txt`)).body.content === 'alpha\nbeta\ngamma\n');
+  // Anna opens both. While she has them open, Mike changes them.
+  const openPage = await page(anna, p, 'plan'), openFile = (await anna.api('GET', `/api/fs/file?scope=p/${p}&path=notes.txt`)).body.content;
+  await mike.api('PUT', `/api/projects/${p}/f/wiki/items/plan`, { body: { content: 'one\ntwo\nTHREE by Mike\n' } });
+  await mike.api('PUT', `/api/fs/file?scope=p/${p}&path=notes.txt`, { body: { content: 'alpha\nbeta\nGAMMA by Mike\n' } });
+  await until('Mike\'s changes are on Anna\'s PC', async () => (await page(anna, p, 'plan')) === 'one\ntwo\nTHREE by Mike\n' && (await anna.api('GET', `/api/fs/file?scope=p/${p}&path=notes.txt`)).body.content === 'alpha\nbeta\nGAMMA by Mike\n');
+  assert.deepEqual((await anna.api('GET', `/api/together/who?scope=p/${p}&path=notes.txt`)).body.who, ['Mike3']);
+  // Now Anna saves what she had open, with her own change (the screens send what the text was when it was opened).
+  const saved = await anna.api('PUT', `/api/projects/${p}/f/wiki/items/plan`, { body: { content: openPage.replace('one', 'ONE by Anna'), base: openPage } });
+  assert.equal(saved.body.content, 'ONE by Anna\ntwo\nTHREE by Mike\n');
+  await anna.api('PUT', `/api/fs/file?scope=p/${p}&path=notes.txt`, { body: { content: openFile.replace('alpha', 'ALPHA by Anna'), base: openFile } });
+  assert.ok(!(await anna.api('GET', `/api/together/who?scope=p/${p}&path=notes.txt`)).body.who.includes('Anna3'), 'your own changes never show you as the one who is changing the file');
+  for (const s of [anna, mike]) await until(`${s.name}: both people's changes are in the page and in the file`, async () =>
+    (await page(s, p, 'plan')) === 'ONE by Anna\ntwo\nTHREE by Mike\n' && (await s.api('GET', `/api/fs/file?scope=p/${p}&path=notes.txt`)).body.content === 'ALPHA by Anna\nbeta\nGAMMA by Mike\n');
+});

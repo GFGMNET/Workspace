@@ -488,8 +488,14 @@ the app works as before.
   that already holds a plain data folder, once, leaving its files as they are), then a look every 2 seconds;
   `GET /api/together` says whether it is on, the shared folder, the name shown to the others (the name the person is
   signed in with: `USERNAME` / `USER`), and whether a newer app uses the folder (then this app does not work on it).
-- **Not built yet:** the editor part (typing written down by itself, the others' changes in the open file, the name in
-  the bar), the message of an app that is too old on the screen, putting old change files together.
+- **In the screens:** the Editor (`app/public/editor.js`), only when working together is on: every 2 seconds an open file
+  is saved if it was typed in (`PUT /api/fs/file` with `base`, the text it had before), read again, and a change of
+  someone else is put into the open text (Monaco `executeEdits`, the cursor stays); `GET /api/together/who` fills a small
+  label in the bar with the names of those whose change arrived in the last 10 seconds. Every text save of the app
+  (Files, Explorer, wiki pages, diagrams) sends `base`; the server asks the engine (`merged`) for the text that keeps
+  what someone else changed since, and writes that. `POST /api/together/look` looks at once. An app that is too old shows
+  the engine's message in the update bar (`refreshUpdates` in `app.js`).
+- **Not built yet:** putting old change files together. Known limit: records saved from forms carry no `base`.
 
 ## 7c. Desktop app (Windows 11 and Linux, `pw-app`, Tauri 2)
 

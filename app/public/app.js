@@ -783,6 +783,14 @@ async function refreshUpdates() {
   let u; try { u = await api('/api/update'); } catch { return; }
   $('#ver').textContent = u.current; $('#updDot').hidden = !u.available;
   const bar = $('#updbar');
+  // working together: a newer app uses the shared folder — this app does not work on it until it is updated
+  let tg = null; try { tg = await api('/api/together'); } catch { /* an app without working together */ }
+  if (tg && tg.update) {
+    bar.hidden = false;
+    bar.innerHTML = `<div class="updbar" role="status"><b>${esc(tg.message || 'This shared folder is used by a newer Workspace. Please update Workspace.')}</b><span class="muted">Until then your changes stay on this PC.</span><span class="sp"></span>${u.available ? '<button class="btn sm primary" type="button" data-u="now">Update now</button>' : ''}</div>`;
+    const now = $('[data-u=now]', bar); if (now) now.onclick = () => runUpdate(u);
+    return;
+  }
   if (u.available && !u.snoozed) {
     bar.hidden = false;
     bar.innerHTML = `<div class="updbar" role="status"><b>Version ${esc(u.latest.version)} is available</b><span class="muted">you have ${esc(u.current)}</span><span class="sp"></span>

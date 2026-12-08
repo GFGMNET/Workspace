@@ -295,6 +295,32 @@ fn a_stop_while_a_page_is_written() {
 }
 
 #[test]
+fn a_late_save_of_an_old_state() { both(|cloud| {
+    let mut g = Group::new(&["Anna", "Ben"], cloud, 10);
+    let f = "p/wiki/plan.md"; let y = "p/tasks/level.yaml";
+    g.s("Anna").type_text(f, "one\ntwo\nthree\n"); g.s("Anna").type_text(y, "title: Level\nstatus: open\nowner: nobody\n"); g.settle();
+    // Anna opens the page and the task in the app. While she has them open, Ben's changes arrive on her PC.
+    let (open_page, open_task) = (g.page("Anna", f), g.page("Anna", y));
+    g.edit("Ben", f, |t| t.replace("three", "THREE by Ben")); g.edit("Ben", y, |t| t.replace("status: open", "status: done")); g.poll("Ben"); g.arrive(); g.poll("Anna");
+    assert_eq!(g.page("Anna", f), "one\ntwo\nTHREE by Ben\n");
+    // Now Anna saves what she had open, with her own change. The app asks first what the page must be so that nobody's
+    // change is taken away, and writes that.
+    let (mine, task) = (open_page.replace("one", "ONE by Anna"), open_task.replace("owner: nobody", "owner: Anna"));
+    let m = g.s("Anna").merged(f, &open_page, &mine); assert_eq!(m.as_deref(), Some("ONE by Anna\ntwo\nTHREE by Ben\n"));
+    let t = g.s("Anna").merged(y, &open_task, &task); assert_eq!(t.as_deref(), Some("title: Level\nstatus: done\nowner: Anna\n"));
+    put(&g.pages("Anna"), f, m.unwrap().as_bytes()); put(&g.pages("Anna"), y, t.unwrap().as_bytes());
+    g.settle();
+    assert_eq!(g.page("Ben", f), "ONE by Anna\ntwo\nTHREE by Ben\n", "Ben's change must not be taken away by Anna's late save");
+    assert_eq!(g.page("Ben", y), "title: Level\nstatus: done\nowner: Anna\n"); assert!(g.same());
+    // A page that is still what she had in front of her needs nothing put together; and she can take Ben's line out again.
+    let now = g.page("Anna", f);
+    assert_eq!(g.s("Anna").merged(f, &now, &now.replace("THREE by Ben\n", "")), None);
+    put(&g.pages("Anna"), f, now.replace("THREE by Ben\n", "").as_bytes()); g.settle();
+    assert_eq!(g.page("Ben", f), "ONE by Anna\ntwo\n"); assert!(g.same());
+    g.finish();
+}); }
+
+#[test]
 fn many_changes_in_any_order() {
     // more runs when asked for: PW_TOGETHER_RUNS=300 cargo test -p pw-core together
     let more: u64 = std::env::var("PW_TOGETHER_RUNS").ok().and_then(|v| v.parse().ok()).unwrap_or(0);

@@ -272,6 +272,8 @@ pub struct Session {
     buffers: BTreeMap<String, String>,
     extras: HashSet<String>,
     dead: HashMap<String, String>,
+    /// What each page looked like before its last changes (the newest first, since the app started), to find the state a late save was made from.
+    history: HashMap<String, std::collections::VecDeque<Built>>,
     waiting: std::cell::RefCell<HashSet<String>>,
     verified: std::cell::RefCell<HashSet<String>>,
     /// Set when a newer app uses the shared folder: this app then does not work on it.
@@ -301,7 +303,7 @@ impl Session {
         let _ = fs::create_dir_all(state); let _ = fs::create_dir_all(pages);
         let mut s = Session { shared: shared.to_path_buf(), pages: pages.to_path_buf(), state: state.to_path_buf(), pc: Arc::from(clean(pc).as_str()), user: Arc::from(user), format,
             clock: 0, seq: 0, n: 0, ops: BTreeMap::new(), by_file: HashMap::new(), known: HashSet::new(), seen_at: HashMap::new(), shown: HashMap::new(), stat: HashMap::new(),
-            buffers: BTreeMap::new(), extras: HashSet::new(), dead: HashMap::new(), waiting: Default::default(), verified: Default::default(), blocked: false, messages: vec![], wrote: vec![], clock_ms: None };
+            buffers: BTreeMap::new(), extras: HashSet::new(), dead: HashMap::new(), history: HashMap::new(), waiting: Default::default(), verified: Default::default(), blocked: false, messages: vec![], wrote: vec![], clock_ms: None };
         s.load();
         s
     }
@@ -395,10 +397,32 @@ impl Session {
     }
     /// The deletions of this file that are known here.
     fn rms(&self, file: &str) -> Vec<Id> { self.by_file.get(file).map(|s| s.iter().filter(|i| matches!(self.ops[*i].body, Body::Rm { .. })).cloned().collect()).unwrap_or_default() }
+    /// A save of a text that was made from an earlier state of the page: someone had the page open in the app, a change
+    /// of someone else arrived in the meantime, and now the old text is saved with his own changes. Written over the page
+    /// as it is, that save would take the other's change away again. This gives back the text that has both: the page as
+    /// it is now, with only the changes between `base` (what he had in front of him) and `new` (what he saves).
+    /// None: the page is still what he had in front of him, or that state is not known any more — save as it is.
+    pub fn merged(&mut self, file: &str, base: &str, new: &str) -> Option<String> {
+        let cur = self.shown.get(file).map(|s| s.cur.clone())?;
+        if !matches!(cur.kind(), Kind::Text | Kind::Record) || cur.text() == Some(base) || cur.text() == Some(new) || base == new { return None; }
+        let from = self.history.get(file)?.iter().find(|h| h.kind() == cur.kind() && h.text() == Some(base))?.clone();
+        let mut ops: Vec<Op> = vec![];
+        self.changes_from(file, Some(from), new.as_bytes(), &mut ops);
+        let gen = self.rms(file);
+        let ids: Vec<Id> = ops.iter().map(|o| o.id.clone()).collect();
+        for mut o in ops { o.gen = gen.clone(); self.add(o); }                  // only to see what the page would be …
+        let built = self.build(file);
+        for id in &ids { self.ops.remove(id); if let Some(s) = self.by_file.get_mut(file) { s.remove(id); } }   // … nothing is written down here
+        built.and_then(|b| b.text().map(|t| t.to_string()))
+    }
     fn changes_for_inner(&mut self, file: &str, bytes: &[u8], out: &mut Vec<Op>) {
         let sh = self.shown.get(file).map(|s| s.cur.clone());
-        let kind = sh.as_ref().map(|b| b.kind()).unwrap_or_else(|| kind_of(file, bytes));
         if sh.as_ref().map(|b| b.hash() == hash(bytes)).unwrap_or(false) { return; }
+        self.changes_from(file, sh, bytes, out);
+    }
+    /// The changes that turn `sh` (a state of the page, or None for a new file) into this content.
+    fn changes_from(&mut self, file: &str, sh: Option<Built>, bytes: &[u8], out: &mut Vec<Op>) {
+        let kind = sh.as_ref().map(|b| b.kind()).unwrap_or_else(|| kind_of(file, bytes));
         let text = std::str::from_utf8(bytes).ok();
         if kind == Kind::Blob || text.is_none() {
             if !matches!(sh, None | Some(Built::Blob { .. })) { return; }                       // a text that stopped being text: left alone
@@ -682,7 +706,13 @@ impl Session {
                 }
                 Some(new) => {
                     self.dead.remove(&file);
-                    if old.as_ref() == Some(&new) { if let Some(s) = self.shown.get_mut(&file) { s.sig = sig; } continue; }
+                    if old.as_ref() == Some(&new) {
+                        if let Some(s) = self.shown.get_mut(&file) { s.sig = sig; }
+                        // nothing new, but the page on the disk is not what it should be (a late save of an old state): written again
+                        if on_disk.is_some() && on_disk != Some(new.hash()) { if let Some(t) = new.text() { if self.put_page(&file, t.as_bytes()) { changed.push(file); } } }
+                        continue;
+                    }
+                    if let Some(o) = &old { let h = self.history.entry(file.clone()).or_default(); h.push_front(o.clone()); h.truncate(20); }
                     // first what the page will be (and what it was), then the page: so a stop in between is found at the next start
                     let snap = json!({ "path": file, "cur": built_json(&new), "prev": old.as_ref().map(built_json).unwrap_or(Value::Null), "sig": sig });
                     let _ = write_atomic(&self.snap_file(&file), snap.to_string().as_bytes());

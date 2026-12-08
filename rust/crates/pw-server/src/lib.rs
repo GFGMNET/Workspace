@@ -70,6 +70,8 @@ pub fn router(ws: Workspace) -> Router {
         .route("/api/info", get(info))
         .route("/api/claude", get(|| async { Json(chat::claude_version().await) }))
         .route("/api/together", get(|| async { Json(together::state()) }))
+        .route("/api/together/look", post(|| async { let _ = tokio::task::spawn_blocking(together::look_now).await; Json(json!({ "ok": true })) }))
+        .route("/api/together/who", get(|State(ws): S, Query(q): Q| async move { Json(json!({ "who": ws.fs_abs(qs(&q, "scope"), qs(&q, "path")).map(|f| together::who(&f)).unwrap_or_default() })) }))
         .route("/api/projects/{p}/f/{f}/chat", post(chat_turn))
         .route("/api/projects/{p}/f/{f}/chat/{id}", get(|Path((p, f, id)): Path<(String, String, String)>| async move { Json(chat::live_status(&p, &f, &id)) }))
         .route("/api/projects/{p}/f/{f}/chat/{id}/stop", post(|Path((p, f, id)): Path<(String, String, String)>| async move { Json(chat::stop_turn(&p, &f, &id)) }))
@@ -336,7 +338,12 @@ async fn fs_tree(State(ws): S, Query(q): Q) -> ApiResult { Ok(Json(ws.fs_tree(qs
 async fn fs_file(State(ws): S, Query(q): Q) -> ApiResult { Ok(Json(ws.fs_read(qs(&q, "scope"), qs(&q, "path"))?)) }
 async fn fs_write(State(ws): S, Query(q): Q, b: Bytes) -> ApiResult {
     let body = body_json(&b)?;
-    Ok(Json(ws.fs_write(qs(&q, "scope"), qs(&q, "path"), body["content"].as_str().unwrap_or(""), qs(&q, "create") == "1")?))
+    let mut content = body["content"].as_str().unwrap_or("").to_string();
+    // working together: the text was open since `base`; what someone else changed in the meantime stays
+    if let (Some(base), Ok(file)) = (body["base"].as_str(), ws.fs_abs(qs(&q, "scope"), qs(&q, "path"))) { if let Some(m) = together::merged(&file, base, &content) { content = m; } }
+    let r = ws.fs_write(qs(&q, "scope"), qs(&q, "path"), &content, qs(&q, "create") == "1")?;
+    together::saved();
+    Ok(Json(r))
 }
 async fn fs_mkdir(State(ws): S, Query(q): Q) -> ApiResult { Ok(Json(ws.fs_mkdir(qs(&q, "scope"), qs(&q, "path"))?)) }
 async fn fs_rename(State(ws): S, Query(q): Q, b: Bytes) -> ApiResult {
@@ -378,7 +385,14 @@ async fn item(State(ws): S, Path((p, f, id)): Path<(String, String, String)>) ->
 async fn write_item(State(ws): S, Path((p, f, id)): Path<(String, String, String)>, b: Bytes) -> ApiResult {
     let body = body_json(&b)?;
     let data = body.get("data").filter(|d| !d.is_null());
-    Ok(Json(ws.write_item(&p, &f, &id, body["content"].as_str(), data)?))
+    let mut content = body["content"].as_str().map(|c| c.to_string());
+    if let (Some(base), Some(c)) = (body["base"].as_str(), content.as_ref()) {
+        let file = ws.load_project(&p).ok().and_then(|pr| pr.feature(&f).ok().and_then(|ft| pw_core::items::item_path(&pr, ft, &id).ok()));
+        if let Some(m) = file.and_then(|file| together::merged(&file, base, c)) { content = Some(m); }
+    }
+    let r = ws.write_item(&p, &f, &id, content.as_deref(), data)?;
+    together::saved();
+    Ok(Json(r))
 }
 async fn delete_item(State(ws): S, Path((p, f, id)): Path<(String, String, String)>) -> ApiResult { Ok(Json(ws.trash_item(&p, &f, Some(&id), None)?)) }
 async fn trash(State(ws): S, Path((p, f)): Path<(String, String)>, b: Bytes) -> ApiResult {

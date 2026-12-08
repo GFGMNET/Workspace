@@ -134,7 +134,7 @@ async function pageView(ctx, pane, id, items) {
     let t; const upd = () => { clearTimeout(t); t = setTimeout(() => { pv.innerHTML = md(src.value, opts); hydrateMarkdown(pv); }, 120); }; upd();
     src.addEventListener('input', upd);
     wireAttach(ctx, src, data.file, upd);
-    const save = async () => { try { await api(itemsUrl(ctx, '/' + enc(id)), { method: 'PUT', body: { content: src.value } }); data.content = src.value; data.modified = Date.now(); toast('Saved'); App.refreshProjects(); view(); } catch (e) { toast('Error: ' + e.message); } };
+    const save = async () => { try { const r = await api(itemsUrl(ctx, '/' + enc(id)), { method: 'PUT', body: { content: src.value, base: data.content } }); data.content = r && typeof r.content === 'string' ? r.content : src.value; data.modified = Date.now(); toast('Saved'); App.refreshProjects(); view(); } catch (e) { toast('Error: ' + e.message); } };
     src.addEventListener('keydown', e => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); save(); }
       if (e.key === 'Tab') { e.preventDefault(); src.setRangeText('  ', src.selectionStart, src.selectionEnd, 'end'); upd(); }
@@ -529,7 +529,7 @@ VIEWS.diagram = async ctx => {
     const src = $('textarea', pane), out = $('[data-out]', pane);
     let t; const upd = () => { clearTimeout(t); t = setTimeout(() => renderMermaid(src.value, out), 250); }; upd();
     src.oninput = upd;
-    const save = async () => { await api(itemsUrl(ctx, '/' + enc(id)), { method: 'PUT', body: { content: src.value } }); data.content = src.value; toast('Saved'); view(); };
+    const save = async () => { const r = await api(itemsUrl(ctx, '/' + enc(id)), { method: 'PUT', body: { content: src.value, base: data.content } }); data.content = r && typeof r.content === 'string' ? r.content : src.value; toast('Saved'); view(); };
     src.onkeydown = e => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); save(); } if (e.key === 'Tab') { e.preventDefault(); src.setRangeText('  ', src.selectionStart, src.selectionEnd, 'end'); } };
     $('[data-save]', pane).onclick = save; $('[data-cancel]', pane).onclick = view; src.focus();
   };
@@ -813,7 +813,7 @@ const metaVal = (it, k) => { const v = (it.meta || {})[k]; return v == null ? ''
 async function setPageMeta(ctx, id, changes) {
   const d = await api(itemsUrl(ctx, '/' + enc(id)));
   let t = d.content; for (const [k, v] of Object.entries(changes)) t = fmSet(t, k, v);
-  await api(itemsUrl(ctx, '/' + enc(id)), { method: 'PUT', body: { content: t } });
+  await api(itemsUrl(ctx, '/' + enc(id)), { method: 'PUT', body: { content: t, base: d.content } });
 }
 // a page opened from one of these layouts: back button + the normal page view
 function openPage(ctx, items) {

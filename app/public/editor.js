@@ -80,7 +80,7 @@ async function renderEditor(body) {
     $('[data-edhint]', wrap).hidden = !two;
     $('[data-edpanes]', wrap).classList.toggle('two', two);
     $('[data-edpanes]', wrap).innerHTML = ED.panes.map((x, i) => `<div class="pane edpane ${two && i === ED.active ? 'active' : ''}" data-pane="${i}">
-      <div class="bar row edbar"><b class="mono ednm" data-name title="${esc(x.path)}">${esc(x.path || 'No file open')}</b><span class="chip" data-lang ${x.model ? '' : 'hidden'}>${esc(x.model ? x.model.getLanguageId() : '')}</span><span class="faint small" data-dirty></span><span class="sp"></span>
+      <div class="bar row edbar"><b class="mono ednm" data-name title="${esc(x.path)}">${esc(x.path || 'No file open')}</b><span class="chip" data-lang ${x.model ? '' : 'hidden'}>${esc(x.model ? x.model.getLanguageId() : '')}</span><span class="chip accent" data-who hidden></span><span class="faint small" data-dirty></span><span class="sp"></span>
         ${i === 0 ? `<button class="btn sm ${two ? '' : 'ghost'} edtool ${two ? 'on' : ''}" type="button" data-split title="${two ? 'Back to one file' : 'A second file next to this one'}" aria-label="Two files side by side" aria-pressed="${two}">${ED_SPLIT}</button><button class="btn sm ${ED.max ? '' : 'ghost'} edtool ${ED.max ? 'on' : ''}" type="button" data-max title="${ED.max ? 'Back to the normal size' : 'Maximize the editor'}" aria-label="Maximize the editor" aria-pressed="${ED.max}">${ED.max ? ED_MIN : ED_MAX}</button>` : ''}
         <button class="btn sm primary" type="button" data-save>Save</button>${i > 0 ? '<button class="btn sm ghost" type="button" data-close title="Close this side" aria-label="Close this side">✕</button>' : ''}</div>
       <div class="edhost" data-host></div>
@@ -137,10 +137,42 @@ async function renderEditor(body) {
   const save = async i => {
     const x = ED.panes[i]; if (!x || !x.model) return;
     const v = x.model.getValue();
-    try { await api(`/api/fs/file?scope=${enc(scope)}&path=${enc(x.path)}`, { method: 'PUT', body: { content: v } }); }
+    try { await api(`/api/fs/file?scope=${enc(scope)}&path=${enc(x.path)}`, { method: 'PUT', body: { content: v, base: x.saved } }); }
     catch (e) { toast('Not saved: ' + e.message); return; }
     x.saved = v; mark(i); toast('Saved');
   };
+
+  // Working together (plan WORKING-TOGETHER, 1.0.4): when the app shares its data folder, an open file is kept in step
+  // with the others every 2 seconds — what was typed is written down by itself, what someone else changed appears in the
+  // file, and the bar shows who is changing it right now. Nothing of this runs when working together is off.
+  const putText = (ed, model, text) => {
+    const cur = model.getValue(); if (cur === text) return;
+    let a = 0; const n = Math.min(cur.length, text.length);
+    while (a < n && cur.charCodeAt(a) === text.charCodeAt(a)) a++;
+    let b = 0; while (b < n - a && cur.charCodeAt(cur.length - 1 - b) === text.charCodeAt(text.length - 1 - b)) b++;
+    const from = model.getPositionAt(a), to = model.getPositionAt(cur.length - b);
+    ed.executeEdits('together', [{ range: new monaco.Range(from.lineNumber, from.column, to.lineNumber, to.column), text: text.slice(a, text.length - b) }]);
+  };
+  const together = async () => {
+    for (let i = 0; i < ED.panes.length; i++) {
+      const x = ED.panes[i], ed = ED.editors[i]; if (!x || !x.model || !ed || x.busy) continue;
+      x.busy = true;
+      try {
+        const url = `/api/fs/file?scope=${enc(scope)}&path=${enc(x.path)}`, model = x.model, v = model.getValue();
+        if (v !== x.saved) { await api(url, { method: 'PUT', body: { content: v, base: x.saved } }); x.saved = v; }
+        const f = await api(url);
+        // someone else's change: into the open file — unless the user typed in this very moment (then at the next turn)
+        if (ED.panes[i] === x && x.model === model && typeof f.content === 'string' && f.content !== x.saved && model.getValue() === v) { x.saved = f.content; putText(ed, model, f.content); }
+        const w = await api(`/api/together/who?scope=${enc(scope)}&path=${enc(x.path)}`);
+        const el = $(`[data-pane="${i}"] [data-who]`, wrap);
+        if (el) { el.hidden = !w.who.length; el.textContent = w.who.join(', '); el.title = w.who.length ? `${w.who.join(', ')} ${w.who.length > 1 ? 'are' : 'is'} changing this file right now` : ''; }
+        mark(i);
+      } catch { /* the next turn tries again */ }
+      x.busy = false;
+    }
+  };
+  clearInterval(ED.timer); ED.timer = null;
+  api('/api/together').then(t => { if (t && t.on && !t.update && wrap.isConnected) ED.timer = setInterval(() => { if (!wrap.isConnected) { clearInterval(ED.timer); ED.timer = null; return; } together(); }, 2000); }).catch(() => {});
 
   $('[data-edfilter]', wrap).oninput = () => drawTree();
   $('[data-ednew]', wrap).onclick = () => modal({ title: 'New file', ok: 'Create',

@@ -70,6 +70,8 @@ jobs:
           if [ "$RUNNER_OS" = Windows ]; then npm i --no-save --no-audit --no-fund playwright@1.49.1 > /dev/null && npx playwright install chromium > /dev/null
           else npm i --no-save --no-audit --no-fund playwright@1.49.1 > /dev/null && npx playwright install --with-deps chromium > /dev/null; fi
           node tests/ui/editor.test.js
+          # working together (docs/plans/WORKING-TOGETHER.md): two apps on one shared folder, the same file open in both
+          node tests/ui/together.test.js
       - name: Package
         run: |
           d=dist/workspace-proto
@@ -124,6 +126,8 @@ jobs:
           if [ "$RUNNER_OS" = Windows ]; then npm i --no-save --no-audit --no-fund playwright@1.49.1 > /dev/null && npx playwright install chromium > /dev/null
           else npm i --no-save --no-audit --no-fund playwright@1.49.1 > /dev/null && npx playwright install --with-deps chromium > /dev/null; fi
           node tests/ui/editor.test.js
+          # working together (docs/plans/WORKING-TOGETHER.md): two apps on one shared folder, the same file open in both
+          node tests/ui/together.test.js
       - name: Signing with the own certificate (test certificate; docs/plans/SIGNING.md)
         timeout-minutes: 10
         run: pwsh docs/plans/checks/signing-check.ps1 -Exe rust/target/release/workspace-server.exe

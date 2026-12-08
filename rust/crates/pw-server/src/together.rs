@@ -87,3 +87,24 @@ pub fn state() -> Value {
 
 /// One look right now (after the app saved something, so the others get it without waiting for the next look).
 pub fn look_now() { if let Some(s) = SHARED.get() { if let Ok(mut session) = s.session.lock() { session.poll(); } } }
+
+/// A file of the data folder as the engine names it (`projects/<slug>/wiki/home.md`); None: not in the shared part.
+fn rel_of(file: &Path) -> Option<(String, &'static Shared)> {
+    let s = SHARED.get()?;
+    let r = file.strip_prefix(&s.pages).ok()?;
+    let rel = r.components().map(|c| c.as_os_str().to_string_lossy().to_string()).collect::<Vec<_>>().join("/");
+    together::shared_path(&rel).then_some((rel, s))
+}
+/// A text is saved that the user had open since `base`: the text to write so that nobody's change in between is taken
+/// away. None: write it as it is (working together is off, or nothing happened in between).
+pub fn merged(file: &Path, base: &str, new: &str) -> Option<String> {
+    let (rel, s) = rel_of(file)?;
+    s.session.lock().ok()?.merged(&rel, base, new)
+}
+/// Who else is changing this file right now (their change arrived in the last 10 seconds).
+pub fn who(file: &Path) -> Vec<String> {
+    let Some((rel, s)) = rel_of(file) else { return vec![] };
+    s.session.lock().map(|x| x.writing(&rel, 10_000)).unwrap_or_default()
+}
+/// After the app saved something: a look in the background, so the others get it without waiting for the next look.
+pub fn saved() { if SHARED.get().is_some() { std::thread::spawn(look_now); } }
