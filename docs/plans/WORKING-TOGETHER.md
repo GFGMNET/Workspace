@@ -19,12 +19,16 @@ Not decided (maintainer, 8 Dec 2026: "for the version i am currently not sure. i
 | 3 | It works with any way of sharing the folder (network drive, DAV, OneDrive, whatever the user wants) | **not checked yet** |
 | 4 | Nothing is ever lost: where the app can't put two changes together by itself, both are kept | **not checked yet** |
 | 5 | A YAML file that lies with the program says where the data folder is. It travels with the program when someone copies it to another PC. Without it the data folder stays in the program's folder. Inside the program it uses what is already there for `WORKSPACE_DIR` | **not checked yet** |
+| 6 | The app's own files that belong to one PC or one person (secrets, window and tray settings, the update state) lie with the program, not in the shared data folder — *added by Claude on 8 Dec 2026 to take a risk down (part 7), not the maintainer's words* | **not checked yet** |
+| 7 | An older app that opens a data folder already used by a newer app says so and asks for the update, instead of working on it — *added by Claude on 8 Dec 2026 to take a risk down (part 7), not the maintainer's words* | **not checked yet** |
 
-Checked: 0 · OK: 0 · Failed: 0 · Unchecked: 5
+Checked: 0 · OK: 0 · Failed: 0 · Unchecked: 7
 
 - No check is written and none was started. It starts when the maintainer says so.
 - The check will be: two apps on one shared folder on the same test machine (Windows and Linux) — different files; the same file with changes in different places; the same file with changes in the same place; a file that is not text.
 - For function 5: the app starts with a data folder named in the YAML file, without the file, and with a folder that does not exist; the program folder copied to another place still finds the same data folder; the file is still there after an update.
+- For function 6: two apps with different users on one data folder — each has its own secrets and settings, and the secrets of someone who had them in the data folder before are taken over.
+- For function 7: an older and a newer app on one data folder.
 - A real network drive, DAV or OneDrive can't be checked on GitHub. Only the maintainer or his testers can try that.
 
 ## 4) Description
@@ -62,6 +66,8 @@ How it is today (read from the code and the wiki FAQ, not tried):
 | Seeing changes | The app notices when a file in its `data` folder changes and refreshes the screen. Whether that also happens for changes that arrive over OneDrive or a network drive was never tried. |
 | The app's address | The app talks only to its own PC (`127.0.0.1`). Nobody else can connect to it. This is one of the security rules. |
 | People | The app does not know who is using it. There are no users and no sign-in. |
+| The app's own files | They lie in the data folder: the secrets (`.secrets.json`, locked for the one Windows user who entered them), window and tray settings (`.desktop.json`, `.window.json`), the update state and the list of built-in features (`.workspace.json`). In a shared data folder everyone shares them. |
+| Versions | Nothing stops an older and a newer app from working on the same data folder. A newer app updates the built-in features in the data folder. |
 
 ## 5) Open points, only about this feature
 
@@ -70,17 +76,28 @@ None.
 ## 6) Decisions, only about this feature
 
 1. Both are meant: the same project at the same time, and the same file at the same time (maintainer, 8 Dec 2026: "actually they mean both").
-2. The three things named in the vote issue #122 — a warning when someone else has the page open, secrets per person, personal settings per person — are **not** what was asked for (maintainer, 8 Dec 2026: "basicly none of that what you mention just the idea if it possible to work on the same files or same project at the time").
+2. (See also function 6, which Claude added later to take risk 5 down — it brings back "secrets and settings per person" in the simplest form; it stays only if he agrees.) The three things named in the vote issue #122 — a warning when someone else has the page open, secrets per person, personal settings per person — are **not** what was asked for (maintainer, 8 Dec 2026: "basicly none of that what you mention just the idea if it possible to work on the same files or same project at the time").
 3. The version is not decided. He wants to see the plan first.
 6. Where the data folder is stands in a YAML file; the default stays: in the program's folder. Not the environment variable alone: "if someone copies the app to a new client he has to not forget to set the environment variable to get it working again, so that is actually bad" — "why we not use the current in-place setting in the YAML file" (maintainer, 8 Dec 2026). So the YAML file sets what `WORKSPACE_DIR` sets today.
 
 ## 7) Risks
 
-- **The sharing tool is not in the app's hands.** Network drives, DAV and OneDrive bring changes late, each in its own way, and some make conflict copies. The app can't control that, and it can't be tried with every tool.
-- **Changes that can't be put together** will happen (the same line, a picture). Both are kept then (function 4); a person has to look at them afterwards.
-- **Never tried on shared drives.** Whether the app notices changes that arrive over OneDrive or a network drive is not known.
-- **Secrets and settings stay shared** in a shared `data` folder, as the FAQ says today (decision 2).
-- **The look is fixed.** Anything new on a screen (for example who else is in a file) needs pictures you approve first.
+The maintainer, 8 Dec 2026: "let's now get the risks down so it has actually just minor ones; the current ones look scary to me."
+
+Each risk with what takes it down. "What is left" is what is expected — it is only proven when the check has run.
+
+| # | Risk | What takes it down | What is left |
+|---|---|---|---|
+| 1 | The sharing tool brings a change late, and a save overwrites it | The app looks at the file again at the moment it saves and puts both changes together (functions 2 and 4). It never saves over something it has not seen | Minor: the other's change shows up later, never lost |
+| 2 | Two changes can't be put together (the same line, a picture) | Both are kept (function 4) | Minor: a person tidies up by hand afterwards |
+| 3 | The app does not notice changes that arrive over a shared drive | The app does not rely on being told: it looks at the file when it is opened and when it is saved | Minor: a screen can show an older state until it is opened again |
+| 4 | The sharing tool makes its own conflict copy when two PCs save in the same seconds | Can't be switched off from the app. Nothing is lost: the copy is an extra file | Minor, but stays: an extra file now and then, depending on the tool |
+| 5 | Secrets work only for the one person who entered them; tray and window settings and "skip this version" overwrite each other | These files lie with the program, not in the shared folder (function 6) | Minor: every person enters their own secrets once |
+| 6 | People with different versions of the app on the same data folder | The older app says so and asks for the update (function 7) | Minor: everyone updates around the same time |
+| 7 | Real network drives, DAV and OneDrive can't be checked on GitHub | The check runs with two apps on one folder; the real drives are tried by the maintainer and his testers in the test days of the version | Stays until they have tried it |
+| 8 | The look of the app is fixed | Nothing new on a screen without a picture he approved | None for users |
+
+Found on 8 Dec 2026 while going through the risks (not in the first draft): risks 5 and 6.
 
 ## 8) Detail workflow
 
