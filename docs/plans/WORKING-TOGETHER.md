@@ -14,12 +14,13 @@ Not decided (maintainer, 8 Dec 2026: "for the version i am currently not sure. i
 
 | # | Function | Result |
 |---|---|---|
-| 1 | Several people work in the same project at the same time | **not checked yet** |
-| 2 | Several people work on the same file at the same time | **not checked yet** |
+| 1 | Several people work in the same project at the same time, on different files | **not checked yet** |
+| 2 | Several people work on the same file at the same time, and both people's changes are kept | **not checked yet** |
+| 3 | It works with any way of sharing the folder (network drive, DAV, OneDrive, whatever the user wants) | **not checked yet** |
 
-Checked: 0 · OK: 0 · Failed: 0 · Unchecked: 2
+Checked: 0 · OK: 0 · Failed: 0 · Unchecked: 3
 
-- No check is written and none was started. Which checks to run is open point 6.
+- No check is written and none was started. Which checks to run is open point 3.
 
 ## 4) Description
 
@@ -29,6 +30,8 @@ The maintainer, 8 Dec 2026, after showing the beta to his users (about 45):
 - "It would be nice to work together on bigger projects."
 - "Just the idea if it is possible to work on the same files or same project at the time."
 - Asked whether they mean several people in one project on different files, or typing in the same file together: "actually they mean both".
+- How the folder is shared "is not important as this should be variable, so every user can share this over network drive, dav, onedrive or whatever he/she wants".
+- "The goal is that multiple users can work together": on the same file, both changes are updated; or on different files in the same project.
 
 How it is today (read from the code and the wiki FAQ, not tried):
 
@@ -43,28 +46,24 @@ How it is today (read from the code and the wiki FAQ, not tried):
 
 ## 5) Open points, only about this feature
 
-1. **How do the people share a project today?** OneDrive, a network drive, or something else? What can be built and checked depends on it.
-2. **Function 1 — two people save the same file anyway. What should the app do?** (They work on different files, but it will happen, and not every file is text: pictures, `project.yaml`.)
-3. **Function 2 — is a shared server allowed, and where would it run?** Typing in the same file together needs one place that all the apps connect to. Today there is none, and the security rule says the app talks only to its own PC. Without your decision on this, function 2 can't be planned.
-4. **Function 2 — for which content?** Only text (wiki pages, knowledge, scripts, the Editor), or also tasks on the board, tables, diagrams?
-5. **Should people see who else is in the project or in the file?** That needs a name per person; the app has none today.
-6. **Checks (proposal, nothing started):**
-   - a) Two apps on one shared folder on the same test machine (Windows and Linux): a change by one arrives at the other, and nothing is lost.
-   - b) The same over a real network drive or OneDrive can't be checked on GitHub — only you or your testers can try that.
-   - c) For function 2: a small test page where two browser windows type in the same text.
-7. **One plan or two?** Function 1 and function 2 are very different in size. They could be two plans, so the smaller one does not wait for the bigger one.
+1. **When does a person see the other's change?** With sharing over any folder, a change arrives when the sharing tool has brought the file — seconds or minutes later, not letter by letter while the other types. Is that what is meant?
+2. **Two changes that the app can't put together** — both people changed the same line of a text, or the same picture or other file that is not text. What should happen then?
+3. **Checks (proposal, nothing started):**
+   - a) Two apps on one shared folder on the same test machine (Windows and Linux): different files, and the same file — both changes are there afterwards.
+   - b) A real network drive, DAV or OneDrive can't be checked on GitHub — only you or your testers can try that.
 
 ## 6) Decisions, only about this feature
 
 1. Both are meant: the same project at the same time, and the same file at the same time (maintainer, 8 Dec 2026: "actually they mean both").
 2. The three things named in the vote issue #122 — a warning when someone else has the page open, secrets per person, personal settings per person — are **not** what was asked for (maintainer, 8 Dec 2026: "basicly none of that what you mention just the idea if it possible to work on the same files or same project at the time").
 3. The version is not decided. He wants to see the plan first.
+4. How the folder is shared is the user's choice — network drive, DAV, OneDrive or anything else. The app must not depend on one of them (maintainer, 8 Dec 2026).
+5. Two people in the same file: both changes are kept (maintainer, 8 Dec 2026: "same file both changes are update").
 
 ## 7) Risks
 
-- **Lost changes through the sharing tool.** OneDrive and network drives bring changes late and sometimes make conflict copies. The app can't control that.
-- **Security.** A server that other PCs can reach is a new way into the app. Today there is none, on purpose.
-- **Size.** Function 2 would be the biggest change since 1.0: a new part of the program, and changes to every screen that edits content.
+- **The sharing tool is not in the app's hands.** Network drives, DAV and OneDrive bring changes late, each in its own way, and some make conflict copies. The app can't control that, and it can't be tried with every tool.
+- **Changes that can't be put together** (open point 2) will happen; whatever is decided there must never lose anything silently.
 - **Never tried on shared drives.** Whether the app notices changes that arrive over OneDrive or a network drive is not known.
 - **Secrets and settings stay shared** in a shared `data` folder, as the FAQ says today (decision 2).
 - **The look is fixed.** Anything new on a screen (for example who else is in a file) needs pictures you approve first.
