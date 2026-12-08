@@ -101,7 +101,7 @@ jobs:
         run: cargo build --workspace --release --locked
       - name: Unit tests
         working-directory: rust
-        run: cargo test -p pw-core -p pw-server --release
+        run: cargo test -p pw-core -p pw-server --release -- --nocapture
       - name: YAML corpus against the Rust reader
         env:
           PW_YAML_CMD: ${{ github.workspace }}\rust\target\release\workspace-server.exe yaml

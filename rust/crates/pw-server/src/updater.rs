@@ -214,33 +214,112 @@ async fn apply_inner(ws: &Workspace) -> Result<Value, String> {
     result
 }
 
+/// How the Windows helper is started: with one hidden window of its own (CREATE_NO_WINDOW), which every tool it calls
+/// shares. Until 1.0.3 it was started with no window at all (together with DETACHED_PROCESS, which switches
+/// CREATE_NO_WINDOW off): then Windows gave each tool it called — tasklist, find, ping, robocopy — a black window of its
+/// own, and the update waited for the one titled `find "<number>"` (#134).
+#[cfg(windows)]
+const SWAP_FLAGS: u32 = 0x0800_0000;
+
+/// The Windows helper: waits until the program with this number has quit, moves the new files in, starts the app again.
+#[cfg_attr(not(windows), allow(dead_code))]
+fn swap_script_windows(pid: u32, src: &Path, install: &Path, unpacked: &Path, exe: &Path) -> String {
+    [
+        "@echo off".to_string(),
+        ":wait".into(),
+        format!("tasklist /FI \"PID eq {pid}\" 2>nul | find \"{pid}\" >nul && (ping -n 2 127.0.0.1 >nul & goto wait)"),
+        format!("robocopy \"{}\" \"{}\" /E /MOVE /XD data .update /R:20 /W:1 /NFL /NDL /NJH /NJS /NP >nul", src.display(), install.display()),
+        format!("rmdir /S /Q \"{}\" 2>nul", unpacked.display()),
+        format!("set PW_RESTARTED=1& start \"\" \"{}\"", exe.display()),
+        String::new(),
+    ].join("\r\n")
+}
+
+#[cfg(windows)]
+fn spawn_swap_windows(install: &Path, src: &Path, unpacked: &Path, exe: &Path, pid: u32, flags: u32) -> bool {
+    use std::os::windows::process::CommandExt;
+    let script = install.join(".update").join("swap.cmd");
+    if fs::create_dir_all(install.join(".update")).is_err() || fs::write(&script, swap_script_windows(pid, src, install, unpacked, exe)).is_err() { return false; }
+    let mut c = std::process::Command::new("cmd.exe");
+    c.args(["/c", &script.to_string_lossy()]).stdin(std::process::Stdio::null()).stdout(std::process::Stdio::null()).stderr(std::process::Stdio::null());
+    c.creation_flags(flags);
+    c.spawn().is_ok()
+}
+
 /// Starts a small script that waits until this program has quit, moves the new files in and starts it again.
 pub fn run_swap(ws: &Workspace, src: &Path) {
     let install = ws.install.clone(); let pid = std::process::id();
     let exe = std::env::var_os("PW_EXE").map(PathBuf::from).or_else(|| std::env::current_exe().ok()).unwrap_or_default();
     let unpacked = src.ancestors().find(|a| a.parent().map(|p| p.ends_with(".update")).unwrap_or(false)).map(|p| p.to_path_buf()).unwrap_or_else(|| src.to_path_buf());
-    if cfg!(windows) {
-        let script = install.join(".update").join("swap.cmd");
-        let text = [
-            "@echo off".to_string(),
-            ":wait".into(),
-            format!("tasklist /FI \"PID eq {pid}\" 2>nul | find \"{pid}\" >nul && (ping -n 2 127.0.0.1 >nul & goto wait)"),
-            format!("robocopy \"{}\" \"{}\" /E /MOVE /XD data .update /R:20 /W:1 /NFL /NDL /NJH /NJS /NP >nul", src.display(), install.display()),
-            format!("rmdir /S /Q \"{}\" 2>nul", unpacked.display()),
-            format!("set PW_RESTARTED=1& start \"\" \"{}\"", exe.display()),
-            String::new(),
-        ].join("\r\n");
-        if fs::write(&script, text).is_ok() {
-            let mut c = std::process::Command::new("cmd.exe");
-            c.args(["/c", &script.to_string_lossy()]).stdin(std::process::Stdio::null()).stdout(std::process::Stdio::null()).stderr(std::process::Stdio::null());
-            #[cfg(windows)]
-            { use std::os::windows::process::CommandExt; c.creation_flags(0x0800_0000 | 0x0000_0008); }
-            let _ = c.spawn();
-        }
-    } else {
+    #[cfg(windows)]
+    { spawn_swap_windows(&install, src, &unpacked, &exe, pid, SWAP_FLAGS); }
+    #[cfg(not(windows))]
+    {
         let q = |p: &Path| format!("'{}'", p.to_string_lossy().replace('\'', "'\\''"));
         let script = format!("while kill -0 {pid} 2>/dev/null; do sleep 0.5; done; cp -a {}/. {}/ && rm -rf {}; PW_RESTARTED=1 {} >/dev/null 2>&1 &", q(src), q(&install), q(&unpacked), q(&exe));
         let _ = std::process::Command::new("/bin/sh").args(["-c", &script]).stdin(std::process::Stdio::null()).stdout(std::process::Stdio::null()).stderr(std::process::Stdio::null()).spawn();
+    }
+}
+
+/// #134: after "Update now" the helper must finish by itself, and no tool it calls may open a window of its own.
+/// Runs the real helper against a stand-in for the app (a program that ends after a few seconds).
+#[cfg(all(test, windows))]
+mod swap_tests {
+    use super::*;
+    use std::process::{Command, Stdio};
+    use std::time::{Duration, Instant};
+
+    /// Titles of the windows that belong to the helper's tools, seen while it runs.
+    fn tool_windows() -> Vec<String> {
+        let out = Command::new("powershell").args(["-NoProfile", "-Command",
+            "Get-Process | Where-Object { $_.MainWindowTitle } | ForEach-Object { $_.ProcessName + '|' + $_.MainWindowTitle }"]).output();
+        let text = out.map(|o| String::from_utf8_lossy(&o.stdout).to_string()).unwrap_or_default();
+        text.lines().map(|l| l.trim().to_string()).filter(|l| { let t = l.to_lowercase(); t.contains("find") || t.contains("tasklist") || t.contains("ping") || t.contains("robocopy") || t.contains("swap.cmd") }).collect()
+    }
+
+    fn run(flags: u32) -> (bool, f64, Vec<String>) {
+        let root = std::env::temp_dir().join(format!("pw-swap-{}-{flags:x}", std::process::id()));
+        let _ = fs::remove_dir_all(&root);
+        let install = root.join("Workspace"); let unpacked = install.join(".update").join("new-1"); let src = unpacked.join("Workspace");
+        fs::create_dir_all(install.join("data")).unwrap(); fs::create_dir_all(src.join("app")).unwrap();
+        fs::write(install.join("program.txt"), "the old program").unwrap(); fs::write(install.join("data").join("keep.txt"), "the data").unwrap();
+        fs::write(src.join("program.txt"), "the new program, one line longer").unwrap(); fs::write(src.join("app").join("screen.txt"), "new").unwrap();
+        // the stand-in for the app: ends by itself after about 6 seconds
+        let mut app = Command::new("ping").args(["-n", "7", "127.0.0.1"]).stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null()).spawn().unwrap();
+        let exe = PathBuf::from(std::env::var("SystemRoot").unwrap_or_else(|_| "C:\\Windows".into())).join("System32").join("rundll32.exe");   // "starts the app again": a program that does nothing
+        assert!(spawn_swap_windows(&install, &src, &unpacked, &exe, app.id(), flags));
+        let start = Instant::now(); let mut seen: Vec<String> = vec![]; let mut done = false;
+        while start.elapsed() < Duration::from_secs(60) {
+            for w in tool_windows() { if !seen.contains(&w) { seen.push(w); } }
+            if fs::read_to_string(install.join("program.txt")).map(|t| t.starts_with("the new program")).unwrap_or(false) && !unpacked.exists() { done = true; break; }
+            std::thread::sleep(Duration::from_millis(300));
+        }
+        let secs = start.elapsed().as_secs_f64();
+        let _ = app.kill(); let _ = app.wait();
+        let data_ok = fs::read_to_string(install.join("data").join("keep.txt")).map(|t| t == "the data").unwrap_or(false);
+        let _ = Command::new("taskkill").args(["/F", "/IM", "find.exe"]).stdout(Stdio::null()).stderr(Stdio::null()).status();   // a helper left hanging by the old way
+        let _ = fs::remove_dir_all(&root);
+        (done && data_ok, secs, seen)
+    }
+
+    #[test]
+    fn the_helper_finishes_by_itself_without_windows() {
+        // the old way (until 1.0.3), only to see and print what it does on this machine; nothing is asserted about it
+        let (old_done, old_secs, old_seen) = run(0x0800_0000 | 0x0000_0008);
+        println!("#134 the old way: finished by itself: {old_done} after {old_secs:.0} s; windows of its tools: {old_seen:?}");
+        let (done, secs, seen) = run(SWAP_FLAGS);
+        println!("#134 the new way: finished by itself: {done} after {secs:.0} s; windows of its tools: {seen:?}");
+        assert!(done, "the helper did not finish by itself within 60 seconds");
+        assert!(seen.is_empty(), "the helper's tools opened windows: {seen:?}");
+    }
+}
+
+#[cfg(test)]
+mod swap_script_tests {
+    #[test]
+    fn script() {
+        let s = super::swap_script_windows(7116, std::path::Path::new("C:\\w\\.update\\new-1\\Workspace"), std::path::Path::new("C:\\w"), std::path::Path::new("C:\\w\\.update\\new-1"), std::path::Path::new("C:\\w\\Workspace.exe"));
+        assert!(s.contains("PID eq 7116") && s.contains("/XD data .update") && s.contains("start \"\" \"C:\\w\\Workspace.exe\"") && s.ends_with("\r\n"));
     }
 }
 
