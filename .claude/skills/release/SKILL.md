@@ -18,25 +18,33 @@ released are in `CLAUDE.md` (complete beta → 5 test days → release); follow 
 
 ## Steps
 
+For a **beta**: steps 1, 2, 3 and the beta's own notes, then the build (step 9 without `final`). Steps 5 to 7 and 11 are for the release only.
+
 1. `main` is clean; `npm test` passes; the latest `tests.yml` and `rust.yml` runs on `main` are green (Windows + Linux).
 2. **Security gate** (skill `security-gate`): Rust security check and CodeQL green. Never release with a red one.
-3. Release notes `docs/releases/vX.Y.Z.md` written as in `docs/releases/TEMPLATE.md` — **"## In short" is required**
+3. **Go through every document** (decided by the maintainer on 8 Dec 2026; before every beta and every release, not optional):
+   list them all (`git ls-files '*.md'`) and check each against what this version changes — the documents for users (wiki,
+   wiki-next, README, readme-next, GETTING-STARTED, release notes, SECURITY.md) **and** the ones for assistants (HANDOVER,
+   AGENT-GUIDE, LAYOUT-AND-DESIGN, DESIGN, REQUIREMENTS, TRANSFER-CHECKLIST, SKILLS, the skills, the plans' status lines).
+   Search every document for each thing the version changes or removes. Correct what is out of date, then tell the
+   maintainer what was checked and what was corrected. `CLAUDE.md` and his workflow charts are his — report, don't change.
+4. Release notes `docs/releases/vX.Y.Z.md` written as in `docs/releases/TEMPLATE.md` — **"## In short" is required**
    (the app's update window shows only that part). Plain words, for users.
-4. Wiki pages of this version: move `docs/wiki-next/vX.Y.Z/*.md` into `docs/wiki/` (whole files), delete the folder, update
+5. Wiki pages of this version: move `docs/wiki-next/vX.Y.Z/*.md` into `docs/wiki/` (whole files), delete the folder, update
    the note in `docs/wiki-next/README.md`. This must happen **before** the build: the build copies `docs/wiki` into the app's help.
-5. README: copy `docs/readme-next/README.md` over `README.md`; update the "Upcoming changes" table in both.
-6. `docs/REQUIREMENTS.md`: set the statuses to ✅ with the version; plans: status line "Released in X.Y.Z".
-7. Commit and push; wait for the checks.
-8. Start the build (it builds, tests, signs, makes the help, publishes):
+6. README: copy `docs/readme-next/README.md` over `README.md`; update the "Upcoming changes" table in both.
+7. `docs/REQUIREMENTS.md`: set the statuses to ✅ with the version; plans: status line "Released in X.Y.Z".
+8. Commit and push; wait for the checks.
+9. Start the build (it builds, tests, signs, makes the help, publishes):
    ```
    gh api -X POST repos/GFGMNET/Workspace/actions/workflows/build-rust.yml/dispatches -f ref=main \
      -f 'inputs[version]=X.Y.Z' -F 'inputs[final]=true'      # beta: leave out final
    ```
    Never push to `main` while this build runs.
-9. Check the release: `gh api repos/GFGMNET/Workspace/releases/latest` → tag, not a pre-release, assets
+10. Check the release: `gh api repos/GFGMNET/Workspace/releases/latest` → tag, not a pre-release, assets
    `workspace-vX.Y.Z-windows-x64.zip`, `…-linux-x64.zip`, `workspace-signing.cer`, `SHA256SUMS`.
-10. Close the milestone (`gh api -X PATCH repos/GFGMNET/Workspace/milestones/<n> -f state=closed`); issues closed by `Closes #n`.
-11. Tell the maintainer in plain words: released, link, what is in it.
+11. Close the milestone (`gh api -X PATCH repos/GFGMNET/Workspace/milestones/<n> -f state=closed`); issues closed by `Closes #n`.
+12. Tell the maintainer in plain words: released, link, what is in it.
 
 ## Do not
 
