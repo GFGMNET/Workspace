@@ -78,7 +78,7 @@ A file-based project workspace (no database) with a GUI, Claude CLI integration 
 - **A `.gitignore` in every new project** (from #124; plan `docs/plans/GITIGNORE.md`, 1.0.3).
 - **MCP folder, Skills folder, "Download default" (decided 2026-12-01, 1.0.2):** plans `MCP-YAML.md`, `SKILLS-FOLDER.md`,
   `DOWNLOAD-DEFAULT.md`; how they work and how to add an MCP: `docs/AGENT-GUIDE.md` §9 and §10.
-- **Working with him (his words, 2026-12-07/08):** answers short. Don't ask what is obvious from what he said. An example he gives
+- **Working with him (his words, 2026-12-07/08):** finding what is missing or outdated is the assistant's job, never his — check it yourself before saying "done", and don't hand the checking back to him ("tell me what is missing"). Answers short. Don't ask what is obvious from what he said. An example he gives
   is an example, not a rule. When a plan changes, **update the plan first**, before any other work ("the order is important").
   Don't start checks or builds until he says so ("i never said start it"). Choosing a new screen layout: show three layouts as
   pictures, he scores each 0 (unusable) to 15 (perfect); a layout with 0–4 is replaced by a new one; none above 5 → three new ones.
