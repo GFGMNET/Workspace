@@ -63,7 +63,7 @@ The scripts are in `docs/plans/checks/`. A new plan gets its own check and a new
 | Branch `rust-vendor` | made by `rust-vendor.yml`: the Rust crates, so an environment without crates.io can build offline | keep; run the workflow again when crates change |
 | Branch `rust-lock-update` | made by `rust-lock-update.yml`: a new `rust/Cargo.lock` to take over into `main` | keep; it is overwritten each run |
 | Branches `check/dashboard-meta`, `check/dashboard-overview-blocks`, `check/gitignore`, `check/folders`, `check/editor`, `plans-pending`, `ticket-1.0`, `vscode-1.0.0.5`, `dependabot/github_actions/actions/upload-artifact-7` | old work branches; their work is already in `main` (or, for the Dependabot one, the pull request is closed) | **don't delete without the maintainer's OK** — ask if he wants them cleaned up |
-| Milestones `1.0.3` … `1.0.5` | empty (GitHub shows them as closed) | the next open version is 1.0.4 (8 Dec 2026) |
+| Milestones `1.0.3` … `1.0.5` | empty (GitHub shows them as closed) | the next open version is 1.0.5 (1.0.4 came out on 8 Dec 2026) |
 | Labels | `bug`, `hiccup`, `security`, `security-check`, `enhancement`, `vote`, `idea`, `possible-duplicate`, `documentation`, … | only the maintainer sets `bug` / `hiccup`; never add or remove labels on his issues without his OK |
 | Workflow charts `docs/workflow_*.md` | his own | never change |
 

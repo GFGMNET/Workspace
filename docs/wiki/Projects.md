@@ -33,7 +33,7 @@ and personal settings — see the [[FAQ]], *Can I put a project on Git?*
 
 ## Folders: where a feature saves
 
-Every feature saves into a folder inside the project. By default the folder has the feature's name (`wiki/`, `tasks/`,
+Every feature that saves files gets a folder inside the project when the project is made. Features whose content lives somewhere else — **Issues** (GitHub, Forgejo) and **Ticket** (GLPI) — save nothing in the project and have no folder (since 1.0.4; an empty `ticketsystem` folder from before can be deleted). By default the folder has the feature's name (`wiki/`, `tasks/`,
 `gallery/` …). **Files** and **Scripts** are the exception since 1.0.3: they use the project's own folder.
 
 With `folder:` under a feature, the project says where it saves instead. Features that name the same folder share it —

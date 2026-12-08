@@ -463,7 +463,7 @@ Live installations never use git; they are updated from **GitHub Releases** (#26
 - **Update now:** downloads the zip for this platform, checks it (Windows: the Authenticode signature must be the project's own certificate — fingerprint built in — and the file unchanged; Linux: SHA-256 from the release's `SHA256SUMS`), moves the current program into `.update/backup-<version>-<time>/`, and after the app has quit a small script puts the new program in place and starts it again (on Windows the script runs with one hidden window that all the tools it calls share — `SWAP_FLAGS` in `updater.rs`; until 1.0.3 each tool got a black window of its own and the update waited for one of them, #134). `data/`, `.update/` and `.git/` are never touched. If anything fails, the old program is put back.
 - **Releases** are made by `.github/workflows/build-rust.yml` (inputs `version`, `final`): it builds and tests on Windows and Linux, signs the Windows programs, builds the help pages, writes `SHA256SUMS` and build attestations, and publishes the release with the notes from `docs/releases/vX.Y.Z.md`. Without `final` it is a pre-release (beta).
 
-## 7h. Working together (being built for 1.0.4, plan [WORKING-TOGETHER](plans/WORKING-TOGETHER.md))
+## 7h. Working together (since 1.0.4, plan [WORKING-TOGETHER](plans/WORKING-TOGETHER.md))
 
 Several people, each with their own app, on one shared folder (shared any way they like). Switched on by a file next to
 the program: **`workspace.yaml`** with one line `data: <shared folder>`. Without the file — or with `WORKSPACE_DIR` set —
@@ -668,6 +668,7 @@ CLAUDE.md (8-part plan → checks in `plans/checks/` → *Ready 2 Deploy* → ne
 | 1.0.1 ✅ | Built-in features, Version Control, ComfyUI, Forgejo, text layouts, MCPs (6), LM Studio, Help, Dashboard | [plans/](plans/) | #60, #93–#96, #100, #109–#116 |
 | 1.0.2 ✅ | MCPs from YAML files, Higgsfield, Skills folder, "Download default" | [MCP-YAML](plans/MCP-YAML.md), [HIGGSFIELD](plans/HIGGSFIELD.md), [SKILLS-FOLDER](plans/SKILLS-FOLDER.md), [DOWNLOAD-DEFAULT](plans/DOWNLOAD-DEFAULT.md) | #128–#130 |
 | 1.0.3 (released 8 Dec 2026) | Dashboard: the old Overview parts as blocks, Folders, .gitignore in every new project, Editor (replaces the VS Code tab; #62 closed with it) | [DASHBOARD-OVERVIEW-BLOCKS](plans/DASHBOARD-OVERVIEW-BLOCKS.md), [FOLDERS](plans/FOLDERS.md), [GITIGNORE](plans/GITIGNORE.md), [EDITOR](plans/EDITOR.md) | #124 |
+| 1.0.4 (released 8 Dec 2026, fast track) | Working together ([plan](plans/WORKING-TOGETHER.md), §7h); "Update now" on Windows without black windows (#134); no folder for the Ticket system | | |
 | later | Version Control: write and push (an upgrade, own plan) | | |
 | — | macOS app | ❌ not planned (2026-11-18) | #56 |
 | — | Feature requests from users | paused for a review (2026-11-23) | |

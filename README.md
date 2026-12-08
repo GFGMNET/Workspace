@@ -20,11 +20,12 @@ Download the zip for your system from the [latest release](https://github.com/GF
 - **Windows** shows a warning until you trust the project's own signing certificate once — [how to trust it](https://github.com/GFGMNET/Workspace/wiki/Signing-certificate) · [Code signing policy](CODE-SIGNING-POLICY.md).
 - On the first start a `data/` folder is created next to the program for your projects. The home page offers to add the example projects.
 - **Updating:** the app checks GitHub once a week and offers new versions with one click (*Update now*). Before updating, back up your `data/` folder — [Backup](https://github.com/GFGMNET/Workspace/wiki/Backup). By hand: replace everything **except the `data/` folder**.
+- **Working together** (since 1.0.4): several people in the same project and the same file at the same time, each with their own Workspace, on a folder shared any way you like — [how to set it up](https://github.com/GFGMNET/Workspace/wiki/Working-together).
 - The chat feature needs [Claude CLI](https://docs.claude.com/en/docs/claude-code), installed and signed in (`claude` in a terminal).
 
 ## Upcoming changes
 
-**Planned** (no version and no date yet): working together — several people in the same project, and in the same file, at the same time. Ideas you can vote for: [Vote for features](https://github.com/GFGMNET/Workspace/wiki/Vote-for-features). What came with each version: [releases](https://github.com/GFGMNET/Workspace/releases).
+Nothing is planned yet. Ideas you can vote for: [Vote for features](https://github.com/GFGMNET/Workspace/wiki/Vote-for-features). What came with each version: [releases](https://github.com/GFGMNET/Workspace/releases).
 
 ## How it works
 

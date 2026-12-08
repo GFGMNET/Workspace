@@ -27,7 +27,7 @@ The rules and the maintainer's decisions are in [`CLAUDE.md`](../CLAUDE.md) — 
 - **What:** a desktop app (Windows 11 x64, Linux x64) for many kinds of projects. No database: everything is files in a
   `data/` folder. `project.yaml` lists *which* features a project has (each becomes a tab); `data/features/<key>.yaml` says
   *what* a feature is: `stores:` (how it is saved) + `layout:` (how it looks).
-- **Version:** 1.0.3 (8 Dec 2026, released by fast track). The app is **Rust + Tauri**. The old 0.x (Node + Electron) is deprecated.
+- **Version:** 1.0.4 (8 Dec 2026, released by fast track, like 1.0.3 the same day). The app is **Rust + Tauri**. The old 0.x (Node + Electron) is deprecated.
 - **Where things go:**
 
 | You want to … | Go to |
@@ -237,7 +237,7 @@ and `PROJECT_GITIGNORE` in `rust/crates/pw-core/src/workspace.rs`. Not when one 
 `show: tiles / upcoming / open / recent`; saving in `set_dashboard` (`pw-core/src/projects.rs`), drawing in
 `overviewPart` (`app/public/app.js`).
 
-## 12. Working together (being built for 1.0.4)
+## 12. Working together (since 1.0.4)
 
 Plan `docs/plans/WORKING-TOGETHER.md`; how far the build is stands in the table at the end of its part 8.
 

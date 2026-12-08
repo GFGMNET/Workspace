@@ -2,6 +2,7 @@
 
 - [[Home]]
 - [[Getting Started|Getting-Started]]
+- [[Working together|Working-together]]
 - [[Vote for features|Vote-for-features]]
 
 **Features**

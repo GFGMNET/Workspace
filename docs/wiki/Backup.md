@@ -4,6 +4,8 @@
 
 Everything that is yours lives in the **`data`** folder next to the program (next to `Workspace.exe` on Windows, `workspace` on Linux). The program itself can be downloaded again at any time, so **back up `data/`, and nothing else is needed.**
 
+**With [[Working together|Working-together]] (1.0.4)** your `data` folder is not next to the program: it is the folder the app shows as its data folder (Windows: `%LOCALAPPDATA%\Workspace\shared\…\data`). Back up that folder, and the shared folder too.
+
 ## What to back up
 
 ```

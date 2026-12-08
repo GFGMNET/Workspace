@@ -1,6 +1,6 @@
 # Plan: Working together on the same project
 
-**Ready 2 Deploy** (8 Dec 2026, 11:26 — the maintainer: "Plan: Working together on the same project is ready 2 deploy"). **Built for 1.0.4 on 8 Dec 2026** (Ready 2 Deploy is the word to build), on `main`, not released — except one step: old change files are not put together yet. See "How far the build is" at the end of part 8. Checked on 8 Dec 2026 with a trial version of the solution, not with the app (part 3). No open points (part 5). What the check did not cover (part 3) is Claude's to work out in the build. **No risk is rated major any more: risks 1, 3 and 4 were taken out on the maintainer's word on 8 Dec 2026 (obsolete with the changed solution), the three that are left are rated minor by him.** Comes from the vote idea #122 and the maintainer's meeting of 8 Dec 2026.
+**Ready 2 Deploy** (8 Dec 2026, 11:26 — the maintainer: "Plan: Working together on the same project is ready 2 deploy"). **Built on 8 Dec 2026 · Released in 1.0.4** (8 Dec 2026, by fast track at the maintainer's word) — except one step: old change files are not put together yet. See "How far the build is" at the end of part 8. Checked on 8 Dec 2026 with a trial version of the solution, not with the app (part 3). No open points (part 5). What the check did not cover (part 3) is Claude's to work out in the build. **No risk is rated major any more: risks 1, 3 and 4 were taken out on the maintainer's word on 8 Dec 2026 (obsolete with the changed solution), the three that are left are rated minor by him.** Comes from the vote idea #122 and the maintainer's meeting of 8 Dec 2026.
 
 ## 1) Name
 
@@ -8,7 +8,7 @@ Working together on the same project
 
 ## 2) Planned release version
 
-Not decided (maintainer, 8 Dec 2026: "for the version i am currently not sure. i want to see first the plan"). He did not name one when he approved the plan. By the rules in `CLAUDE.md` an approved feature goes into the open version, which is 1.0.4 — unless he says fast track (then a four-number version on top of the latest release).
+Not decided (maintainer, 8 Dec 2026: "for the version i am currently not sure. i want to see first the plan"). He did not name one when he approved the plan; by the rules it went into the open version. **1.0.4** — closed and released by fast track on 8 Dec 2026 at his word ("close the release and fast track for this as well, if possible today and asap").
 
 ## 3) Feasible? Checked per function, with the result
 

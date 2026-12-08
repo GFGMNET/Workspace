@@ -83,8 +83,8 @@ data/projects/blueprints/
 ```
 
 **Files** and **Scripts** make no folder: they show the project's own folder. **Chat** uses a folder called `chats`.
-**Issues** and **Ticket** keep nothing in the project — their content lives on GitHub, Forgejo or GLPI (in 1.0.3 an empty
-folder `ticketsystem` is still made; from 1.0.4 it is not).
+**Issues** and **Ticket** keep nothing in the project — their content lives on GitHub, Forgejo or GLPI (until 1.0.3 an empty
+folder `ticketsystem` was still made).
 
 **Example 2 — you name the folders.** Write `folder:` under a feature. Features that name the same folder share it:
 

@@ -15,6 +15,7 @@ Workspace/          ← the program: replaced on update
 
 - **Back up only `data/`.** It's plain files, so you can copy it, sync it with OneDrive, or put it on a USB stick. Details: [[Backup]].
 - **To keep the data somewhere else,** start with the environment variable `WORKSPACE_DIR` pointing to that folder.
+- **To work on it with several people,** name a shared folder in a file `workspace.yaml` next to the program: [[Working together|Working-together]]. The data folder is then on each PC, in the user's local app data.
 - **Deleted items** go to a `.trash` folder inside the project (or the workspace) instead of being removed.
 
 ## Updating
