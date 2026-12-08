@@ -1,6 +1,6 @@
 # Plan: Working together on the same project
 
-**Draft** (8 Dec 2026) — not approved, nothing checked, nothing built. **Three risks (1, 3 and 4) still carry the maintainer's rating "major" from before the solution was changed on 8 Dec 2026; he has not rated them again. As long as a risk is rated major, this feature goes into no release.** Comes from the vote idea #122 and the maintainer's meeting of 8 Dec 2026.
+**Draft** (8 Dec 2026) — not approved, nothing checked, nothing built. **No risk is rated major any more: risks 1, 3 and 4 were taken out on the maintainer's word on 8 Dec 2026 (obsolete with the changed solution), the three that are left are rated minor by him.** Comes from the vote idea #122 and the maintainer's meeting of 8 Dec 2026.
 
 ## 1) Name
 
@@ -107,12 +107,11 @@ Each risk with what avoids it or takes it down — expected, proven only when th
 
 | # | Risk | Avoided, or what takes it down | Rating by the maintainer (1 major · 2 normal · 3 minor) |
 |---|---|---|---|
-| 1 | The sharing tool brings a change late, and a save overwrites it | **Avoided by the changed solution** (part 8, step 1): no PC ever writes a file that another PC writes, so there is nothing to overwrite. Not checked | **1 major** — rated before the solution was changed; not rated again yet |
 | 2 | Two people change the same place at the same time (the same spot of a text, a picture) | Can't be avoided without a warning or a lock, and both are ruled out (decision 8). Nothing is lost (part 8, step 3), but the result may need a look. Not checked | **3 minor** (8 Dec 2026, 10:35: "an edge case so also minor"; before: 1 major) |
-| 3 | The app does not notice changes that arrive over a shared drive | **Avoided by the solution** (part 8, step 4): the app does not wait for the system, it looks itself. Not checked | **1 major** — rated before the solution was changed; not rated again yet |
-| 4 | The sharing tool makes its own conflict copy when two PCs save in the same seconds | **Avoided by the changed solution** (part 8, step 1): a sharing tool makes a conflict copy only when two PCs write the same file, and that does not happen any more. Not checked | **1 major** — rated before the solution was changed; not rated again yet |
 | 6 | People with different versions of the app on the same data folder | The older app says so and asks for the update (function 6) | **3 minor** |
 | 9 | How quickly one person sees the other's change depends on how fast the user's sharing tool is; the app can't make it faster | Nothing takes it down: it comes with "any way of sharing" (decision 4) | **3 minor** (8 Dec 2026, 10:35: "that is true but it is a minor risk") |
+
+**Risks 1, 3 and 4 were taken out on 8 Dec 2026 (10:40) on the maintainer's word: "they are obsolete due to the last change".** They were: 1 — the sharing tool brings a change late and a save overwrites it; 3 — the app does not notice changes that arrive over a shared drive; 4 — the sharing tool makes its own conflict copy when two PCs save in the same seconds. All three were rated major by him before. With the changed solution they can't happen (part 8, steps 1 and 4). That the solution really does this is shown by the test, not here (end of part 8).
 
 Risk 5 (secrets and settings in a shared data folder) was taken out on the maintainer's word (decision 2); the numbers of the other risks stay as they were. Risk 7 (real shared drives can't be checked on GitHub) was taken out too: not a risk — it is tested with a local copy and two sessions (maintainer, 8 Dec 2026). Risk 8 (the look of the app is fixed) was taken out as well: it is a rule for how every feature is built, not a risk of this one; Claude had put it on the list by mistake. Found by Claude on 8 Dec 2026 while going through the risks: risks 6 and 9.
 
