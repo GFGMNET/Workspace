@@ -1,8 +1,36 @@
-# Handover — state on 8 Dec 2026 (Berlin)
+# Handover — state on 9 Dec 2026, evening (Berlin)
 
 For any assistant (Claude or another model) that takes over this project. Read **`CLAUDE.md` first**: it holds all
 rules and the maintainer's decisions (brought up to date on 8 Dec 2026). Then **[AGENT-GUIDE.md](AGENT-GUIDE.md)** (how to build, what to consider) and
 **[LAYOUT-AND-DESIGN.md](LAYOUT-AND-DESIGN.md)** (the fixed look). This file says **where things stand** and **what comes next**.
+
+## Start here (9 Dec 2026, 17:40 — the maintainer goes on with another assistant from here)
+
+Claude's subscription ended on 9 Dec 2026. Everything is on `main` on GitHub; nothing is left only in Claude's environment.
+Checked at the handover: `main` is clean and pushed, no pull request is open, no release build is running, **no scheduled
+task exists**, tests and security checks on `main` were green on the last code change (8 Dec, release 1.0.4).
+
+**What is waiting, in the order it will come up:**
+
+| What | State | Waiting for |
+|---|---|---|
+| **Version 1.0.5** | open since 9 Dec 2026, closes by itself at the end of **Tuesday 15 Dec 2026** (5 workdays). Nothing is built into it yet. | When it closes: plans that are Ready 2 Deploy and built → complete beta → 5 test days (rule in `CLAUDE.md`). **Nothing does this by itself** — no scheduled task is set; you have to do it when the day comes, or he closes it earlier. If no plan is Ready 2 Deploy by then, there is nothing to release: tell him. |
+| **Chat: OpenRouter** (`docs/plans/CHAT-OPENROUTER.md`) | draft; both functions checked OK on 9 Dec against the real OpenRouter | **his "Ready 2 Deploy"** — he wants to ask some users first whether the feature is worth it. Then build it (skill `build-feature`) from the trial branch `check/chat-openrouter` (its changes in `chat.rs` and `workspace.rs` are **not** on `main`); what is still to do is in the plan's part 8 and in the note further down. |
+| **Screens in Rust** (`docs/plans/SCREENS-IN-RUST.md`, #136) | draft; no open points; one risk, rated **1 — major** by him; nothing checked | **his word to start the check.** The check has to measure start time and size, old and new (a major risk blocks every release until solved), and make the screen pictures, old next to new. Don't argue against this plan again — see the note further down. |
+| Issue #135 | the app's window has no Content-Security-Policy (found 9 Dec; an extra lock, not a known hole) | his word; not planned |
+| Issue #133 | Mermaid 12.3.0 → 12.4.1 (opened by the workflow on 7 Dec) | not asked for yet; the way: Actions *Update bundled libraries* (`update-vendor.yml`) |
+| Issue #132 | "Rust security check found a problem (2026-12-07)" — the check is green again since 8 Dec (serde_json update in 1.0.3) | still open; ask him whether to close it |
+
+**His rules for every technical task** (they were set in his Claude settings, not in the repository, until today — now also
+in `CLAUDE.md`): restate the goal as a short list and wait for his "yes" before building; build exactly what he asked for,
+alternatives only if he asks; look up every name, version, command and option you are not sure of; with every result say
+what you tested yourself, what you only looked up, and what is a guess — and if you could not test it, say so in the first
+sentence; never write "fixed" or "works" unless you ran it; a yes/no question is answered with yes or no first.
+
+**What went wrong most often with Claude, so you can skip it:** answers too long; asking him things that are the
+assistant's job (how to build, in which order, how to test); listing the assistant's own work or the nature of an outside
+service as a "risk"; giving an opinion again after he had decided; status reports that hid what was not done; and not
+updating this file without being reminded.
 
 ## The maintainer
 
@@ -51,6 +79,7 @@ under "Rules". 1.0.3 and 1.0.4 are out (both 8 Dec 2026, fast track); the open v
 | Open bugs | **none** · open security issues: **none** · open pull requests: **none**. The two Dependabot pull requests #126 (`actions/setup-python` 6 → 7 in `plan-checks.yml`) and #127 (`actions/github-script` 7 → 9 in `duplicate-check.yml`) were merged on 2 Dec 2026 at the maintainer's word ("merge both"), after Claude's check (skill `check-pull-request`). They change only these two helper workflows, nothing in the app or in 1.0.2. The duplicate check ran once with the new version (7 Dec, when #131 was opened): success. The ComfyUI plan check has not been started since |
 | **1.0.2** (7 Dec 2026) | The maintainer closed the version on 1 Dec 2026 (release planned for 6 Dec after 5 test days). On 4 Dec he asked for the release at once ("i want to push the new release sooner", "yes"). The release commit went to `main` that day (wiki pages, README, statuses), but **the release build failed twice on Linux**: the test of the VS Code tab took the build machine down. Reason: #131 — on Linux the app stopped VS Code with `kill -TERM -<number>`, and the system's `kill` (procps before 4.0.5) reads only the first digit, so a number starting with 1 meant "all programs of the user". That bug was also in 1.0.0 and 1.0.1. Claude stopped and asked; the maintainer saw it on 7 Dec and said go. Fixed on 7 Dec (`stop_args` in `ide.rs`: `kill -s TERM -- -<number>`; the VS Code test now checks that VS Code is really stopped), then the release build ran through: **1.0.2 is out since 7 Dec 2026** (<https://github.com/GFGMNET/Workspace/releases/tag/v1.0.2>, Windows and Linux, signed). Four plans are in the version: MCPs from YAML files (#128), Higgsfield, Skills from the Skills folder (#129), "Download default" (#130). |
 | **Beta 0.9.3.1** (1 Dec 2026) | The complete beta of 1.0.2 is out as a pre-release: <https://github.com/GFGMNET/Workspace/releases/tag/v0.9.3.1> (Windows and Linux, signed; built from `main` after tests, Rust, CodeQL and the Rust security check were green). Its notes: `docs/releases/v0.9.3.1.md`. |
+| Open issues (9 Dec 2026) | #132 (security-check, stale), #133 (Mermaid), #135 (Content-Security-Policy; labels enhancement + security — an extra lock, not a hole), #136 (plan Screens in Rust). Open bugs: none. Open pull requests: none. |
 | Scheduled task for 6 Dec | The one-time task "Release 1.0.2 (6 Dec, 19:00)" ran on 6 Dec, found the failed build and released nothing. It is used up; no scheduled task is active. |
 | Testing of 1.0.2 | The maintainer wrote on 4 Dec 2026 about the beta 0.9.3.1: "all works fine in the beta". Not tested by Claude (it can't open the app): the new screens in the real app window, "Download default" against the real GitHub from the app, Higgsfield with a real account, the Skills folder with the real Claude CLI. The fix for #131 was tried for real on Ubuntu 24.04 (a group of test programs, a bystander program survived) and by the tests on GitHub; it was never tried with a real VS Code on a Linux desktop. |
 | MCPs from YAML files (1 Dec 2026) | Plan `docs/plans/MCP-YAML.md`, #128. The new screen text (a card "from the MCP folder") was never seen in the real app. |

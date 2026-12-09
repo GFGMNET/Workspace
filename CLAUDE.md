@@ -1,6 +1,6 @@
 # Working on Project Workspace (rules for Claude and other agents)
 
-Read this first (then `docs/HANDOVER.md` for the current state). Last brought up to date: 8 Dec 2026 (the maintainer: "you are allowed to update claude.md"). The maintainer is not a developer: talk to them in plain words, short, no jargon,
+Read this first (then `docs/HANDOVER.md` for the current state). Last brought up to date: 9 Dec 2026 (the maintainer: "you are allowed to update claude.md"). The maintainer is not a developer: talk to them in plain words, short, no jargon,
 and only ask when a decision is really theirs.
 
 ## What this is
@@ -78,6 +78,12 @@ A file-based project workspace (no database) with a GUI, Claude CLI integration 
 - **A `.gitignore` in every new project** (from #124; plan `docs/plans/GITIGNORE.md`, 1.0.3).
 - **MCP folder, Skills folder, "Download default" (decided 2026-12-01, 1.0.2):** plans `MCP-YAML.md`, `SKILLS-FOLDER.md`,
   `DOWNLOAD-DEFAULT.md`; how they work and how to add an MCP: `docs/AGENT-GUIDE.md` §9 and §10.
+- **His rules for every technical task (his own settings, written here on 2026-12-09 for every assistant):** 1) before building
+  anything, restate his goal in one short list and wait for his "yes"; 2) build exactly what he asked for — don't swap in your
+  own approach, suggest alternatives only if he asks; 3) look up every name, version, command and option you aren't sure of
+  before you deliver — no guesses; 4) with every deliverable list what you tested yourself, what you only checked by searching
+  and what is still a guess — if you cannot test it, say so in the first sentence; 5) never write "fixed" or "works" unless you
+  have actually run it; 6) a yes/no question is answered starting with yes or no.
 - **Working with him (his words, 2026-12-07/08):** finding what is missing or outdated is the assistant's job, never his — check it yourself before saying "done", and don't hand the checking back to him ("tell me what is missing"). Answers short. Don't ask what is obvious from what he said. An example he gives
   is an example, not a rule. He describes the workflow and how it should feel for the user; how it is built is the assistant's job
   and is not asked back to him. **Open points in a plan are questions he has to answer so that the assistant can build** — written
