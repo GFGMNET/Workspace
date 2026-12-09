@@ -74,11 +74,12 @@ were building questions, which are Claude's, and the third he had already answer
 
 ## 7) Risks
 
-Not rated — the maintainer rates each risk himself (1 major, 2 normal, 3 minor).
+Rated by the maintainer on 9 Dec 2026. By the rule a plan with a major risk gets into no release: the risk has to be
+solved first — here: the check has to measure start time and size, old and new, and the result has to go to him.
 
 | # | Risk | Rating |
 |---|---|---|
-| 1 | The app starts slower or gets bigger than today. Not measured yet; the check measures it. | |
+| 1 | The app starts slower or gets bigger than today. Not measured yet; the check measures it. | **1 — major** (maintainer, 9 Dec 2026) |
 
 (The first draft listed four more: something breaks in the rewrite, the screen tests have holes while they are rewritten,
 a screen does not look as today, the Editor does not fit to a Rust screen. The maintainer, 9 Dec 2026: these are not risks
@@ -116,5 +117,5 @@ of the feature. The first, second and fourth are work Claude has to do and check
 - Documents: `docs/DESIGN.md`, `docs/LAYOUT-AND-DESIGN.md`, `docs/AGENT-GUIDE.md`, `CLAUDE.md` ("What this is"), the
   release notes; the screen tests in `tests/ui/`.
 
-By the plan rules: he rates the risk → the check, when he says so → results into part 3 → he approves (Ready 2 Deploy) →
+By the plan rules: the risk is rated (major — to be solved before any release) → the check, when he says so → results into part 3 → he approves (Ready 2 Deploy) →
 build.
