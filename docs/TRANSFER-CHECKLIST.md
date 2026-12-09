@@ -10,9 +10,9 @@ State 26 Nov 2026; the parts on plan checks, branches and milestones were update
 | 2 | Tell it to **read `AGENTS.md` first**. Many tools read `AGENTS.md` by themselves (e.g. Codex, Cursor). Some read another file name (Gemini CLI: `GEMINI.md`; GitHub Copilot: `.github/copilot-instructions.md`) — then that file needs one line: "Read AGENTS.md first." | first message to the new assistant | |
 | 3 | **Claude's access** to the repository stays until you remove it (GitHub → Settings → Applications / Integrations, and the GitHub connection in Claude). Your choice. | GitHub settings | |
 | 4 | The two **release texts** on GitHub (v1.0.1 links, v0.6.3 "deprecated") — see [FORGOTTEN-2026-11-26.md](FORGOTTEN-2026-11-26.md) points 1–2 | GitHub → Releases → Edit | |
+| 5 | Answer the open points in [NOT-REQUESTED-2026-11-26.md](NOT-REQUESTED-2026-11-26.md) (keep / undo) | with the new assistant | |
 | 6 | **Delete the OpenRouter key** you made on 9 Dec 2026 at OpenRouter (it was valid for one hour and is used up), and, if you like, the repository secret `OPENROUTER_KEY` (GitHub → Settings → Secrets and variables → Actions). A later run of that check needs a new key from you. | OpenRouter / GitHub settings | |
 | 7 | **Scheduled tasks:** Claude set a one-time task in its cloud for release days. None is active now, and they end with Claude. Ask the new assistant how it reminds itself — or tell it yourself when a version closes (1.0.5: end of Tuesday 15 Dec 2026). | first talk with the new assistant | |
-| 5 | Answer the open points in [NOT-REQUESTED-2026-11-26.md](NOT-REQUESTED-2026-11-26.md) (keep / undo) | with the new assistant | |
 
 ## B. For the new assistant: things that are not obvious
 
