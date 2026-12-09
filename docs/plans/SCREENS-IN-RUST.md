@@ -8,8 +8,7 @@ Screens in Rust
 
 ## 2) Planned release version
 
-1.0.5 — the open version (open until the end of Tuesday 15 Dec 2026). By the rule a plan that is not Ready 2 Deploy when its
-version is closed moves to the next version.
+Not decided. No version is open or planned (maintainer, 9 Dec 2026).
 
 ## 3) Feasible? Checked per function, with the result
 

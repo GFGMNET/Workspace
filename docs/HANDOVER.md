@@ -14,8 +14,8 @@ task exists**, tests and security checks on `main` were green on the last code c
 
 | What | State | Waiting for |
 |---|---|---|
-| **Version 1.0.5** | open since 9 Dec 2026, closes by itself at the end of **Tuesday 15 Dec 2026** (5 workdays). Nothing is built into it yet. | When it closes: plans that are Ready 2 Deploy and built → complete beta → 5 test days (rule in `CLAUDE.md`). **Nothing does this by itself** — no scheduled task is set; you have to do it when the day comes, or he closes it earlier. If no plan is Ready 2 Deploy by then, there is nothing to release: tell him. |
-| **Chat: OpenRouter** (`docs/plans/CHAT-OPENROUTER.md`) | draft; both functions checked OK on 9 Dec against the real OpenRouter | **his "Ready 2 Deploy"** — he wants to ask some users first whether the feature is worth it. Then build it (skill `build-feature`) from the trial branch `check/chat-openrouter` (its changes in `chat.rs` and `workspace.rs` are **not** on `main`); what is still to do is in the plan's part 8 and in the note further down. |
+| **Next version** | **None is open or planned** (his words, 9 Dec 2026: "there is no 1.0.5 yet planned"). Claude had counted the plan draft Chat: OpenRouter as the first feature of 1.0.5 and told him it would close on 15 Dec — that was wrong; a draft opens no version. | The next version (1.0.5) opens when he asks for a feature for it; from that day it is open 5 workdays (rule in `CLAUDE.md`). No scheduled task is set for anything. |
+| **Chat: OpenRouter** (`docs/plans/CHAT-OPENROUTER.md`) | draft; both functions checked OK on 9 Dec against the real OpenRouter | **his "Ready 2 Deploy"** — he wants to ask some users first whether the feature is worth it. Then (that opens the next version) build it (skill `build-feature`) from the trial branch `check/chat-openrouter` (its changes in `chat.rs` and `workspace.rs` are **not** on `main`); what is still to do is in the plan's part 8 and in the note further down. |
 | **Screens in Rust** (`docs/plans/SCREENS-IN-RUST.md`, #136) | draft; no open points; one risk, rated **1 — major** by him; nothing checked | **his word to start the check.** The check has to measure start time and size, old and new (a major risk blocks every release until solved), and make the screen pictures, old next to new. Don't argue against this plan again — see the note further down. |
 | Issue #135 | the app's window has no Content-Security-Policy (found 9 Dec; an extra lock, not a known hole) | his word; not planned |
 | Issue #133 | Mermaid 12.3.0 → 12.4.1 (opened by the workflow on 7 Dec) | not asked for yet; the way: Actions *Update bundled libraries* (`update-vendor.yml`) |
@@ -63,7 +63,7 @@ belongs to the documents that every change updates.
 
 **Still valid** for every version from now on: the release rule (complete beta → 5 test days → release, once 5 days later on a
 bug), urgent fixes with four numbers, **closed versions and fast track (new, 8 Dec 2026 — see `CLAUDE.md`)**, the security gate, the plan rules, the bug/hiccup rules, the vote rules and everything
-under "Rules". 1.0.3 and 1.0.4 are out (both 8 Dec 2026, fast track); the open version is **1.0.5**, open since 9 Dec 2026 (first feature asked for it: Chat: OpenRouter) until the end of Tuesday 15 Dec 2026 — counted by Claude with 9 Dec as day one; he was told.
+under "Rules". 1.0.3 and 1.0.4 are out (both 8 Dec 2026, fast track); **no version is open or planned** (the maintainer, 9 Dec 2026) — the next one, 1.0.5, opens when he asks for a feature for it.
 
 ## Where things stand
 

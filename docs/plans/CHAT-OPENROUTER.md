@@ -9,8 +9,8 @@ Chat: OpenRouter
 
 ## 2) Planned release version
 
-1.0.5 — the open version. This request opened it on 9 Dec 2026, so by the rule (5 workdays) it is open until the end of
-Tuesday 15 Dec 2026, unless the maintainer closes it earlier.
+Not decided. No version is open or planned (maintainer, 9 Dec 2026); he first asks some users whether the feature is worth
+it. The version is set when he says Ready 2 Deploy.
 
 ## 3) Feasible? Checked per function, with the result
 
