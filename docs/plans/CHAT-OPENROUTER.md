@@ -54,16 +54,18 @@ None. (The two that stood here were answered by the maintainer on 9 Dec 2026: de
 
 ## 7) Risks
 
-The maintainer rates each risk himself: 1 major, 2 normal, 3 minor. A plan with a major risk gets into no release.
+None.
 
-| # | Risk | What takes it down | Rating by the maintainer |
-|---|---|---|---|
-| 2 | It costs money per use, and the app sets no limit. The model can work through many steps by itself; every step is paid | Whoever owns the key sets a limit on it at OpenRouter (decision 6; OpenRouter offers a credit limit per key); said in the wiki page | not rated yet (the maintainer said who manages it, decision 6, but gave no number) |
-| 3 | How good it is depends on the model. Cheap or free models often handle the file tools badly | The wiki page says so and that a model must be able to use tools | not rated yet |
-| 4 | Someone writes the key itself into `project.yaml` instead of the placeholder — with Working together that file is shared with everyone | The app does not use a key that stands in the file itself and says how to do it right (part 8) | not rated yet |
-| 5 | OpenRouter is an outside service: it can change, be slow or be down | A clear message in the chat (decision 4) | not rated yet |
+Claude had listed five. The maintainer took all of them out on 9 Dec 2026: he understands what they say, but none of
+them is a risk of this feature — "it is most like how the Claude integration works":
 
-Risk 1 (the chat and the files the model reads leave the PC) was taken out on the maintainer's word on 9 Dec 2026 (decision 3); the numbers of the other risks stay as they were. With it went the open point about a note in the chat.
+| What Claude had listed | The maintainer, 9 Dec 2026 |
+|---|---|
+| The chat and the files the model reads leave the PC | Not a risk: it is how OpenRouter works, the same as with Claude (decision 3). |
+| It costs money per use, and the app sets no limit | No risk: costs and usage are managed by the user or by his manager, not by the app (decision 6). |
+| How good it is depends on the model | No risk: the user decides the model. |
+| Someone writes the key itself into `project.yaml` | No risk: it is what the user does, not the responsibility of the app. |
+| OpenRouter can change, be slow or be down | Not a risk: the same case as Claude — if it is down it is not usable; that is the design. |
 
 ## 8) Detail workflow
 
@@ -91,11 +93,11 @@ How it works:
   Both are read from OpenRouter's documentation on 9 Dec 2026 (<https://openrouter.ai/docs/api/reference/authentication>), not tried.
 - The key is taken from the app's secrets at the moment of the request (`${secret:…}`, as `glpi.rs` does it for the
   Ticket system). It is never written into the project folder, a chat file or a log.
-- A key that stands in `project.yaml` itself (not as `${secret:…}`) is not used: the chat says that the key belongs under
-  Settings → Secrets (risk 4).
+- A key written into `project.yaml` itself is treated as the Ticket system treats a token written there: the app does
+  nothing special about it. Where the key belongs is said in the wiki page (the maintainer, 9 Dec 2026: what the user
+  writes there is not the responsibility of the app).
 - No new screen and no layout change: the setting is made in `project.yaml`, like `engine: lmstudio`.
 - Documents: the wiki page of the Chat (how to set it, that it is paid per use, that the model must be able to use tools), the release notes,
   `docs/DESIGN.md`.
 
-By the plan rules: the check, when the maintainer says so → results into part 3 → he rates the risks → he approves
-(Ready 2 Deploy) → build.
+By the plan rules: the check, when the maintainer says so → results into part 3 → he approves (Ready 2 Deploy) → build.
