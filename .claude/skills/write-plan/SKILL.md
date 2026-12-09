@@ -25,6 +25,9 @@ The **functions come from the maintainer** — never plan from your own guess; a
 - **5) Open points** holds only questions the maintainer has to answer so that you can build — each written as a question,
   about what the user experiences. He describes the workflow and how it feels for the user; how it is built is your job. Your
   own technical choices are not open points: they go into part 8, marked as chosen by you (maintainer, 8 Dec 2026).
+- **7) Risks** holds only what can go wrong with the feature itself once it is built and tested. Not risks: how an outside
+  service works, what the user decides himself, and your own work (something could break while building, tests to rewrite,
+  the order of building) — you check and decide that yourself. He rates each risk; never write a rating for him (9 Dec 2026).
 - **7) Risks** holds what can go wrong with the feature itself; he rates each one. Not risks: how an outside service
   works (content leaves the PC, it costs money, it can be down) and what the user decides himself (maintainer, 9 Dec 2026).
 - Before showing the plan, list yourself what in it was not requested.

@@ -28,7 +28,8 @@ window engines (WebKit on Linux, Edge/WebView2 on Windows), with the real app se
 
 - function 1: the screen opens, shows the project's real data and can save a change;
 - function 2: a file opens in the Editor from inside that Rust screen, a chart is drawn and code is coloured;
-- function 3: pictures of the screen, old and new, taken by the check and put side by side into `docs/plans/img/`.
+- function 3: pictures of the screen, old and new, taken by the check and put side by side into `docs/plans/img/`; and how
+  long the app needs to show the screen and how big it is, old and new (risk 1).
 
 ## 4) Description
 
@@ -56,13 +57,10 @@ The screens there are today (each needs its pictures):
 
 ## 5) Open points, only about this feature
 
-1. Today the screens are files in the app's folder that someone can open and change with a text editor (your decision for
-   1.0: "screens stay as files on disk"). Rust screens are packed into one file that can't be read or changed by hand. Is
-   that OK?
-2. Do you want all screens changed in one version, or screen by screen over several versions (then old and new screens
-   live next to each other for a while, and you get the pictures in smaller portions)?
-3. Where a screen in Rust can't look exactly as today: do you want to decide each such place from the pictures before it
-   is built in, or only see all pictures at the end?
+None.
+
+(The first draft had three questions here. The maintainer, 9 Dec 2026: they showed that the goal was not understood — two
+were building questions, which are Claude's, and the third he had already answered. They are now in part 8 and decision 5.)
 
 ## 6) Decisions, only about this feature
 
@@ -72,6 +70,7 @@ The screens there are today (each needs its pictures):
 | 2 | What exists only in JavaScript and is made by others stays JavaScript: the Editor (Monaco), Mermaid, highlight.js (maintainer, 9 Dec 2026). |
 | 3 | The reasons are security and maintaining, also for a team that works without an assistant (maintainer, 9 Dec 2026). That fewer people know Rust for screens, and that two parts stay JavaScript, are not reasons against it. |
 | 4 | Because the look could change, a lot of screen pictures are needed (maintainer, 9 Dec 2026). |
+| 5 | Who does what (confirmed by the maintainer, 9 Dec 2026): he looks at the pictures of the screens and says what is OK. Everything about how it is built, in which order, how it is tested, and that nothing that works today gets lost, is Claude's job and is not asked back to him. |
 
 ## 7) Risks
 
@@ -79,11 +78,11 @@ Not rated — the maintainer rates each risk himself (1 major, 2 normal, 3 minor
 
 | # | Risk | Rating |
 |---|---|---|
-| 1 | Something that works today works differently or not at all after the rewrite, and nobody notices before the release, because every screen is written again from zero. | |
-| 2 | The screen tests (`tests/ui/`) are written for today's screens. While they are rewritten too, the safety net for the screens has holes. | |
-| 3 | A screen can't be made to look exactly as today (see open point 3). | |
-| 4 | The Editor, Mermaid or highlight.js don't work together with a Rust screen as smoothly as with today's screens (typing, saving, two files side by side, the live view of Working together). | |
-| 5 | The app starts slower or gets bigger. Not measured. | |
+| 1 | The app starts slower or gets bigger than today. Not measured yet; the check measures it. | |
+
+(The first draft listed four more: something breaks in the rewrite, the screen tests have holes while they are rewritten,
+a screen does not look as today, the Editor does not fit to a Rust screen. The maintainer, 9 Dec 2026: these are not risks
+of the feature. The first, second and fourth are work Claude has to do and check; the third is what the pictures are for.)
 
 ## 8) Detail workflow
 
@@ -104,9 +103,18 @@ Not rated — the maintainer rates each risk himself (1 major, 2 normal, 3 minor
 - Pictures: the check and later the screen tests take them in the app's window engines and put them into
   `docs/plans/img/` as pairs, old and new. Pictures of today's screens could not be made in Claude's environment on
   9 Dec 2026 (the browser there hangs on the app's pages); they come from GitHub.
-- Order of work, if screen by screen (open point 2): the simple screens first, the Editor screen and the Chat last.
+- Order: built screen by screen on a branch of its own, the simple screens first, the Editor screen and the Chat last.
+  It goes to the users in one step, in one version — no app with old and new screens mixed.
+- Nothing gets lost: before a screen is rewritten, what it can do today is written down as a list from its code and its
+  tests; the Rust screen has to pass the same screen tests (`tests/ui/`, adjusted where they look at how the page is
+  built) and the list, before its old file is removed. The contract tests stay untouched — they test the program behind.
+- Pictures: every screen, old next to new, goes to the maintainer before the release. A place that does not look as today
+  is shown to him in the pictures; a new layout goes by the layout rule (three pictures, his scores).
+- The screens are then packed into one file inside the app's folder instead of 5 files that can be read. The line "screens
+  stay as files on disk" of 1.0 was about not baking the screens into the program; that stays true — the file can still be
+  swapped without a new program.
 - Documents: `docs/DESIGN.md`, `docs/LAYOUT-AND-DESIGN.md`, `docs/AGENT-GUIDE.md`, `CLAUDE.md` ("What this is"), the
   release notes; the screen tests in `tests/ui/`.
 
-By the plan rules: he answers the open points and rates the risks → the check, when he says so → results into part 3 →
-he approves (Ready 2 Deploy) → build.
+By the plan rules: he rates the risk → the check, when he says so → results into part 3 → he approves (Ready 2 Deploy) →
+build.
