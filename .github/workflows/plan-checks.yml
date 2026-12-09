@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       plan:
-        description: "Which plan to check: all, git-svn, vscode, signing, glpi, dashboard, comfyui, lmstudio, help, forgejo, builtin, layouts, skills, opengame, mcp-yaml, skills-folder, dashboard-overview-blocks, gitignore, folders, editor or working-together"
+        description: "Which plan to check: all, git-svn, vscode, signing, glpi, dashboard, comfyui, lmstudio, help, forgejo, builtin, layouts, skills, opengame, mcp-yaml, skills-folder, dashboard-overview-blocks, gitignore, folders, editor, working-together or chat-openrouter (only when asked by name: it uses the OpenRouter key)"
         default: all
 
 permissions:
@@ -768,3 +768,35 @@ jobs:
           node-version: 22
       - name: Check (several people on one shared folder, with the trial version of the solution)
         run: node docs/plans/checks/working-together-check.js
+
+  # Chat: OpenRouter (plan CHAT-OPENROUTER): the real OpenRouter and the real app server. The key is the repository secret
+  # OPENROUTER_KEY (set by the maintainer); without it the steps that need a key are reported as not tried.
+  # Until the feature is built on main, start it on the trial branch check/chat-openrouter (ref).
+  chat-openrouter:
+    if: inputs.plan == 'chat-openrouter'
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-latest]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    env:
+      PW_INSTALL: ${{ github.workspace }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: rust
+      - name: Build the app server (1.0)
+        working-directory: rust
+        run: cargo build -p pw-server --release --locked
+      - name: Check (the real OpenRouter, the real app)
+        env:
+          PW_SERVER_CMD: ${{ github.workspace }}/rust/target/release/workspace-server {port}
+          OPENROUTER_KEY: ${{ secrets.OPENROUTER_KEY }}
+        run: node docs/plans/checks/chat-openrouter-check.js

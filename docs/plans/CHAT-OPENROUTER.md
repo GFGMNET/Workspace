@@ -1,6 +1,6 @@
 # Plan: Chat: OpenRouter
 
-**Draft** (9 Dec 2026) — not approved, nothing checked, nothing built. An upgrade of the Chat feature; it builds on
+**Draft** (9 Dec 2026) — not approved, nothing built. Both functions are checked (9 Dec 2026, 14:18): OK. An upgrade of the Chat feature; it builds on
 [LM Studio in the Chat](LMSTUDIO.md) (1.0.1).
 
 ## 1) Name
@@ -16,24 +16,32 @@ Tuesday 15 Dec 2026, unless the maintainer closes it earlier.
 
 | # | Function | Result |
 |---|---|---|
-| 1 | The Chat can be set to OpenRouter, as a third choice next to Claude and LM Studio | **not checked yet** |
-| 2 | The OpenRouter key is stored as a secret, like the tokens of the Ticket system: `project.yaml` holds only a placeholder, the key is entered under Settings → Secrets and is never written into the project folder | **not checked yet** |
+| 1 | The Chat can be set to OpenRouter, as a third choice next to Claude and LM Studio | **OK** (trial version) |
+| 2 | The OpenRouter key is stored as a secret, like the tokens of the Ticket system: `project.yaml` holds only a placeholder, the key is entered under Settings → Secrets and is never written into the project folder | **OK** (trial version) |
 
-Checked: 0 · OK: 0 · Failed: 0 · Unchecked: 2
+Checked: 2 · OK: 2 · Failed: 0 · Unchecked: 0
 
-No check is written and none was started; that waits for the maintainer's word.
+Checked on 9 Dec 2026 at the maintainer's word ("i set the key run the checks now"), on Windows and Linux, against the
+real OpenRouter and the real app server: `docs/plans/checks/chat-openrouter-check.js`, workflow *Plan checks*
+(`chat-openrouter`), run 48310067122. The maintainer's point of the same day: a check against a stand-in that Claude builds
+from the documentation makes no sense — so nothing in this check plays OpenRouter.
 
-The maintainer, 9 Dec 2026: a feature needs checks, that is the rule — but a check against a stand-in that Claude builds
-from the documentation makes no sense: it only shows that the stand-in agrees with what Claude read. So the check
-(`docs/plans/checks/chat-openrouter-check.js`, workflow *Plan checks*, Windows and Linux) tries the real things:
+"Trial version" means: the app server was built from the trial branch `check/chat-openrouter`, where the LM Studio part
+of the chat was given OpenRouter's address and the key. That branch is not the build — the build follows Ready 2 Deploy.
 
-- **Function 1, against the real OpenRouter:** the address answers; the list of models can be read; a request without a
-  key is turned down for the missing key — not for a wrong address or a wrong form; and with the maintainer's key (0 € on
-  it) a model that costs nothing gives a whole answer, word by word, through the app.
-- **Function 2, with the real app:** with `key: ${secret:openrouter-key}` in `project.yaml` and the key under Settings →
-  Secrets, the app sends that key along with the request, and the key stands nowhere in the project folder or in a chat file.
+What was tried, with the result (the same on Windows and Linux):
 
-Not shown by it: a model that costs money (the key has 0 € on it).
+- **Function 1.** OpenRouter's address answers and lists its models (475; 13 of them cost nothing and can use tools). A
+  request without a key is turned down for the missing key (401). OpenRouter accepts the maintainer's key (0 € on it).
+  Through the app, a chat set to `engine: openrouter` got a whole answer from a model that costs nothing
+  (`meta/muse-ember-1.1:free`), and the model created a file in the project folder with the app's tools.
+- **Function 2.** With no key under Settings → Secrets the chat says that the key is missing and sends nothing. A made-up
+  key entered under Settings → Secrets is the one that is sent: OpenRouter turns it down, and the chat says the key was not
+  accepted. After the chats with the real key, the key stands in no file of the project folder and in no chat file, in no
+  answer of the app and not in the app's output; `project.yaml` holds only `api_key: ${secret:openrouter-key}`.
+
+Not shown by it: a model that costs money (the key has 0 € on it); the chat in the app's window (the check talks to the
+app server, as the other chat checks do); "word by word" — the answer came in pieces, but a short one in only 2.
 
 ## 4) Description
 
@@ -80,7 +88,7 @@ them is a risk of this feature — "it is most like how the Claude integration w
 
 ## 8) Detail workflow
 
-**Chosen by Claude** (how it is built — not the maintainer's words, not questions to him). Not checked.
+**Chosen by Claude** (how it is built — not the maintainer's words, not questions to him). Tried with the trial version (part 3).
 
 What the user does:
 
@@ -91,7 +99,7 @@ What the user does:
    chat:
      engine: openrouter
      model: <the model's name as OpenRouter lists it>
-     key: ${secret:openrouter-key}
+     api_key: ${secret:openrouter-key}
    ```
 
 3. Uses the Chat as before.
@@ -101,7 +109,9 @@ How it works:
 - The Chat's LM Studio part already talks to a model in the common "OpenAI style" and gives it the app's own tools.
   OpenRouter speaks the same style. So OpenRouter uses that same part of the program, with OpenRouter's address
   (`https://openrouter.ai/api/v1/chat/completions`) and the key sent along with every request (`Authorization: Bearer <key>`).
-  Both are read from OpenRouter's documentation on 9 Dec 2026 (<https://openrouter.ai/docs/api/reference/authentication>), not tried.
+  Both are read from OpenRouter's documentation on 9 Dec 2026 (<https://openrouter.ai/docs/api/reference/authentication>) and tried in the check.
+- The line is called `api_key:`, not `key:` — found in the check: the app already uses the word `key` for the name of the tab itself.
+- Still to do in the build (seen in the trial, not done there): the chat's input line says "Ask Claude" for OpenRouter (it should say "Ask the model", as for LM Studio), and the chat file notes `lmstudio` as its engine.
 - The key is taken from the app's secrets at the moment of the request (`${secret:…}`, as `glpi.rs` does it for the
   Ticket system). It is never written into the project folder, a chat file or a log.
 - A key written into `project.yaml` itself is treated as the Ticket system treats a token written there: the app does
@@ -111,4 +121,4 @@ How it works:
 - Documents: the wiki page of the Chat (how to set it, that it is paid per use, that the model must be able to use tools), the release notes,
   `docs/DESIGN.md`.
 
-By the plan rules: the check, when the maintainer says so → results into part 3 → he approves (Ready 2 Deploy) → build.
+By the plan rules: the check is done and its results are in part 3 → he approves (Ready 2 Deploy) → build.
