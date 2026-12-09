@@ -27,13 +27,13 @@ The maintainer, 9 Dec 2026: a feature needs checks, that is the rule — but a c
 from the documentation makes no sense: it only shows that the stand-in agrees with what Claude read. So the check
 (`docs/plans/checks/chat-openrouter-check.js`, workflow *Plan checks*, Windows and Linux) tries the real things:
 
-- **Function 1, against the real OpenRouter, without a key:** the address answers; the list of models can be read; and a
-  request sent exactly the way the app sends it is turned down for the missing key — not for a wrong address or a wrong
-  form. That shows the app talks to OpenRouter the right way, up to the key.
+- **Function 1, against the real OpenRouter:** the address answers; the list of models can be read; a request without a
+  key is turned down for the missing key — not for a wrong address or a wrong form; and with the maintainer's key (0 € on
+  it) a model that costs nothing gives a whole answer, word by word, through the app.
 - **Function 2, with the real app:** with `key: ${secret:openrouter-key}` in `project.yaml` and the key under Settings →
   Secrets, the app sends that key along with the request, and the key stands nowhere in the project folder or in a chat file.
 
-Not shown by it: a whole answer from a model. That needs a key, and there is none (decision 5).
+Not shown by it: a model that costs money (the key has 0 € on it).
 
 ## 4) Description
 
@@ -59,7 +59,7 @@ None. (The two that stood here were answered by the maintainer on 9 Dec 2026: de
 | 1 | The Chat gets a third engine: OpenRouter, next to Claude (default) and LM Studio (maintainer, 9 Dec 2026). |
 | 2 | The OpenRouter key is stored like a secret, as the Ticket system does it (maintainer, 9 Dec 2026). |
 | 4 | OpenRouter is like LM Studio in everything else — "yes, same permission" (maintainer, 9 Dec 2026): the model may read, create, change and delete files in the project and run commands; `permissions:` (`ask` / `auto` / `read-only`) works the same; `model:` names the model; a clear message in the chat when OpenRouter can't be reached, the key is missing or the model does not exist (plan LMSTUDIO, decisions 3, 6, 8, 9). |
-| 5 | There is no OpenRouter key for the check, and none is needed: "OpenRouter is good documented on the web" (maintainer, 9 Dec 2026). |
+| 5 | At first: no OpenRouter key for the check, and none is needed — "OpenRouter is good documented on the web". Then, the same day (14:07): "i still think you don't need a key, but i made one", with 0 € on it (maintainer, 9 Dec 2026). The key is kept only as a secret of the GitHub repository (`OPENROUTER_KEY`), which he sets himself; it stands in no file. |
 | 7 | A feature needs checks, but they must make sense: a check against a stand-in built from the documentation does not (maintainer, 9 Dec 2026). The check tries the real OpenRouter as far as it goes without a key, and the real app (part 3). |
 | 6 | What it costs is managed by whoever owns the key: "the usage is managed by the maintainer, so the maintainer has to set a limit to the key" (maintainer, 9 Dec 2026). The app sets no limit. |
 
