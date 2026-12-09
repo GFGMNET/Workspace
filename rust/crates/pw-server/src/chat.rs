@@ -290,10 +290,13 @@ pub fn run_turn(ws: Arc<Workspace>, slug: &str, key: &str, body: &Value) -> Resu
         if let Some(i) = def["instructions"].as_str().filter(|i| !i.trim().is_empty()) { prompt = format!("(Project instructions: {})\n\n{prompt}", i.trim()); }
     }
     // engine: lmstudio — a model in LM Studio answers instead of Claude CLI (plan LMSTUDIO)
-    if def["engine"].as_str().map(|e| e.trim().eq_ignore_ascii_case("lmstudio")).unwrap_or(false) {
+    // engine: openrouter — the same way, at OpenRouter's address, with the key from the Secrets (plan CHAT-OPENROUTER)
+    let engine = def["engine"].as_str().map(|e| e.trim().to_ascii_lowercase()).unwrap_or_default();
+    if engine == "lmstudio" || engine == "openrouter" {
+        let or_key = if engine == "openrouter" { Some(ws.secrets_resolve(def["api_key"].as_str().unwrap_or("")).trim().to_string()) } else { None };
         let first = cf.lock().unwrap().chat["lmHistory"].as_array().map(|a| a.is_empty()).unwrap_or(true);
         let text = if first { prompt } else { message.clone() };
-        tokio::spawn(lm_turn(p.dir.clone(), def.clone(), id.clone(), mode.clone(), text, cf.clone(), tx.clone(), stop_rx));
+        tokio::spawn(lm_turn(p.dir.clone(), def.clone(), id.clone(), mode.clone(), text, cf.clone(), tx.clone(), stop_rx, or_key));
         return Ok(rx);
     }
     let mut args: Vec<String> = ["-p", "--output-format", "stream-json", "--verbose", "--include-partial-messages"].iter().map(|s| s.to_string()).collect();
@@ -634,9 +637,10 @@ async fn lm_run_tool(dir: &Path, name: &str, a: &Value) -> (bool, String) {
     }
 }
 
-async fn lm_turn(dir: PathBuf, def: Value, id: String, mode: String, text: String, cf: Arc<Mutex<ChatFile>>, tx: Emitter, mut stop_rx: oneshot::Receiver<()>) {
+async fn lm_turn(dir: PathBuf, def: Value, id: String, mode: String, text: String, cf: Arc<Mutex<ChatFile>>, tx: Emitter, mut stop_rx: oneshot::Receiver<()>, or_key: Option<String>) {
+    let name = if or_key.is_some() { "OpenRouter" } else { "LM Studio" };
     let url = def["url"].as_str().map(|u| u.trim().trim_end_matches('/').to_string()).filter(|u| !u.is_empty()).unwrap_or_else(|| "http://127.0.0.1:1234".into());
-    let url = url.trim_end_matches("/v1").to_string();
+    let url = if or_key.is_some() { "https://openrouter.ai/api".to_string() } else { url.trim_end_matches("/v1").to_string() };
     let model = def["model"].as_str().unwrap_or("").trim().to_string();
     let mut reply = json!({ "role": "assistant", "text": "", "tools": [], "time": now_iso() });
     let push_text = |reply: &mut Value, t: &str| { let s = reply["text"].as_str().unwrap_or("").to_string() + t; reply["text"] = json!(s); };
@@ -649,21 +653,29 @@ async fn lm_turn(dir: PathBuf, def: Value, id: String, mode: String, text: Strin
     let (turn_id, token) = (hex(8), hex(16));
     turns().lock().unwrap().insert(turn_id.clone(), Turn { token: token.clone(), tx: tx.clone(), pending: HashMap::new(), chat: cf.clone() });
     let (mut error, mut stopped) = (Value::Null, false);
-    let _ = tx.send(json!({ "type": "status", "text": "LM Studio is working…", "model": model }));
-    if model.is_empty() { error = json!("Set the LM Studio model in project.yaml: model: under the chat (e.g. model: qwen/qwen3-coder-30b)."); }
+    let _ = tx.send(json!({ "type": "status", "text": format!("{name} is working…"), "model": model }));
+    if let Some(k) = &or_key {
+        if model.is_empty() { error = json!("Set the OpenRouter model in project.yaml: model: under the chat, written as OpenRouter lists it."); }
+        else if k.is_empty() || k.contains("${") { error = json!("The OpenRouter key is missing. Enter it under Settings → Secrets, with the name project.yaml uses for it (api_key: ${secret:openrouter-key} → openrouter-key)."); }
+    } else if model.is_empty() { error = json!("Set the LM Studio model in project.yaml: model: under the chat (e.g. model: qwen/qwen3-coder-30b)."); }
     let tools = lm_tool_defs();
     let client = reqwest::Client::builder().connect_timeout(Duration::from_secs(10)).build().unwrap_or_else(|_| reqwest::Client::new());
     'turn: for _step in 0..30 {
         if !error.is_null() { break; }
-        let req = client.post(format!("{url}/v1/chat/completions")).json(&json!({ "model": model, "messages": history, "tools": tools, "stream": true })).send();
+        let req = client.post(format!("{url}/v1/chat/completions")).json(&json!({ "model": model, "messages": history, "tools": tools, "stream": true }));
+        let req = match &or_key { Some(k) => req.bearer_auth(k), None => req }.send();
         let resp = tokio::select! { r = req => r, _ = &mut stop_rx => { stopped = true; break 'turn; } };
         let mut resp = match resp {
+            Err(e) if or_key.is_some() => { error = json!(format!("OpenRouter can't be reached ({url}). Check the internet connection. ({})", e.without_url())); break; }
             Err(e) => { error = json!(format!("LM Studio can't be reached at {url}. Start LM Studio and turn on its server (Developer → Start server), and check url: in project.yaml. ({e})")); break; }
             Ok(r) if !r.status().is_success() => {
                 let code = r.status().as_u16(); let body = r.text().await.unwrap_or_default();
                 let msg = serde_json::from_str::<Value>(&body).ok().and_then(|v| v["error"]["message"].as_str().or(v["error"].as_str()).map(|s| s.to_string())).unwrap_or(body);
                 let low = msg.to_lowercase();
-                error = json!(if low.contains("model") && (low.contains("not") || low.contains("load") || low.contains("found")) {
+                error = json!(if or_key.is_some() {
+                    if code == 401 { format!("OpenRouter did not accept the key. Check the key under Settings → Secrets. OpenRouter says: {msg}") }
+                    else { format!("OpenRouter answered with an error ({code}): {msg}") }
+                } else if low.contains("model") && (low.contains("not") || low.contains("load") || low.contains("found")) {
                     format!("The model \"{model}\" is not loaded in LM Studio. Load it in LM Studio (or fix model: in project.yaml) and try again. LM Studio says: {msg}")
                 } else { format!("LM Studio answered with an error ({code}): {msg}") });
                 break;
@@ -680,7 +692,7 @@ async fn lm_turn(dir: PathBuf, def: Value, id: String, mode: String, text: Strin
                 let Some(d) = line.strip_prefix("data:") else { continue };
                 let d = d.trim(); if d == "[DONE]" || d.is_empty() { continue; }
                 let Ok(v) = serde_json::from_str::<Value>(d) else { continue };
-                if let Some(m) = v["error"]["message"].as_str().or(v["error"].as_str()) { error = json!(format!("LM Studio: {m}")); break 'turn; }
+                if let Some(m) = v["error"]["message"].as_str().or(v["error"].as_str()) { error = json!(format!("{name}: {m}")); break 'turn; }
                 let delta = &v["choices"][0]["delta"];
                 if let Some(t) = delta["content"].as_str().filter(|t| !t.is_empty()) { content.push_str(t); push_text(&mut reply, t); let _ = tx.send(json!({ "type": "text", "delta": t })); }
                 for tc in delta["tool_calls"].as_array().cloned().unwrap_or_default() {
