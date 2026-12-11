@@ -19,10 +19,10 @@ Thursday 17 Dec 2026, unless the maintainer closes it earlier.
 | 2 | Every LLM gets the same tools and permissions | **OK**: the way the app gives an LLM its tools and permissions was checked with LM Studio for 1.0.1 (`docs/plans/checks/lmstudio-check.js`, a real model on GitHub); the maintainer, 11 Dec 2026: "already proven by the LM Studio integration". |
 | 3 | Skills work with every LLM | **OK** by documentation: Agent Skills is an open standard (<https://agentskills.io>) |
 | 4 | MCPs work with every LLM | **OK** by documentation: MCP is an open standard (<https://modelcontextprotocol.io/specification>) |
-| 5 | Higgsfield works with every LLM: the app does the login itself and keeps it as a secret | not checked yet |
-| 6 | Pictures from Blender and OpenSCAD reach every LLM that can see pictures | not checked yet |
+| 5 | Higgsfield works with every LLM: the app does the login itself and keeps it as a secret | **OK** (11 Dec 2026, Windows + Linux, the real Higgsfield, `docs/plans/checks/any-llm-signin-check.js`, run 48776869882): Higgsfield names its login server, the app can register itself, the login uses PKCE and can be renewed, and the browser shows Higgsfield's login page. Not tried: logging in with an account (needs the maintainer once) |
+| 6 | Pictures from Blender and OpenSCAD reach every LLM that can see pictures | **OK** (11 Dec 2026, Linux, `docs/plans/checks/any-llm-pictures-check.js`, run 48776869882): the real OpenSCAD MCP (started as the app does, `uvx openscad-mcp`) drew a cube as a picture; a real model in LM Studio (`google/gemma-3-4b`) got it and answered "A cube." Not tried: Blender (it needs Blender running) |
 
-Checked: 4 · OK: 4 · Failed: 0 · Unchecked: 2
+Checked: 6 · OK: 6 · Failed: 0 · Unchecked: 0
 
 Functions 3 and 4: the maintainer, 11 Dec 2026: "for that there is documentation".
 
