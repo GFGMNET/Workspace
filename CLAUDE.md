@@ -40,6 +40,9 @@ A file-based project workspace (no database) with a GUI, Claude CLI integration 
 - **The desktop app can't be built in Claude's environment** (crates.io is not reachable). The core and the server (`pw-core`, `pw-server`) can, from the branch `rust-vendor` — how: `docs/AGENT-GUIDE.md` §12 (found 2026-12-08). For everything else, and always for Windows: push to `main` and let
   `.github/workflows/rust.yml` build and test on GitHub (Linux + Windows); read the job logs with `gh api …/jobs/<id>/logs`.
   The workflow runs the YAML corpus (`PW_YAML_CMD`) and the contract tests (`PW_SERVER_CMD`) against the Rust binaries.
+- **No clutter (the maintainer, 11 Dec 2026: "i dont want clutter in anyway"):** no new branches — work goes to `main`
+  only (the workflow branches `rust-vendor` and `rust-lock-update` stay). Nothing is left behind that is not needed: no trial
+  branches, no leftover files of removed plans. Claude's environment can't delete branches on GitHub; old ones are deleted by him.
 - Security: the server only listens on 127.0.0.1 with Host/Origin checks; app-private files (`.secrets.json`, `.ide-token`, `.app/`)
   are never served; secrets are never written into project folders (`${secret:name}` → `${PW_SECRET_NAME}`).
 
