@@ -48,6 +48,9 @@ before(async () => {
   const yaml = fs.readFileSync(proj.yamlPath, 'utf8') + add('lmauto', { permissions: 'auto' }) + add('lmask', { permissions: 'ask' }) + add('lmro', { permissions: 'read-only' }) + add('lmmissing', { permissions: 'auto', model: 'missing' });
   const r = await s.api('PUT', '/api/projects/test-2/yaml', { body: { yaml } });
   assert.equal(r.status, 200, JSON.stringify(r.body));
+  // the example's MCP "filesystem" (npx …) would be started for every answer since plan ANY-LLM; these tests are about the
+  // chat itself, so it is taken out here (any-llm.test.js tests the MCPs)
+  assert.equal((await s.api('DELETE', '/api/projects/test-2/f/mcp/items/filesystem')).status, 200);
 });
 after(async () => { if (s) await s.stop(); if (lm) await lm.close(); });
 
