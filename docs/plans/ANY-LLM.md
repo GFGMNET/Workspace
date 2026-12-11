@@ -1,6 +1,6 @@
 # Plan: Any LLM
 
-**Ready 2 Deploy** (the maintainer, 11 Dec 2026, 11:08: "Ready2Deploy") · built on 11 Dec 2026 into 1.0.5. Issue #137. Function 1 is in the app, function 2 by the LM Studio check of 1.0.1, functions 3 and 4 by documentation.
+**Changed on 11 Dec 2026: functions 5 and 6 added, so the plan waits for the maintainer's Ready 2 Deploy again** (he approved the change in the chat at 12:48). Functions 1–4 were Ready 2 Deploy (11 Dec 2026, 11:08) and are built into 1.0.5. Issue #137. Function 1 is in the app, function 2 by the LM Studio check of 1.0.1, functions 3 and 4 by documentation.
 
 ## 1) Name
 
@@ -19,8 +19,10 @@ Thursday 17 Dec 2026, unless the maintainer closes it earlier.
 | 2 | Every LLM gets the same tools and permissions | **OK**: the way the app gives an LLM its tools and permissions was checked with LM Studio for 1.0.1 (`docs/plans/checks/lmstudio-check.js`, a real model on GitHub); the maintainer, 11 Dec 2026: "already proven by the LM Studio integration". |
 | 3 | Skills work with every LLM | **OK** by documentation: Agent Skills is an open standard (<https://agentskills.io>) |
 | 4 | MCPs work with every LLM | **OK** by documentation: MCP is an open standard (<https://modelcontextprotocol.io/specification>) |
+| 5 | Higgsfield works with every LLM: the app does the login itself and keeps it as a secret | not checked yet |
+| 6 | Pictures from Blender and OpenSCAD reach every LLM that can see pictures | not checked yet |
 
-Checked: 4 · OK: 4 · Failed: 0 · Unchecked: 0
+Checked: 4 · OK: 4 · Failed: 0 · Unchecked: 2
 
 Functions 3 and 4: the maintainer, 11 Dec 2026: "for that there is documentation".
 
@@ -61,5 +63,3 @@ None found.
 - Neutral names: `skills/` instead of `.claude/skills`, `for_llm:` instead of `for_claude:`; existing projects keep working.
 - Claude stays as it is: Claude CLI loads skills and MCPs itself; for it the app keeps a marked copy of the skills in
   `.claude/skills/`.
-- Found while building (11 Dec 2026): an MCP with its own sign-in (Higgsfield) and the old `sse` way work only with
-  Claude CLI — issue #138, not built.
