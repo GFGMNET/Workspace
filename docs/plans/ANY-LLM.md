@@ -8,7 +8,7 @@ Any LLM
 
 ## 2) Planned release version
 
-Not decided — the maintainer decides it.
+Not decided.
 
 ## 3) Feasible? Checked per function, with the result
 
