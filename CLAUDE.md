@@ -87,7 +87,7 @@ A file-based project workspace (no database) with a GUI, Claude CLI integration 
   before you deliver — no guesses; 4) with every deliverable list what you tested yourself, what you only checked by searching
   and what is still a guess — if you cannot test it, say so in the first sentence; 5) never write "fixed" or "works" unless you
   have actually run it; 6) a yes/no question is answered starting with yes or no.
-- **Working with him (his words, 2026-12-07/08):** finding what is missing or outdated is the assistant's job, never his — check it yourself before saying "done", and don't hand the checking back to him ("tell me what is missing"). Answers short. Don't ask what is obvious from what he said. An example he gives
+- **Working with him (his words, 2026-12-07/08):** finding what is missing or outdated is the assistant's job, never his — check it yourself before saying "done", and don't hand the checking back to him ("tell me what is missing"). Answers short **and complete from the first answer** — every answer, not only when he asks for short; the important point first, nothing important cut out, no flattery, no excuses (11 Dec 2026: cutting the important part "wastes tokens and needs a new round"). Don't ask what is obvious from what he said. An example he gives
   is an example, not a rule. He describes the workflow and how it should feel for the user; how it is built is the assistant's job
   and is not asked back to him. **Open points in a plan are questions he has to answer so that the assistant can build** — written
   as questions, about what the user experiences; the assistant's own technical choices are not open points (8 Dec 2026). When a plan changes, **update the plan first**, before any other work ("the order is important").
