@@ -58,5 +58,7 @@ None found.
 
 - The app itself runs the tools, reads the skills, starts the MCPs and asks Allow / Don't allow — the same for every LLM.
 - "The same tools" means what Claude has in the chat today: files, commands, web pages, web search, pictures.
+- Web search needs a search service (Claude brings its own); the app uses one for every LLM, its token stored as a secret
+  like `llm_token`. Which service is chosen in the check of function 2.
 - Neutral names: `skills/` instead of `.claude/skills`, `for_llm:` instead of `for_claude:`; existing projects keep working.
 - Documents: wiki, DESIGN, AGENT-GUIDE, CLAUDE.md, HANDOVER.
