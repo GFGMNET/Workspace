@@ -41,8 +41,8 @@ Six new layout options for text features (`stores: markdown`). Anyone who create
 - **Table:** the pages as a table, editable directly in the table.
 - **Blog:** contents on the left, the pages one after another on the right.
 
-Screens (mock-ups, approved): [Board](img/layouts-board.png) · [Book](img/layouts-ebook.png) ·
-[Book, contents hidden](img/layouts-ebook-hidden.png) · [Blog](img/layouts-blog.png)
+Screens (mock-ups, approved): [Board](../img/layouts-board.png) · [Book](../img/layouts-ebook.png) ·
+[Book, contents hidden](../img/layouts-ebook-hidden.png) · [Blog](../img/layouts-blog.png)
 
 ## 5) Open points, only about this feature
 

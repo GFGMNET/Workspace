@@ -1,4 +1,4 @@
-// Help & wiki inside the app (plan docs/plans/HELP.md): pages, menu, search and pictures come with the program.
+// Help & wiki inside the app (plan docs/plans/done/HELP.md): pages, menu, search and pictures come with the program.
 // In a development folder (like here) the server reads docs/wiki and docs/screenshots. Only the Rust server (1.0) has it.
 'use strict';
 const { test, before, after } = require('node:test');

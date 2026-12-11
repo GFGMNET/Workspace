@@ -1,4 +1,4 @@
-// More layouts for text (plan docs/plans/LAYOUTS.md): journal, book, notes, board, table, blog for stores: markdown;
+// More layouts for text (plan docs/plans/done/LAYOUTS.md): journal, book, notes, board, table, blog for stores: markdown;
 // the list of text pages returns the fields at the top of each page (meta), which the layouts read and change.
 // Only the Rust server (1.0) has this feature, so the test is skipped against the 0.x Node server.
 'use strict';

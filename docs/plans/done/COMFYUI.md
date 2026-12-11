@@ -41,10 +41,10 @@ it works, the tab shows "Running…" with **Cancel**. The results (pictures, vid
 be deleted. They are saved once in the project: in the Gallery tab's album **KI_Pictures** when the project has a Gallery,
 otherwise in `comfyui/results/`. ComfyUI runs on the same PC or in the network; its address is in `project.yaml`.
 
-![Picture workflow: positive and negative found by the app](img/comfyui-picture.png)
-![Video workflow: two scenes and negative](img/comfyui-video.png)
-![While running](img/comfyui-running.png)
-![Address missing](img/comfyui-no-url.png)
+![Picture workflow: positive and negative found by the app](../img/comfyui-picture.png)
+![Video workflow: two scenes and negative](../img/comfyui-video.png)
+![While running](../img/comfyui-running.png)
+![Address missing](../img/comfyui-no-url.png)
 
 ## 5) Open points, only about this feature
 

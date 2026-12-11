@@ -1,4 +1,4 @@
-//! Help & wiki inside the app (plan docs/plans/HELP.md): the wiki pages and their pictures come with the program
+//! Help & wiki inside the app (plan docs/plans/done/HELP.md): the wiki pages and their pictures come with the program
 //! (`app/help/pages/*.md`, `app/help/screenshots/*`, made by the release build from docs/wiki like the GitHub wiki), so the
 //! help works without an internet connection and matches the installed version. In a development folder it falls back to
 //! `docs/wiki` and `docs/screenshots`.

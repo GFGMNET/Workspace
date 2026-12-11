@@ -53,7 +53,7 @@ ANY-LLM, 1.0.5) and a built-in editor.
 - 1.0 drops the Node.js package (start.bat/start.sh); screens stay as files on disk; no macOS and no arm64 version (dropped 2026-11-18, #56, #64); Windows 11 only — Windows 10 not supported (#73).
 - Signing: GitHub account is protected (done). Windows software is only released **signed**. SignPath Foundation declined (2026-11-19).
   **Decided 2026-11-19: own (self-made) certificate, stored in the repository (no password) — plan
-  `docs/plans/SIGNING.md`.** Earlier: 1.0 for Windows waited for a signing way that fits (`docs/plans/RELEASE-TRUST.md` §6 — options and prices checked; don't offer
+  `docs/plans/done/SIGNING.md`.** Earlier: 1.0 for Windows waited for a signing way that fits (`docs/plans/done/RELEASE-TRUST.md` §6 — options and prices checked; don't offer
   the declined ones again: Microsoft Store, Certum, unsigned, paid ~€230+/year). 0.x stays unsigned. No signing keys on anyone's PC.
   Before presenting any signing option: first check that a **private person in Germany** can buy/use it (with a source that
   says so) — if that can't be confirmed, don't present it. Checked and not possible: Azure Trusted Signing (companies only in the EU),
@@ -72,14 +72,14 @@ ANY-LLM, 1.0.5) and a built-in editor.
   The whole data folder is not versioned.
 - Git history inside the app for the tool itself: not wanted (the tool's repo is only for development).
 - **Editor (decided 2026-12-07):** the VS Code tab sometimes stayed black, so Monaco (the editor part of VS Code, packed into the
-  app) replaces VS Code **in total**; the feature VS Code is deprecated, the new feature is called Editor (plan `docs/plans/EDITOR.md`,
+  app) replaces VS Code **in total**; the feature VS Code is deprecated, the new feature is called Editor (plan `docs/plans/done/EDITOR.md`,
   1.0.3; #62 closed). Layout approved by him from pictures: switch Project / Files, file list + editor, maximize, two files side by side.
 - **Folders (decided 2026-12-07):** `project.yaml` says where a feature or an MCP saves (`folder:`); features may share a folder; no
   special rules per feature baked into the program. Files shows the project's own folder; Scripts has no folder of its own
-  (plan `docs/plans/FOLDERS.md`, 1.0.3).
+  (plan `docs/plans/done/FOLDERS.md`, 1.0.3).
 - **Dashboard (decided 2026-12-07):** the old dashboard under Overview is gone; its four parts (Tiles, Coming up, Open tasks, Recently
-  changed) are blocks to add in the dynamic dashboard, exactly as they were — no filter, no settings (plan `docs/plans/DASHBOARD-OVERVIEW-BLOCKS.md`, 1.0.3).
-- **A `.gitignore` in every new project** (from #124; plan `docs/plans/GITIGNORE.md`, 1.0.3).
+  changed) are blocks to add in the dynamic dashboard, exactly as they were — no filter, no settings (plan `docs/plans/done/DASHBOARD-OVERVIEW-BLOCKS.md`, 1.0.3).
+- **A `.gitignore` in every new project** (from #124; plan `docs/plans/done/GITIGNORE.md`, 1.0.3).
 - **MCP folder, Skills folder, "Download default" (decided 2026-12-01, 1.0.2):** plans `MCP-YAML.md`, `SKILLS-FOLDER.md`,
   `DOWNLOAD-DEFAULT.md`; how they work and how to add an MCP: `docs/AGENT-GUIDE.md` §9 and §10.
 - **His rules for every technical task (his own settings, written here on 2026-12-09 for every assistant):** 1) before building
@@ -161,7 +161,7 @@ Every plan has exactly these parts, in this order:
 The functions come from the maintainer — never plan from your own guess, ask first. Anything in a plan that is not the maintainer's
 own words or decision (design details, extra checks, extra steps, suggestions) goes into point 5 as a question — never into
 points 4, 6 or 8 as if decided. Before showing a plan, list yourself what in it was not requested. A function that is not checked
-or whose check failed cannot be approved. Checks live in `docs/plans/checks/`. A check must make sense: it tries the real app and the real service as far as they can be reached — not a stand-in the assistant builds from a documentation (2026-12-09). Before work starts, the maintainer
+or whose check failed cannot be approved. Checks live in `docs/plans/checks/`. **`docs/plans/` holds only open plans; a plan that is released (or replaced) moves to `docs/plans/done/`** (the maintainer, 11 Dec 2026: so it is clear what is open just by looking into the plans folder) — the release moves the plans of its version. A check must make sense: it tries the real app and the real service as far as they can be reached — not a stand-in the assistant builds from a documentation (2026-12-09). Before work starts, the maintainer
 gets the open points and risks, and nothing begins until they have seen them. While building: if a step cannot be
 done as planned, stop and ask the maintainer — no new design on your own.
 A plan that is not **Ready 2 Deploy** when its version is due is skipped: it moves to a later version (decided 2026-11-19).
@@ -175,7 +175,7 @@ Wiki pages of a version that is not out yet go into `docs/wiki-next/vX.Y.Z/` (no
 the release of that version moves them into `docs/wiki/` (see `docs/wiki-next/README.md`).
 MCPs (decided 2026-11-20): named after the program they use (Blender, Unity, Unreal); use the existing solution if possible;
 no checks and no test phase — instead a wiki article with what is needed and how to connect; since 1.0.2 (decided 2026-12-01, plan
-`docs/plans/MCP-YAML.md`) an MCP is one YAML file in the MCP folder `data/mcp/` (the ones that come with the app: `app/starter/mcp/`) and a
+`docs/plans/done/MCP-YAML.md`) an MCP is one YAML file in the MCP folder `data/mcp/` (the ones that come with the app: `app/starter/mcp/`) and a
 project names it under its feature MCP (`mcp:` in `project.yaml`) — `programs:` is gone; adding an MCP needs the plan, the YAML file and
 the documentation, nothing else;
 no own beta for an MCP — it goes out with the release of its version; every result of an MCP is saved in the Workspace project, in the

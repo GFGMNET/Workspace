@@ -26,7 +26,7 @@ Checked: 5 · Unchecked: 0 · Failed: 0 — check runs 2026-11-20 (`docs/plans/c
 
 An "Edit" button on the project's Overview. In it you add blocks, remove them, move them and change their size. A block shows
 "what" (anything the project has, e.g. GitHub issues) "as" a number or a list, with a simple filter. Each project has its own
-dashboard; new and existing projects start empty. Discussion screen: [dashboard-edit.png](img/dashboard-edit.png).
+dashboard; new and existing projects start empty. Discussion screen: [dashboard-edit.png](../img/dashboard-edit.png).
 
 ## 5) Open points, only about this feature
 

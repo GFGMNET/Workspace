@@ -1,4 +1,4 @@
-//! Working together (plan docs/plans/WORKING-TOGETHER.md, part 8): several people, each with their own app, on one
+//! Working together (plan docs/plans/done/WORKING-TOGETHER.md, part 8): several people, each with their own app, on one
 //! shared folder — shared any way they like (network drive, DAV, OneDrive …).
 //!
 //! The one rule everything rests on: **no PC ever writes a file that another PC writes.** A session writes only into

@@ -126,7 +126,7 @@ Commands: `npm test` (unit checks + screen syntax), `npm run test:contract` (API
 
 ## 9. MCPs: how they work and how to add one (since 1.0.2)
 
-**How it works.** An MCP is one YAML file in the MCP folder `data/mcp/` (plan `docs/plans/MCP-YAML.md`). The file says
+**How it works.** An MCP is one YAML file in the MCP folder `data/mcp/` (plan `docs/plans/done/MCP-YAML.md`). The file says
 how its MCP server is started or reached, what the LLM keeps in the project, and an example sentence. The file's name is
 the name a project writes under its feature MCP (`mcp:` in `project.yaml`) and the name of the project folder for the
 results. The app reads the files each time it needs them, so a new file is found without a new program or a restart.
@@ -163,7 +163,7 @@ YAML file and the documentation. After his approval it is done.** Nothing in the
 
 A user who adds an MCP for himself only places a file in `data/mcp/` — see the wiki page `MCP-Add-your-own`.
 
-**"Download default"** (plan `docs/plans/DOWNLOAD-DEFAULT.md`): the button in the MCP tab gets `app/starter/mcp/*.yaml`
+**"Download default"** (plan `docs/plans/done/DOWNLOAD-DEFAULT.md`): the button in the MCP tab gets `app/starter/mcp/*.yaml`
 from the branch `main` of the repository on GitHub into the user's `data/mcp/`
 (`rust/crates/pw-server/src/defaults.rs`). So **a default MCP file on `main` reaches users right away**, before the next
 release: put its wiki article online at the same time, and raise `version:` when you change a file that is already out.
@@ -171,7 +171,7 @@ release: put its wiki article online at the same time, and raise `version:` when
 ## 10. Skills: the Skills folder (since 1.0.2)
 
 **How it works.** A skill for more than one project is one folder in the Skills folder `data/skills/`, with its `SKILL.md`
-(plan `docs/plans/SKILLS-FOLDER.md`). A project names the skills it uses: a name under `skills:` in `project.yaml`, or
+(plan `docs/plans/done/SKILLS-FOLDER.md`). A project names the skills it uses: a name under `skills:` in `project.yaml`, or
 "New skill" with that name. An LLM only finds a skill inside the project folder, so the app **copies** a named
 skill into the project's Skills folder (`skills/<name>/` since 1.0.5, `.claude/skills/<name>/` in older projects; for Claude
 CLI the app also keeps a marked copy in `.claude/skills/` — `mirror_skills_for_claude`, plan ANY-LLM) — that is the difference to the MCPs, where the app only writes one
@@ -200,7 +200,7 @@ the maintainer before adding that.
 
 ## 11. Editor, folders and .gitignore (since 1.0.3)
 
-**Editor** (plan `docs/plans/EDITOR.md`). The project page has a switch **Project / Files**. Files is the editor: the
+**Editor** (plan `docs/plans/done/EDITOR.md`). The project page has a switch **Project / Files**. Files is the editor: the
 project's file list on the left, Monaco (the editor part of VS Code) on the right, one or two files side by side, a
 maximize button. It replaces the VS Code tab and the buttons "Open in VS Code".
 
@@ -220,7 +220,7 @@ that is normal and is ignored in `editor.js`.
 `/api/fs/vscode`, `ide:` in `settings.yaml`, `.ide-token`, its test in `tests/contract/services.test.js`, `ide-check.yml`,
 the plan check `vscode`). Taking it out is step 3 of part 8 of the plan. Don't build on it.
 
-**Folders** (plan `docs/plans/FOLDERS.md`). `folder:` under a feature in `project.yaml` says where it saves; several
+**Folders** (plan `docs/plans/done/FOLDERS.md`). `folder:` under a feature in `project.yaml` says where it saves; several
 features may name the same folder; `.` is the project's own folder. There are no special rules per feature.
 
 | You want to … | Go to |
@@ -231,17 +231,17 @@ features may name the same folder; `.` is the project's own folder. There are no
 | see how a template is saved from such a project | `copy_root_filtered` in `rust/crates/pw-core/src/projects.rs` (never `project.yaml`, hidden entries, chats) |
 | see the tests | `tests/contract/folders.test.js` |
 
-**.gitignore** (plan `docs/plans/GITIGNORE.md`). Every new project gets one, written once: `write_project_gitignore`
+**.gitignore** (plan `docs/plans/done/GITIGNORE.md`). Every new project gets one, written once: `write_project_gitignore`
 and `PROJECT_GITIGNORE` in `rust/crates/pw-core/src/workspace.rs`. Not when one is there, not for a project with
 `location:`. It is never changed afterwards. Test: `tests/contract/gitignore.test.js`.
 
-**Dashboard blocks from the old Overview** (plan `docs/plans/DASHBOARD-OVERVIEW-BLOCKS.md`): `what: overview` with
+**Dashboard blocks from the old Overview** (plan `docs/plans/done/DASHBOARD-OVERVIEW-BLOCKS.md`): `what: overview` with
 `show: tiles / upcoming / open / recent`; saving in `set_dashboard` (`pw-core/src/projects.rs`), drawing in
 `overviewPart` (`app/public/app.js`).
 
 ## 12. Working together (since 1.0.4)
 
-Plan `docs/plans/WORKING-TOGETHER.md`; how far the build is stands in the table at the end of its part 8.
+Plan `docs/plans/done/WORKING-TOGETHER.md`; how far the build is stands in the table at the end of its part 8.
 
 **The one rule:** no PC ever writes a file that another PC writes. A session writes only into
 `<shared folder>/changes/<its own name>/`, small change files that it adds and never changes. The readable pages are built

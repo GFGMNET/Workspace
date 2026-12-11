@@ -1,4 +1,4 @@
-// Issues from a self-hosted Forgejo (plan docs/plans/FORGEJO.md): issue: { engine: forgejo, url:, repo:, token: } against a
+// Issues from a self-hosted Forgejo (plan docs/plans/done/FORGEJO.md): issue: { engine: forgejo, url:, repo:, token: } against a
 // fake Forgejo API. Only the Rust server (1.0) has it, so the test is skipped against the 0.x Node server.
 'use strict';
 const { test, before, after } = require('node:test');

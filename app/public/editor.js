@@ -1,4 +1,4 @@
-// The Editor (plan docs/plans/EDITOR.md, 1.0.3): the switch Project / Files on a project's page. Files shows the project's
+// The Editor (plan docs/plans/done/EDITOR.md, 1.0.3): the switch Project / Files on a project's page. Files shows the project's
 // file list and the Monaco editor (the editor part of VS Code, packed into the app under vendor/monaco) — one file, or two
 // side by side, and a button that maximizes it. It replaces the VS Code tab. Monaco is loaded when Files is opened first.
 'use strict';

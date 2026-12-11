@@ -46,9 +46,9 @@ The maintainer, 7 Dec 2026:
 
 The approved pictures:
 
-- Normal: [editor-normal.png](img/editor-normal.png)
-- Two scripts side by side: [editor-two.png](img/editor-two.png)
-- Maximized: [editor-max.png](img/editor-max.png)
+- Normal: [editor-normal.png](../img/editor-normal.png)
+- Two scripts side by side: [editor-two.png](../img/editor-two.png)
+- Maximized: [editor-max.png](../img/editor-max.png)
 
 (The pictures are drawn in the real app page. The editor area in them is a stand-in, not the real Monaco.)
 

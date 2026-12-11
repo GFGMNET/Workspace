@@ -1,4 +1,4 @@
-// Tests of working together (docs/plans/WORKING-TOGETHER.md): several sessions (one per PC) on one shared folder on this
+// Tests of working together (docs/plans/done/WORKING-TOGETHER.md): several sessions (one per PC) on one shared folder on this
 // machine. Two ways of sharing are tried:
 //   Drive  all sessions use the very same folder (like a network drive)
 //   Cloud  every PC has its own copy of the shared folder, and a stand-in for a sharing tool carries the files between

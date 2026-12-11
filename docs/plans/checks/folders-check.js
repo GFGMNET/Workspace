@@ -1,4 +1,4 @@
-// Checks for docs/plans/FOLDERS.md, point 3 — with the 1.0 app server (PW_SERVER_CMD) and a data folder like a real one.
+// Checks for docs/plans/done/FOLDERS.md, point 3 — with the 1.0 app server (PW_SERVER_CMD) and a data folder like a real one.
 //  1) where a feature saves is written in project.yaml as folder: — for every built-in feature that keeps files
 //  2) where an MCP saves is written in project.yaml as folder: too (also when it is added later)
 //  3) features and MCPs that name the same folder share it

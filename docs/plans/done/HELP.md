@@ -34,8 +34,8 @@ and pictures come with the program and match the installed version. On every tab
 info line as today; **clicking it** opens that tab's help page in a panel at the side, with **Open in Help & wiki**. A tab
 without a help page shows a message. The wiki on GitHub stays as well.
 
-![Help page in the app](img/help-page.png)
-![Help panel at the side](img/help-panel.png)
+![Help page in the app](../img/help-page.png)
+![Help panel at the side](../img/help-panel.png)
 
 ## 5) Open points, only about this feature
 

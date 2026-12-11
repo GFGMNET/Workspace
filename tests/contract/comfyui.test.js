@@ -1,4 +1,4 @@
-// ComfyUI tab (plan docs/plans/COMFYUI.md) against a small fake ComfyUI: workflows (Export (API) only), the text boxes found
+// ComfyUI tab (plan docs/plans/done/COMFYUI.md) against a small fake ComfyUI: workflows (Export (API) only), the text boxes found
 // in them (positive / negative), Run with the typed text, results saved once (comfyui/results/ or the Gallery's KI_Pictures),
 // delete, errors. Only the Rust server (1.0) has it, so the test is skipped against the 0.x Node server.
 'use strict';

@@ -41,7 +41,7 @@ None.
 | 3 | No test phase for the MCP; instead a wiki article: what is needed and how to connect Unreal and the app. |
 | 4 | Switched on per project in `project.yaml`: `programs:` with `unreal` in it. |
 | 5 | For MCPs only: no checks in point 3 and no test phase; an MCP plan can be Ready 2 Deploy without checks (2026-11-20). |
-| 6 | Switching on in the app: project settings (gear) → section "MCP" with a checkbox per program, as in the [approved screen](img/mcp-settings.png); ticking writes `programs:` in `project.yaml`. |
+| 6 | Switching on in the app: project settings (gear) → section "MCP" with a checkbox per program, as in the [approved screen](../img/mcp-settings.png); ticking writes `programs:` in `project.yaml`. |
 | 7 | No own beta for an MCP: it goes out with the release of its version (2026-11-20). |
 | 8 | Requirement: Unreal Engine 5.8 or newer (the maintainer uses 5.8). |
 | 9 | Every result of the MCP is saved in the Workspace project (its folder) — for all MCPs (2026-11-20). |

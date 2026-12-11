@@ -679,7 +679,7 @@ VIEWS.chat = async ctx => {
   ta.focus();
 };
 
-// ---------- Ticket (GLPI, docs/plans/TICKETSYSTEM.md) ----------
+// ---------- Ticket (GLPI, docs/plans/done/TICKETSYSTEM.md) ----------
 // The tickets of the GLPI category with the project's name; as in the approved screens: a list with a "+" (help text
 // "New Ticket") and no text line above it; one ticket with state, description (edit), follow-ups and solution.
 const TICKET_STATE_CLASS = { 1: 'new', 2: '', 3: '', 4: 'pend', 5: 'solved', 6: 'solved' };
@@ -799,7 +799,7 @@ VIEWS.issues = async ctx => {
   await load();
 };
 
-// ---------- markdown: journal, book, sticky notes, board, table, blog (plan docs/plans/LAYOUTS.md) ----------
+// ---------- markdown: journal, book, sticky notes, board, table, blog (plan docs/plans/done/LAYOUTS.md) ----------
 // Dates, chapter, order, color, column and other fields live in a short block at the top of each page (front matter);
 // the page stays normal text. Only the changed line is rewritten.
 const FM_RE = /^---\r?\n([\s\S]*?)\r?\n---\r?\n?/;
@@ -1032,7 +1032,7 @@ VIEWS.blog = async ctx => {
   if (q) q.addEventListener('input', () => setTimeout(() => $$('.bpost', ctx.el).forEach(p => { const e = $(`.bentry[data-id="${CSS.escape(p.dataset.id)}"]`, ctx.el); p.style.display = e && e.style.display === 'none' ? 'none' : ''; }), 400));
 };
 
-// ---------- ComfyUI (plan docs/plans/COMFYUI.md): workflows, the text boxes found in them, Run, results ----------
+// ---------- ComfyUI (plan docs/plans/done/COMFYUI.md): workflows, the text boxes found in them, Run, results ----------
 const COMFY_LABEL = { picture: '🖼️', video: '🎬', audio: '🔊' };
 VIEWS.comfyui = async ctx => {
   const base = `/api/projects/${enc(ctx.p.slug)}/f/${enc(ctx.f.key)}/comfyui`;
@@ -1091,7 +1091,7 @@ VIEWS.comfyui = async ctx => {
   fillIcons(ctx.el);
 };
 
-// ---------- Version Control (plan docs/plans/VERSION-CONTROL.md): files and history of a Git or SVN repository, read only ----------
+// ---------- Version Control (plan docs/plans/done/VERSION-CONTROL.md): files and history of a Git or SVN repository, read only ----------
 VIEWS.vcs = async ctx => {
   const base = `/api/projects/${enc(ctx.p.slug)}/f/${enc(ctx.f.key)}/vcs`;
   const tab = ctx.query.tab === 'history' ? 'history' : 'files';

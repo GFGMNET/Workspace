@@ -1,4 +1,4 @@
-// Check for docs/plans/TICKETSYSTEM.md, point 3: GLPI tickets, follow-ups, text, state, solution — read and write,
+// Check for docs/plans/done/TICKETSYSTEM.md, point 3: GLPI tickets, follow-ups, text, state, solution — read and write,
 // filtered by category (the category is the project name). Runs against the maintainer's GLPI test environment.
 // Env: GLPI_URL, GLPI_USER, GLPI_TOKEN (user API token, from GitHub secrets), GLPI_APP_TOKEN (optional).
 // Usage: node docs/plans/checks/glpi-check.js   — never prints the token.

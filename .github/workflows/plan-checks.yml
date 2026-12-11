@@ -203,7 +203,7 @@ jobs:
           PW_SERVER_CMD: ${{ github.workspace }}/rust/target/release/workspace-server {port}
         run: node docs/plans/checks/dashboard-check.js
 
-  # docs/plans/COMFYUI.md: a real ComfyUI (latest release, on the processor — no graphics card, no AI model needed),
+  # docs/plans/done/COMFYUI.md: a real ComfyUI (latest release, on the processor — no graphics card, no AI model needed),
   # reached by its network address; then the results are shown in WebKit (Linux) and Edge = WebView2 (Windows).
   comfyui:
     if: inputs.plan == 'all' || inputs.plan == 'comfyui'

@@ -1,4 +1,4 @@
-// Trial version of the solution in docs/plans/WORKING-TOGETHER.md, part 8 — NOT the app. It exists so the check
+// Trial version of the solution in docs/plans/done/WORKING-TOGETHER.md, part 8 — NOT the app. It exists so the check
 // (working-together-check.js) can try the solution before anything is built.
 //
 // One Session stands for the app on one PC:

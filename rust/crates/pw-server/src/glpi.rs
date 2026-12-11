@@ -1,4 +1,4 @@
-//! Ticket feature (docs/plans/TICKETSYSTEM.md): the tickets of a project from GLPI 11 over its REST API (apirest.php),
+//! Ticket feature (docs/plans/done/TICKETSYSTEM.md): the tickets of a project from GLPI 11 over its REST API (apirest.php),
 //! the same calls as the plan's check (docs/plans/checks/glpi-check.js).
 //! A project's tickets are the tickets of the GLPI category with the project's name (decision 2); a missing category is
 //! created (decision 11). Settings come from the feature in project.yaml: url, user, user_token, app_token — the tokens as

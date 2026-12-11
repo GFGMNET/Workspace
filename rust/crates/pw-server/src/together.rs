@@ -1,4 +1,4 @@
-//! Working together in the app (plan docs/plans/WORKING-TOGETHER.md): when the file `workspace.yaml` next to the program
+//! Working together in the app (plan docs/plans/done/WORKING-TOGETHER.md): when the file `workspace.yaml` next to the program
 //! names a shared folder, the app keeps its pages (the data folder it works on) on this PC and lets
 //! `pw_core::together::Session` carry the changes to and from the shared folder — looking every few seconds.
 //! Without that file nothing here runs and the app works as before.

@@ -1,4 +1,4 @@
-// Ticket feature (GLPI, docs/plans/TICKETSYSTEM.md) against a small fake GLPI REST API.
+// Ticket feature (GLPI, docs/plans/done/TICKETSYSTEM.md) against a small fake GLPI REST API.
 // Only the Rust server (1.0) has this feature, so the test is skipped against the 0.x Node server.
 'use strict';
 const test = require('node:test');

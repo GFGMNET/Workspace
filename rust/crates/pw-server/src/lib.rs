@@ -216,7 +216,7 @@ async fn project_ide(State(ws): S, Path(p): Path<String>) -> ApiResult {
     st["folder"] = json!(ide::folder_param(&pr.dir));
     Ok(Json(st))
 }
-// ---------- Ticket feature (GLPI, docs/plans/TICKETSYSTEM.md) ----------
+// ---------- Ticket feature (GLPI, docs/plans/done/TICKETSYSTEM.md) ----------
 
 async fn tickets_list(State(ws): S, Path((p, f)): Path<(String, String)>) -> ApiResult {
     let pr = ws.load_project(&p)?; Ok(Json(glpi::list(&ws, &pr, &f).await?))

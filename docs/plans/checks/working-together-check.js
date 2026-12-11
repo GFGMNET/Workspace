@@ -1,4 +1,4 @@
-// Checks for docs/plans/WORKING-TOGETHER.md, point 3 — with the trial version of the solution
+// Checks for docs/plans/done/WORKING-TOGETHER.md, point 3 — with the trial version of the solution
 // (working-together-proto.js), NOT with the app: nothing of this feature is built yet.
 // Several sessions (one per PC) work on one shared folder on this machine, as the maintainer said: "it can be tested with
 // a local copy, just try to edit in 2 sessions". The sharing is tried in two ways:

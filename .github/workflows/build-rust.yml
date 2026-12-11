@@ -2,8 +2,8 @@
 # GitHub **pre-release** v<version> (version from rust/Cargo.toml), or with `final` a full release (1.0.0+, maintainer's OK). Installed 0.x apps only look at the
 # latest full release, so nobody gets a pre-release by accident. Run by hand: Actions → "Build 1.0 (Rust)".
 # Every package gets a build attestation (gh attestation verify <zip> -R GFGMNET/Workspace) and is listed
-# with its SHA-256 in SHA256SUMS, which the 1.0 updater checks on Linux (docs/plans/RELEASE-TRUST.md). The Windows programs are
-# signed with the project's own certificate (signing/, docs/plans/SIGNING.md); the updater only accepts that signature.
+# with its SHA-256 in SHA256SUMS, which the 1.0 updater checks on Linux (docs/plans/done/RELEASE-TRUST.md). The Windows programs are
+# signed with the project's own certificate (signing/, docs/plans/done/SIGNING.md); the updater only accepts that signature.
 name: Build 1.0 (Rust)
 
 on:
@@ -123,7 +123,7 @@ jobs:
           Push-Location rust; cargo test -p pw-core -p pw-server --release; if ($LASTEXITCODE) { exit 1 }; Pop-Location
           node --test tests/yaml-corpus/yaml.test.js; if ($LASTEXITCODE) { exit 1 }
           node tests/contract/run.js; if ($LASTEXITCODE) { exit 1 }
-      - name: Sign with the project's own certificate (docs/plans/SIGNING.md)
+      - name: Sign with the project's own certificate (docs/plans/done/SIGNING.md)
         run: |
           if (-not (Test-Path signing/workspace-signing.pfx)) { throw "signing/workspace-signing.pfx is missing - no unsigned Windows release" }
           $signtool = (Get-ChildItem 'C:\Program Files (x86)\Windows Kits\10\bin' -Recurse -Filter signtool.exe | Where-Object FullName -match 'x64' | Select-Object -Last 1).FullName

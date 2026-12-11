@@ -1,4 +1,4 @@
-// Version Control (plan docs/plans/VERSION-CONTROL.md): files and history of a Git repository over http with a login,
+// Version Control (plan docs/plans/done/VERSION-CONTROL.md): files and history of a Git repository over http with a login,
 // read only. Uses the test server from the plan check (python3 + git-http-backend). Only the Rust server (1.0) has it.
 'use strict';
 const { test, before, after } = require('node:test');

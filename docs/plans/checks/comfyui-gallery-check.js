@@ -1,4 +1,4 @@
-// Checks for docs/plans/COMFYUI.md, point 3 — results also in the project's Gallery tab (album KI_Pictures), pictures,
+// Checks for docs/plans/done/COMFYUI.md, point 3 — results also in the project's Gallery tab (album KI_Pictures), pictures,
 // video and audio. Today the Gallery lists only pictures (shown as "info"; that is the change to build). The check:
 // the real ComfyUI results (from comfyui-check.js), served by the app server itself, are shown/played in the browser engine
 // the app uses (webkit = Linux, msedge = WebView2 on Windows).

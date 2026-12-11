@@ -1,4 +1,4 @@
-// Check for docs/plans/VSCODE.md: the VS Code tab opens the editor inside the app without a button, shows
+// Check for docs/plans/done/VSCODE.md: the VS Code tab opens the editor inside the app without a button, shows
 // "VS Code is starting…" meanwhile, says "VS Code is not installed" (with download link) when it is missing, and
 // starting/stopping works (decision 4). Starts the app server (PW_SERVER_CMD, like the contract tests) with a temp
 // data folder and uses a real browser. Needs VS Code ("code") and Playwright. Usage: node docs/plans/checks/vscode-check.js

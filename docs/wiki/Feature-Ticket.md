@@ -42,7 +42,7 @@ Put both tokens into **Settings → Secrets** under these names. They are never 
 This is the starter definition. Change it under **Features** in the app, or in the file, and every project that uses it follows.
 
 ```yaml
-# Tickets of a GLPI 11 server (plan: docs/plans/TICKETSYSTEM.md). Set it up in each project's project.yaml:
+# Tickets of a GLPI 11 server (plan: docs/plans/done/TICKETSYSTEM.md). Set it up in each project's project.yaml:
 #   ticket:
 #     feature: ticketsystem
 #     url: https://glpi.example.com
@@ -84,4 +84,4 @@ Set per project, under the feature key in `project.yaml`.
 If something is missing, the tab shows GLPI's own message (e.g. "There isn't an active API client matching your IP
 address", "missing parameter app_token", "You don't have permission to perform this action").
 
-Plan and checks: `docs/plans/TICKETSYSTEM.md`.
+Plan and checks: `docs/plans/done/TICKETSYSTEM.md`.

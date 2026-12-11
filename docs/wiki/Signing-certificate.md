@@ -22,4 +22,4 @@ changed. A changed or foreign program is refused, even if it is called "Workspac
 Afterwards Windows shows **Workspace** as the publisher. To undo it: `certlm.msc` → *Trusted Root Certification Authorities*
 and *Trusted Publishers* → delete "Workspace".
 
-Only trust it if the fingerprint matches the release page. Plan and checks: `docs/plans/SIGNING.md`.
+Only trust it if the fingerprint matches the release page. Plan and checks: `docs/plans/done/SIGNING.md`.

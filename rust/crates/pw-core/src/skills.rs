@@ -1,4 +1,4 @@
-//! The Skills folder (plan docs/plans/SKILLS-FOLDER.md). One folder per skill in `data/skills/`, with its `SKILL.md` — the
+//! The Skills folder (plan docs/plans/done/SKILLS-FOLDER.md). One folder per skill in `data/skills/`, with its `SKILL.md` — the
 //! form the Claude CLI uses:
 //!   data/skills/release/SKILL.md      (and the skill's other files next to it)
 //! The folder's name (`release`) is the name a project uses for the skill. The Claude CLI only finds a skill inside the

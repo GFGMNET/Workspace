@@ -1,4 +1,4 @@
-# Tickets of a GLPI 11 server (plan: docs/plans/TICKETSYSTEM.md). Set it up in each project's project.yaml:
+# Tickets of a GLPI 11 server (plan: docs/plans/done/TICKETSYSTEM.md). Set it up in each project's project.yaml:
 #   ticket:
 #     feature: ticketsystem
 #     url: https://glpi.example.com

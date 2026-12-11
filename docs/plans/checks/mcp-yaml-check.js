@@ -1,4 +1,4 @@
-// Checks for the plan "MCPs for programs: from YAML files" (1.0.2, docs/plans/MCP-YAML.md), point 3 — with the app server
+// Checks for the plan "MCPs for programs: from YAML files" (1.0.2, docs/plans/done/MCP-YAML.md), point 3 — with the app server
 // (PW_SERVER_CMD = 1.0, else 0.x), the app's own YAML reader (PW_YAML_CMD = 1.0, else 0.x) and a data folder like a real one.
 //  1) a new MCP is a new YAML file in data/mcp/: it is found while the app runs (no new program, no restart), and the folder
 //     doesn't disturb the app

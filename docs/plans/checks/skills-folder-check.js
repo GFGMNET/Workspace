@@ -1,4 +1,4 @@
-// Checks for the plan "Skills: from the Skills folder" (1.0.2, docs/plans/SKILLS-FOLDER.md), point 3 — with the app server
+// Checks for the plan "Skills: from the Skills folder" (1.0.2, docs/plans/done/SKILLS-FOLDER.md), point 3 — with the app server
 // (PW_SERVER_CMD = 1.0, else 0.x) and a data folder like a real one.
 //  1) a new skill is a folder with SKILL.md in data/skills/: it is found while the app runs, and the folder doesn't disturb
 //     the app

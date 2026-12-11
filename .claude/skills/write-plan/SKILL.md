@@ -9,6 +9,8 @@ The **functions come from the maintainer** — never plan from your own guess; a
 
 ## The file `docs/plans/<NAME>.md` has exactly these parts, in this order
 
+(`docs/plans/` holds only open plans; released or replaced ones are in `docs/plans/done/`.)
+
 1) Name:
 2) Planned release version:
 3) Feasible? Checked per function, with the result (simple list)

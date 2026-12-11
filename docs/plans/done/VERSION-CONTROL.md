@@ -75,7 +75,7 @@ None.
 | 8 | Git downloads only the list of files and the history first; a file's content when the file is opened. |
 | 9 | The Git copy is kept in the project folder. |
 | 10 | Git settings that can start programs are switched off for every command. |
-| 11 | The screen as in the approved screenshots: [files](img/vc-files.png), [history](img/vc-history.png). |
+| 11 | The screen as in the approved screenshots: [files](../img/vc-files.png), [history](../img/vc-history.png). |
 | 12 | https: certificate errors are ignored. |
 | 13 | The name of the folder in the project doesn't matter (it stays in the project folder): `.version-control`. |
 

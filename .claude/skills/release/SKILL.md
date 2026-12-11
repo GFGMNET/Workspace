@@ -42,7 +42,8 @@ When he asks for a fast track, answer first with these three things — short, c
 5. Wiki pages of this version: move `docs/wiki-next/vX.Y.Z/*.md` into `docs/wiki/` (whole files), delete the folder, update
    the note in `docs/wiki-next/README.md`. This must happen **before** the build: the build copies `docs/wiki` into the app's help.
 6. README: copy `docs/readme-next/README.md` over `README.md`; update the "Upcoming changes" table in both.
-7. `docs/REQUIREMENTS.md`: set the statuses to ✅ with the version; plans: status line "Released in X.Y.Z".
+7. `docs/REQUIREMENTS.md`: set the statuses to ✅ with the version; plans: status line "Released in X.Y.Z", then move the plan
+   into `docs/plans/done/` and update every link to it (`docs/plans/` holds only open plans — maintainer, 11 Dec 2026).
 8. Commit and push; wait for the checks.
 9. Start the build (it builds, tests, signs, makes the help, publishes):
    ```

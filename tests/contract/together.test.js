@@ -1,4 +1,4 @@
-// Working together (plan docs/plans/WORKING-TOGETHER.md): two apps, each with its own program folder and its own place
+// Working together (plan docs/plans/done/WORKING-TOGETHER.md): two apps, each with its own program folder and its own place
 // for the pages, on one shared folder. The file workspace.yaml next to each program names the shared folder.
 // Only in the Rust server (1.0.4), so everything here is skipped against the 0.x Node server.
 'use strict';

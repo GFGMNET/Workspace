@@ -108,7 +108,7 @@ function findRoot10(dir, depth = 0) {
   for (const e of fs.readdirSync(dir, { withFileTypes: true })) if (e.isDirectory()) { const r = findRoot10(path.join(dir, e.name), depth + 1); if (r) return r; }
   return null;
 }
-// Windows: 1.0 must be signed with exactly the project's own certificate (docs/plans/SIGNING.md), unchanged, product
+// Windows: 1.0 must be signed with exactly the project's own certificate (docs/plans/done/SIGNING.md), unchanged, product
 // name "Workspace" (like the 1.0 updater checks). Self-made certificate: Windows says UnknownError/NotTrusted unless it
 // is installed on the PC — fine here; what counts is our fingerprint and an unchanged file.
 const SIGNER = 'A592EBC3DE538532B0B50B3EBA825F40144B6B72';

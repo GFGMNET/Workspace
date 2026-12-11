@@ -1,4 +1,4 @@
-// Checks for docs/plans/COMFYUI.md, point 3 — gallery: the results of comfyui-check.js (pictures, video, audio) can be shown
+// Checks for docs/plans/done/COMFYUI.md, point 3 — gallery: the results of comfyui-check.js (pictures, video, audio) can be shown
 // and played in the browser engines the app uses: WebKit (like WebKitGTK on Linux) and Microsoft Edge (= WebView2 on Windows).
 // Usage: node docs/plans/checks/comfyui-media-check.js <out-dir of comfyui-check.js> webkit|msedge
 'use strict';

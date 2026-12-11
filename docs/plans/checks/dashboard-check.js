@@ -1,4 +1,4 @@
-// Checks for docs/plans/DASHBOARD.md, point 3.
+// Checks for docs/plans/done/DASHBOARD.md, point 3.
 // 1) Edit mode, add, remove, move and resize blocks with the mouse — test page in Chromium and WebKit (the engines behind
 //    the app's window on Windows and Linux).
 // 2) Every kind of feature gives a count and a list with a simple filter — the app server (PW_SERVER_CMD) with the examples,

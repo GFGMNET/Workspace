@@ -1,4 +1,4 @@
-// Checks for docs/plans/COMFYUI.md, point 3 — against a real ComfyUI (no AI model needed: the test workflows only make
+// Checks for docs/plans/done/COMFYUI.md, point 3 — against a real ComfyUI (no AI model needed: the test workflows only make
 // a plain picture, a short video and copy a sound, so it runs on a machine without a graphics card).
 //  1) workflows: workflow files in a folder of the project are found and read
 //  2) prompt text: a text typed in the app gets into the workflow before it runs

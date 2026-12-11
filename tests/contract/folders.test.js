@@ -1,4 +1,4 @@
-// Folders: the project says where a feature saves (plan docs/plans/FOLDERS.md, 1.0.3).
+// Folders: the project says where a feature saves (plan docs/plans/done/FOLDERS.md, 1.0.3).
 // `folder:` under a feature in project.yaml names its folder; features that name the same folder share it; without it a
 // feature keeps the folder with its name. Files and Scripts use the project's own folder. The MCP and ComfyUI parts and the
 // update of built-in features exist only in the Rust server (1.0), so those tests are skipped against the 0.x Node server.

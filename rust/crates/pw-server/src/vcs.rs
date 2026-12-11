@@ -1,4 +1,4 @@
-//! Version Control tab (plan docs/plans/VERSION-CONTROL.md): read access to a Git or SVN repository with a login —
+//! Version Control tab (plan docs/plans/done/VERSION-CONTROL.md): read access to a Git or SVN repository with a login —
 //! the files, one file, the history, the history of one file. Server, port, protocol, path and user come from project.yaml;
 //! the password / key from the app's secrets, handed over only while a command runs (never written to a file).
 //! Git: a bare copy with only the list of files and the history (`--filter=blob:none`) in `<project>/.version-control/<key>.git`;

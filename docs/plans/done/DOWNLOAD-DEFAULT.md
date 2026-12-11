@@ -31,9 +31,9 @@ The maintainer, 1 Dec 2026:
 
 The two screens:
 
-![The MCP tab with the button "Download default"](img/download-default-mcp.png)
+![The MCP tab with the button "Download default"](../img/download-default-mcp.png)
 
-![The Skills tab with the button "Download default"](img/download-default-skills.png)
+![The Skills tab with the button "Download default"](../img/download-default-skills.png)
 
 (The pictures are made with the screens of the app as they are today. In the lower left they show the old version number
 of the stand-in server the pictures were made with; that is not part of the plan.)

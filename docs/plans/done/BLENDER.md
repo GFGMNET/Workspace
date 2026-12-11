@@ -41,7 +41,7 @@ None.
 | 3 | No test phase for the MCP; instead a wiki article: what is needed and how to connect Blender and the app. |
 | 4 | Switched on per project in `project.yaml`: `programs:` with `blender` in it. |
 | 5 | For MCPs only: no checks in point 3 and no test phase; an MCP plan can be Ready 2 Deploy without checks (2026-11-20). |
-| 6 | Switching on in the app: project settings (gear) → section "MCP" with a checkbox per program, as in the [approved screen](img/mcp-settings.png); ticking writes `programs:` in `project.yaml`. |
+| 6 | Switching on in the app: project settings (gear) → section "MCP" with a checkbox per program, as in the [approved screen](../img/mcp-settings.png); ticking writes `programs:` in `project.yaml`. |
 | 7 | No own beta for an MCP: it goes out with the release of its version (2026-11-20). |
 | 9 | Every result of the MCP is saved in the Workspace project (its folder) — for all MCPs (2026-11-20). |
 | 10 | How: the app tells Claude in every chat with this MCP to keep the `.blend` files (and exports) in the folder `blender/` of the project (approved 2026-11-20). |

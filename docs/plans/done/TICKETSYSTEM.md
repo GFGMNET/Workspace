@@ -50,7 +50,7 @@ None.
 | 6 | Writing includes editing a ticket's text. |
 | 7 | Login: for the test the account Hermes; in the live environment the account is set in the YAML file (the token as `${secret:…}`, project rule: no secrets in project files). |
 | 8 | The tab is called "Ticket". |
-| 9 | The screens as in the approved screenshots: [list](img/glpi-list.png), [one ticket](img/glpi-ticket.png). |
+| 9 | The screens as in the approved screenshots: [list](../img/glpi-list.png), [one ticket](../img/glpi-ticket.png). |
 | 10 | New ticket: a "+" button with the help text "New Ticket"; no text line above the list. |
 | 11 | If the category with the project's name does not exist in GLPI, the app creates it. |
 | 12 | What GLPI needs for this is described in the wiki: API client (allowed IP address, app token) and the rights of the account's profile (incl. creating categories). |

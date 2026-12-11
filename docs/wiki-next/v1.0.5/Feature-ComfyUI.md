@@ -28,7 +28,7 @@ This is the starter definition. Change it under **Features** in the app, or in t
 
 ```yaml
 # ComfyUI: run the project's workflows (comfyui/workflows/, saved in ComfyUI with Export (API)) and keep the results
-# (plan docs/plans/COMFYUI.md). Set the address of ComfyUI in each project's project.yaml:
+# (plan docs/plans/done/COMFYUI.md). Set the address of ComfyUI in each project's project.yaml:
 #   comfyui:
 #     url: http://127.0.0.1:8188      # or http://<address in your network>:8188
 # Results go into the Gallery's album KI_Pictures when the project has a Gallery, otherwise into comfyui/results/.

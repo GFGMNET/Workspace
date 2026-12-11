@@ -58,7 +58,7 @@ jobs:
           PW_SERVER_CMD: ${{ github.workspace }}/rust/target/release/workspace-server {port}
           PW_MCP_CMD: ${{ github.workspace }}/rust/target/release/workspace-server mcp
         run: node tests/contract/run.js
-      - name: Editor (docs/plans/EDITOR.md) — the real screens with Monaco, served by the Rust server, in a real browser
+      - name: Editor (docs/plans/done/EDITOR.md) — the real screens with Monaco, served by the Rust server, in a real browser
         shell: bash
         timeout-minutes: 15
         env:
@@ -70,7 +70,7 @@ jobs:
           if [ "$RUNNER_OS" = Windows ]; then npm i --no-save --no-audit --no-fund playwright@1.49.1 > /dev/null && npx playwright install chromium > /dev/null
           else npm i --no-save --no-audit --no-fund playwright@1.49.1 > /dev/null && npx playwright install --with-deps chromium > /dev/null; fi
           node tests/ui/editor.test.js
-          # working together (docs/plans/WORKING-TOGETHER.md): two apps on one shared folder, the same file open in both
+          # working together (docs/plans/done/WORKING-TOGETHER.md): two apps on one shared folder, the same file open in both
           node tests/ui/together.test.js
       - name: Package
         run: |
@@ -114,7 +114,7 @@ jobs:
           PW_SERVER_CMD: ${{ github.workspace }}\rust\target\release\workspace-server.exe {port}
           PW_MCP_CMD: ${{ github.workspace }}\rust\target\release\workspace-server.exe mcp
         run: node tests/contract/run.js
-      - name: Editor (docs/plans/EDITOR.md) — the real screens with Monaco, served by the Rust server, in a real browser
+      - name: Editor (docs/plans/done/EDITOR.md) — the real screens with Monaco, served by the Rust server, in a real browser
         shell: bash
         timeout-minutes: 15
         env:
@@ -126,9 +126,9 @@ jobs:
           if [ "$RUNNER_OS" = Windows ]; then npm i --no-save --no-audit --no-fund playwright@1.49.1 > /dev/null && npx playwright install chromium > /dev/null
           else npm i --no-save --no-audit --no-fund playwright@1.49.1 > /dev/null && npx playwright install --with-deps chromium > /dev/null; fi
           node tests/ui/editor.test.js
-          # working together (docs/plans/WORKING-TOGETHER.md): two apps on one shared folder, the same file open in both
+          # working together (docs/plans/done/WORKING-TOGETHER.md): two apps on one shared folder, the same file open in both
           node tests/ui/together.test.js
-      - name: Signing with the own certificate (test certificate; docs/plans/SIGNING.md)
+      - name: Signing with the own certificate (test certificate; docs/plans/done/SIGNING.md)
         timeout-minutes: 10
         run: pwsh docs/plans/checks/signing-check.ps1 -Exe rust/target/release/workspace-server.exe
       - name: Package

@@ -1,4 +1,4 @@
-// A .gitignore in every new project (plan docs/plans/GITIGNORE.md, #124, 1.0.3): a new project — blank, from a template, or
+// A .gitignore in every new project (plan docs/plans/done/GITIGNORE.md, #124, 1.0.3): a new project — blank, from a template, or
 // an example project — gets the file; one that is already there is never changed; existing projects and projects with
 // location: get none. Only the Rust server (1.0) writes it, so the tests are skipped against the 0.x Node server.
 'use strict';

@@ -1,4 +1,4 @@
-// Checks for docs/plans/EDITOR.md, point 3 — the Monaco editor packed into a copy of the app's screens, opened from the
+// Checks for docs/plans/done/EDITOR.md, point 3 — the Monaco editor packed into a copy of the app's screens, opened from the
 // 1.0 app server (PW_SERVER_CMD) in Chromium and WebKit (the engines behind the app's window on Windows and Linux).
 //  1) Monaco is packed in and loads without internet (every request that leaves the computer is blocked and counted)
 //  2) the switch Project / Files; Files shows the project's file list and the editor

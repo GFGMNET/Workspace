@@ -1,4 +1,4 @@
-// Built-in features: restore deleted ones, update with a higher version: (plan docs/plans/BUILTIN.md).
+// Built-in features: restore deleted ones, update with a higher version: (plan docs/plans/done/BUILTIN.md).
 // The program folder (PW_INSTALL) is a temp copy, so the test can ship a "new version" of a built-in feature.
 // Only the Rust server (1.0) has this feature, so the test is skipped against the 0.x Node server.
 'use strict';

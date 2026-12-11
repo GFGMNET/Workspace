@@ -1,4 +1,4 @@
-// The Editor (plan docs/plans/EDITOR.md): the switch Project / Files on a project's page; Files shows the project's file
+// The Editor (plan docs/plans/done/EDITOR.md): the switch Project / Files on a project's page; Files shows the project's file
 // list and the Monaco editor packed into the app — open, change, save, maximize, two files side by side. The VS Code tab
 // and its buttons are gone. Runs in Chromium (like WebView2 on Windows) and WebKit (like WebKitGTK on Linux).
 // Usage: node tests/ui/editor.test.js   (needs: npm i --no-save playwright; npx playwright install chromium webkit)

@@ -26,8 +26,8 @@ not on `main`.
 
 Checked: 5 · Failed: 0 · Unchecked: 0
 
-Pictures from the test page: the window "Add block" — [dashboard-overview-add.png](img/dashboard-overview-add.png);
-the Overview with the four parts and one feature block — [dashboard-overview-blocks.png](img/dashboard-overview-blocks.png).
+Pictures from the test page: the window "Add block" — [dashboard-overview-add.png](../img/dashboard-overview-add.png);
+the Overview with the four parts and one feature block — [dashboard-overview-blocks.png](../img/dashboard-overview-blocks.png).
 
 ## 4) Description
 

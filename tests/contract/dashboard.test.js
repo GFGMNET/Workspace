@@ -1,4 +1,4 @@
-// Dashboard on the Overview (plan docs/plans/DASHBOARD.md): `dashboard:` in project.yaml is a project setting (no tab),
+// Dashboard on the Overview (plan docs/plans/done/DASHBOARD.md): `dashboard:` in project.yaml is a project setting (no tab),
 // saved from the Overview's edit mode; comments in project.yaml stay. Only the Rust server (1.0) has it.
 'use strict';
 const { test, before, after } = require('node:test');
@@ -31,7 +31,7 @@ test('dashboard: saved in project.yaml, kept, not a feature; empty removes it', 
   assert.equal(e.status, 200); assert.ok(!/dashboard:/.test(fs.readFileSync(e.body.yamlPath, 'utf8')));
 });
 
-// Plan docs/plans/DASHBOARD-OVERVIEW-BLOCKS.md: the four old Overview parts are blocks too (what: overview).
+// Plan docs/plans/done/DASHBOARD-OVERVIEW-BLOCKS.md: the four old Overview parts are blocks too (what: overview).
 test('dashboard: the old Overview parts as blocks (what: overview)', { skip: !RUST }, async () => {
   const slug = (await s.api('POST', '/api/projects', { body: { name: 'Dash parts' } })).body.slug;
   await s.api('PUT', `/api/projects/${slug}/yaml`, { body: { yaml: 'name: Dash parts\n# keep me\ntasks: {}\n' } });

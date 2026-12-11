@@ -1,5 +1,5 @@
 //! Built-in features: restore the ones the user deleted, and update them when a new version comes with the program
-//! (plan docs/plans/BUILTIN.md). A new version = a higher `version:` in the feature's YAML (none = 1). On an update the old
+//! (plan docs/plans/done/BUILTIN.md). A new version = a higher `version:` in the feature's YAML (none = 1). On an update the old
 //! definition is kept as "<Name> (deprecated)" under `<key>_deprecated` (then `_deprecated_2`, …) and the projects that use it
 //! keep it (only their `feature:` line changes); new projects get the new one; "Use the new version" switches one tab.
 use crate::workspace::{err, safe_join, split_front_matter, Project, Result, Workspace};

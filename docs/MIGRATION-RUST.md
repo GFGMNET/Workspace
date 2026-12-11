@@ -8,7 +8,7 @@ Issue: #41 · Design summary: [DESIGN.md](DESIGN.md), section 10 · Status: **do
 
 - runs the screens in the **browser engine of the system**: WebView2 on Windows (updated by Windows), WebKitGTK on Linux (updated by the distribution);
 - has a **core written in Rust**: memory-safe, one program file, no runtime;
-- ships a **software bill of materials (SBOM)** with every release, and trusted (signed) releases as planned in [plans/RELEASE-TRUST.md](plans/RELEASE-TRUST.md).
+- ships a **software bill of materials (SBOM)** with every release, and trusted (signed) releases as planned in [plans/done/RELEASE-TRUST.md](plans/done/RELEASE-TRUST.md).
 
 **Stays the same (users notice nothing but a smaller download):**
 
@@ -108,7 +108,7 @@ Rules for our crates: `#![forbid(unsafe_code)]` (only the DPAPI module may use `
 | 4 | Beta next to 0.x | ✅ 0.9.0 – 0.9.1.5 tested by the maintainer (fixes #65–#71 and more); signing with the own certificate from 0.9.1 |
 | 5 | Release 1.0 | ✅ 1.0.0 released 2026-11-26 |
 
-**Order (decided 2026-11-16):** build everything first (phases 2 and 3 without stopping), then one test round by the maintainer (beta), signing last, just before 1.0 (since 2026-11-19: own certificate, [plans/SIGNING.md](plans/SIGNING.md)).
+**Order (decided 2026-11-16):** build everything first (phases 2 and 3 without stopping), then one test round by the maintainer (beta), signing last, just before 1.0 (since 2026-11-19: own certificate, [plans/done/SIGNING.md](plans/done/SIGNING.md)).
 
 **Version numbers:** **0.9.0** = the Rust beta (unsigned, a GitHub pre-release: installed 0.6 apps don't pick it up), **0.9.1** = the same, signed with the own certificate, **1.0.0** = the final release that 0.6 apps are offered.
 
@@ -118,7 +118,7 @@ Each phase ends with a check before the next starts. Estimates are working days 
 
 ### Phase S: trusted releases
 
-**Changed 2026-11-19:** SignPath declined; the Windows program is signed with the project's own certificate ([plans/SIGNING.md](plans/SIGNING.md)). Originally decided 2026-11-16, details in [plans/RELEASE-TRUST.md](plans/RELEASE-TRUST.md) (#49, #31): free code signing by SignPath Foundation for the 1.0 Windows program (one *Approve* click per release), updater checks the signature (Windows) and checksum + GitHub build attestation (Linux). Work items: apply at SignPath before phase 4; signing in the Windows build of phase 4; updater checks in phase 3; *Code signing policy* section in README and wiki.
+**Changed 2026-11-19:** SignPath declined; the Windows program is signed with the project's own certificate ([plans/done/SIGNING.md](plans/done/SIGNING.md)). Originally decided 2026-11-16, details in [plans/done/RELEASE-TRUST.md](plans/done/RELEASE-TRUST.md) (#49, #31): free code signing by SignPath Foundation for the 1.0 Windows program (one *Approve* click per release), updater checks the signature (Windows) and checksum + GitHub build attestation (Linux). Work items: apply at SignPath before phase 4; signing in the Windows build of phase 4; updater checks in phase 3; *Code signing policy* section in README and wiki.
 
 ### Phase 0: the safety net (3–4 days)
 
@@ -243,7 +243,7 @@ Short: 1.0 Ticket tab + VS Code opens by itself · 1.0.1 everything else (built-
 - Dependabot for `cargo` (weekly).
 - CodeQL: Rust analysis next to JavaScript (screens) and workflows.
 - SBOM (`cargo cyclonedx`) attached to every release.
-- Trusted releases as decided in plans/RELEASE-TRUST.md.
+- Trusted releases as decided in plans/done/RELEASE-TRUST.md.
 - Tauri: no IPC commands for the page, CSP unchanged, navigation outside localhost opens the system browser, devtools off in release builds.
 - No more browser engine of our own: WebView2 / WebKitGTK are updated by the system. The security page explains that Windows Update (and the Linux package manager) now deliver those fixes.
 
@@ -264,7 +264,7 @@ Short: 1.0 Ticket tab + VS Code opens by itself · 1.0.1 everything else (built-
 1. **Node.js package:** 1.0 drops the "run with Node.js" package (`start.bat`/`start.sh`); machines without a screen use `workspace-server`. **Decided: yes** (2026-11-16).
 2. **macOS:** not planned (#56). **Decided** (2026-11-16, confirmed 2026-11-18). Also no arm64 (#64) and no Windows 10 (#73).
 3. **Where the screens live:** served from `app/public` on disk, updates replace files as today. **Decided: on disk** (2026-11-16).
-4. **Signing:** reopened, see [plans/RELEASE-TRUST.md](plans/RELEASE-TRUST.md).
+4. **Signing:** reopened, see [plans/done/RELEASE-TRUST.md](plans/done/RELEASE-TRUST.md).
 
 ## 10. Tracking
 

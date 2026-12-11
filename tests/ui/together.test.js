@@ -1,4 +1,4 @@
-// Working together in the Editor (plan docs/plans/WORKING-TOGETHER.md, function 8): Mike and Anna, each with their own
+// Working together in the Editor (plan docs/plans/done/WORKING-TOGETHER.md, function 8): Mike and Anna, each with their own
 // app on one shared folder, have the same file open. What Mike types appears in Anna's open file without Mike saving and
 // without Anna reloading, the bar above her file shows his name, and both can type in the file at the same time.
 // Only with the Rust server (PW_SERVER_CMD). Usage: node tests/ui/together.test.js   (needs playwright, see editor.test.js)

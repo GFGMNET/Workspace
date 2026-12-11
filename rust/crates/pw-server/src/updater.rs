@@ -2,7 +2,7 @@
 //! newer, the screen offers "Update now / Later / Skip". Updating downloads the package for this
 //! platform, checks it (Windows: signature with the project's own certificate; Linux: SHA-256 from the release's
 //! checksum list), keeps a backup of the current program, and swaps the files after the app has quit,
-//! then starts it again. data/ is never touched. See docs/plans/RELEASE-TRUST.md.
+//! then starts it again. data/ is never touched. See docs/plans/done/RELEASE-TRUST.md.
 use crate::github::{http, settings};
 use crate::VERSION;
 use pw_core::workspace::{err, HttpError, Workspace};
@@ -131,7 +131,7 @@ fn find_root(dir: &Path, depth: usize) -> Option<PathBuf> {
 const SIGNER: &str = include_str!("../../../../signing/workspace-signing.thumbprint");
 /// Windows: the new program must be signed with exactly the project's own certificate, unchanged, and be Workspace.
 /// The certificate is self-made, so Windows says "not trusted" (UnknownError/NotTrusted) unless it is installed on the PC —
-/// that is fine here; what counts is that it is our certificate and the file was not changed (docs/plans/SIGNING.md).
+/// that is fine here; what counts is that it is our certificate and the file was not changed (docs/plans/done/SIGNING.md).
 fn check_signature(exe: &Path) -> Result<(), String> {
     if !cfg!(windows) { return Ok(()); }
     let script = "$s = Get-AuthenticodeSignature -LiteralPath $env:PW_CHECK_FILE; \

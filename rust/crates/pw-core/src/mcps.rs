@@ -1,4 +1,4 @@
-//! The MCP folder (plan docs/plans/MCP-YAML.md). One YAML file per MCP in `data/mcp/` says how its MCP server is started
+//! The MCP folder (plan docs/plans/done/MCP-YAML.md). One YAML file per MCP in `data/mcp/` says how its MCP server is started
 //! or reached, what Claude keeps in the project folder, and an example sentence:
 //!   name: Blender
 //!   transport: stdio            (or http, with url: and headers:)

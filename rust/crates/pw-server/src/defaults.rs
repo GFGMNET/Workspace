@@ -1,4 +1,4 @@
-//! "Download default" (plan docs/plans/DOWNLOAD-DEFAULT.md): the button in the MCP tab and the one in the Skills tab get
+//! "Download default" (plan docs/plans/done/DOWNLOAD-DEFAULT.md): the button in the MCP tab and the one in the Skills tab get
 //! the default MCPs (`app/starter/mcp/*.yaml`) or the default skills (`app/starter/skills/<name>/` with a `SKILL.md`) from
 //! the app's own repository on GitHub — the repository the update check asks, branch `main` — and put them into `data/mcp/`
 //! or `data/skills/`. A default that is missing is added; one that is there is only replaced when the one from the

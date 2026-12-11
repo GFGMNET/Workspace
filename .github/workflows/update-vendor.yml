@@ -16,7 +16,7 @@ on:
         description: highlight.js version
         required: false
       monaco:
-        description: monaco-editor version (e.g. 0.52.2) — the Editor (plan docs/plans/EDITOR.md)
+        description: monaco-editor version (e.g. 0.52.2) — the Editor (plan docs/plans/done/EDITOR.md)
         required: false
 
 permissions:

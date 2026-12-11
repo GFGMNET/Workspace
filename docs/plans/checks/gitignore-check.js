@@ -1,4 +1,4 @@
-// Checks for docs/plans/GITIGNORE.md, point 3 — with a real Git, and with the 1.0 app server (PW_SERVER_CMD) and a data
+// Checks for docs/plans/done/GITIGNORE.md, point 3 — with a real Git, and with the 1.0 app server (PW_SERVER_CMD) and a data
 // folder like a real one.
 //  1) the file of part 8b: a real Git leaves out the chats, deleted items, the Version Control copy, the personal Claude
 //     settings and system junk, and still takes the project's own files (and the old FAQ template did not)

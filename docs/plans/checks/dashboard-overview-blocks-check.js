@@ -1,4 +1,4 @@
-// Checks for docs/plans/DASHBOARD-OVERVIEW-BLOCKS.md, point 3.
+// Checks for docs/plans/done/DASHBOARD-OVERVIEW-BLOCKS.md, point 3.
 // 1) The data of the four old Overview parts (Tiles, Coming up, Open tasks, Recently changed) and of the home page
 //    ("Coming up in all projects") comes from the app server (PW_SERVER_CMD) with the examples.
 // 2) Test page with the app's real styles, in Chromium and WebKit (the engines behind the app's window on Windows and

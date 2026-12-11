@@ -1,4 +1,4 @@
-//! ComfyUI tab (plan docs/plans/COMFYUI.md): the project's workflows (`<folder>/workflows/*.json`, saved in ComfyUI with
+//! ComfyUI tab (plan docs/plans/done/COMFYUI.md): the project's workflows (`<folder>/workflows/*.json`, saved in ComfyUI with
 //! "Export (API)"), the text boxes the app finds in them (one field each, positive / negative), Run → ComfyUI at `url:`,
 //! "Running…" / Cancel, and the results (pictures, video, audio). Each result is kept once: in the Gallery's album KI_Pictures
 //! when the project has a Gallery, otherwise in `<folder>/results/`. Claude is not used.

@@ -1,4 +1,4 @@
-# Creates the own signing certificate ONCE (docs/plans/SIGNING.md, step 2). Run by hand: Actions → "Create signing certificate".
+# Creates the own signing certificate ONCE (docs/plans/done/SIGNING.md, step 2). Run by hand: Actions → "Create signing certificate".
 # Stores in the repository, folder signing/ (decided by the maintainer: in the repository, no password):
 #   workspace-signing.pfx        the certificate with its private key (the build signs with it)
 #   workspace-signing.cer        the public part (users can install it so Windows trusts "Workspace")
@@ -32,5 +32,5 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add signing
-          git commit -m "Signing certificate: certificate with key, public part, fingerprint (docs/plans/SIGNING.md)"
+          git commit -m "Signing certificate: certificate with key, public part, fingerprint (docs/plans/done/SIGNING.md)"
           git push
