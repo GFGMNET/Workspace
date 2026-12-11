@@ -1,7 +1,6 @@
 # Plan: Any LLM
 
-**Draft** (11 Dec 2026) — not approved, nothing built. Issue #137. Function 1 is in the app, functions 3 and 4 by documentation,
-function 2 not checked yet.
+**Draft** (11 Dec 2026) — not approved, nothing built. Issue #137. Function 1 is in the app, function 2 by the LM Studio check of 1.0.1, functions 3 and 4 by documentation.
 
 ## 1) Name
 
@@ -16,13 +15,12 @@ Not decided.
 | # | Function | Result |
 |---|---|---|
 | 1 | Every LLM is connected with URL and model, plus a token if it needs one | **OK**: URL and model are in the app today (the maintainer, 11 Dec 2026: "it is currently in"); the token works like the secrets the app already has |
-| 2 | Every LLM gets the same tools and permissions | **not checked yet** |
+| 2 | Every LLM gets the same tools and permissions | **OK**: the way the app gives an LLM its tools and permissions was checked with LM Studio for 1.0.1 (`docs/plans/checks/lmstudio-check.js`, a real model on GitHub); the maintainer, 11 Dec 2026: "already proven by the LM Studio integration". The new tools themselves (web page, web search, pictures) were not tried. |
 | 3 | Skills work with every LLM | **OK** by documentation: Agent Skills is an open standard (<https://agentskills.io>) |
 | 4 | MCPs work with every LLM | **OK** by documentation: MCP is an open standard (<https://modelcontextprotocol.io/specification>) |
 
-Checked: 3 · OK: 3 · Failed: 0 · Unchecked: 1
+Checked: 4 · OK: 4 · Failed: 0 · Unchecked: 0
 
-The check for function 2 tries the real app with real LLMs. It starts only at the maintainer's word.
 Functions 3 and 4: the maintainer, 11 Dec 2026: "for that there is documentation".
 
 ## 4) Description
@@ -58,7 +56,5 @@ None found.
 
 - The app itself runs the tools, reads the skills, starts the MCPs and asks Allow / Don't allow — the same for every LLM.
 - "The same tools" means what Claude has in the chat today: files, commands, web pages, web search, pictures.
-- Web search needs a search service (Claude brings its own); the app uses one for every LLM, its token stored as a secret
-  like `llm_token`. Which service is chosen in the check of function 2.
 - Neutral names: `skills/` instead of `.claude/skills`, `for_llm:` instead of `for_claude:`; existing projects keep working.
 - Documents: wiki, DESIGN, AGENT-GUIDE, CLAUDE.md, HANDOVER.
