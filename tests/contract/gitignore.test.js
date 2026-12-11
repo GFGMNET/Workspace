@@ -11,7 +11,7 @@ const { startServer, ROOT } = require('./helpers');
 
 const RUST = !!process.env.PW_SERVER_CMD;
 // the file as the plan has it (part 8b)
-const WANT = fs.readFileSync(path.join(ROOT, 'docs', 'plans', 'GITIGNORE.md'), 'utf8').replace(/\r\n/g, '\n').split('### 8b) The file')[1].split('```gitignore\n')[1].split('```')[0];
+const WANT = fs.readFileSync(path.join(ROOT, 'docs', 'plans', 'done', 'GITIGNORE.md'), 'utf8').replace(/\r\n/g, '\n').split('### 8b) The file')[1].split('```gitignore\n')[1].split('```')[0];
 let s, outside;
 const gi = slug => path.join(s.dir, 'projects', slug, '.gitignore');
 before(async () => {

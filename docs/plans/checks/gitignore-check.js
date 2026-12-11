@@ -19,7 +19,7 @@ const res = (ok, msg) => { console.log((ok ? 'ok    ' : 'FAIL  ') + msg); if (!o
 const info = msg => console.log('info  ' + msg);
 
 // the file as the plan has it (part 8b), read from the plan itself so the check and the plan can't differ
-const plan = fs.readFileSync(path.join(__dirname, '..', 'GITIGNORE.md'), 'utf8').replace(/\r\n/g, '\n');
+const plan = fs.readFileSync(path.join(__dirname, '..', 'done', 'GITIGNORE.md'), 'utf8').replace(/\r\n/g, '\n');
 const WANT = plan.split('### 8b) The file')[1].split('```gitignore\n')[1].split('```')[0];
 const OLD_FAQ = '# Workspace project — what should not go to Git\nchats/                        # your Claude conversations\n.trash/                       # deleted items\n.version-control/             # local Git copy of the Version Control tab\n.claude/settings.local.json   # personal Claude CLI settings\n# system junk\nThumbs.db\ndesktop.ini\n.DS_Store\n';
 
