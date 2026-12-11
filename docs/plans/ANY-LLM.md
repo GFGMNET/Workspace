@@ -30,6 +30,8 @@ the app needs Claude.
 
 Goal: nothing in the app prevents any LLM from being used.
 
+Claude stays connected as it is today (Claude CLI); it is not moved to the new way.
+
 The maintainer's words (11 Dec 2026): "untie claude from the App so it doesnt matter which llm is used"; "integrate any
 llm via api and token"; "nothing inside the app is stored to prevent any other llm.. thats the whole goal".
 
