@@ -297,7 +297,9 @@ pub fn run_turn(ws: Arc<Workspace>, slug: &str, key: &str, body: &Value) -> Resu
         let text = if first { prompt } else { message.clone() };
         ws.write_mcp_json(&p);
         ws.sync_skills(&p);
-        let mcp_json = std::fs::read_to_string(p.dir.join(".mcp.json")).unwrap_or_default();
+        // only a project with an MCP tab has MCPs (an old .mcp.json without one is not used)
+        let has_mcp = p.features.iter().any(|f| !f.missing && f.def.as_ref().map(|d| d["for_claude"] == "mcp").unwrap_or(false));
+        let mcp_json = if has_mcp { std::fs::read_to_string(p.dir.join(".mcp.json")).unwrap_or_default() } else { String::new() };
         let (notes, notice) = mcp_notes(&ws, &p);
         let mut extra = String::new();
         let skills = ws.project_skill_list(&p);
