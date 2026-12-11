@@ -315,7 +315,7 @@ pub fn run_turn(ws: Arc<Workspace>, slug: &str, key: &str, body: &Value) -> Resu
         });
         let mut env = current_env();
         env.extend(ws.secrets_env_for(&mcp_json).0);
-        let setup = LmSetup { engine, token, extra, notice, mcp_json, env };
+        let setup = LmSetup { engine, token, extra, notice, mcp_json, env, ws: ws.clone() };
         tokio::spawn(lm_turn(p.dir.clone(), def.clone(), id.clone(), mode.clone(), text, cf.clone(), tx.clone(), stop_rx, setup));
         return Ok(rx);
     }
@@ -574,6 +574,17 @@ fn mcp_notes(ws: &Workspace, p: &pw_core::workspace::Project) -> (Vec<String>, S
     (notes, notice)
 }
 
+/// Does the conversation hold pictures (plan ANY-LLM, function 6)?
+fn has_pictures(history: &[Value]) -> bool {
+    history.iter().any(|m| m["content"].as_array().map(|a| a.iter().any(|p| p["type"] == "image_url")).unwrap_or(false))
+}
+/// Replaces every message with pictures by a short text.
+fn drop_pictures(history: &mut [Value], text: &str) {
+    for m in history.iter_mut() {
+        if m["content"].as_array().map(|a| a.iter().any(|p| p["type"] == "image_url")).unwrap_or(false) { m["content"] = json!(text); }
+    }
+}
+
 /// What a turn with `engine: llm` / `lmstudio` needs from the project (plan ANY-LLM).
 pub struct LmSetup {
     /// "llm" or "lmstudio"
@@ -588,6 +599,27 @@ pub struct LmSetup {
     mcp_json: String,
     /// the environment for MCP servers (with the secrets that `.mcp.json` names)
     env: Vec<(String, String)>,
+    /// for the app's own MCP logins (plan ANY-LLM, function 5)
+    ws: Arc<Workspace>,
+}
+
+/// An MCP reached by http that the person logged in to (plan ANY-LLM, function 5) gets its pass as a header, unless the
+/// connection names its own `Authorization`.
+async fn with_logins(ws: &Workspace, mcp_json: &str) -> String {
+    let Ok(mut v) = serde_json::from_str::<Value>(mcp_json) else { return mcp_json.to_string() };
+    let names: Vec<String> = v["mcpServers"].as_object().map(|o| o.keys().cloned().collect()).unwrap_or_default();
+    for n in names {
+        let e = &v["mcpServers"][&n];
+        if crate::mcp_client::kind(e) != "http" { continue; }
+        let own = e["headers"].as_object().map(|h| h.keys().any(|k| k.eq_ignore_ascii_case("authorization"))).unwrap_or(false);
+        if own { continue; }
+        if let Some(pass) = crate::mcp_login::bearer(ws, &n).await {
+            let e = &mut v["mcpServers"][&n];
+            if !e["headers"].is_object() { e["headers"] = json!({}); }
+            e["headers"]["Authorization"] = json!(format!("Bearer {pass}"));
+        }
+    }
+    v.to_string()
 }
 
 // ---------- engine: llm / lmstudio (plans ANY-LLM, LMSTUDIO) ----------
@@ -731,14 +763,33 @@ async fn lm_turn(dir: PathBuf, def: Value, id: String, mode: String, text: Strin
     let mut tools = lm_tool_defs();
     let (mut servers, mcp_tools, problems) = if error.is_null() && setup.mcp_json.contains("mcpServers") {
         let reserved: Vec<&str> = LM_TOOLS.iter().map(|(t, _)| *t).collect();
-        let open = crate::mcp_client::open_all(&setup.mcp_json, &dir, &setup.env, &reserved);
+        let mcp_json = with_logins(&setup.ws, &setup.mcp_json).await;
+        let open = crate::mcp_client::open_all(&mcp_json, &dir, &setup.env, &reserved);
         tokio::select! { r = open => r, _ = &mut stop_rx => { stopped = true; (vec![], vec![], vec![]) } }
     } else { (vec![], vec![], vec![]) };
+    // an MCP that turns the app away for a missing login (401): the app starts its own login (plan ANY-LLM, function 5)
+    let mut problems_text: Vec<String> = vec![];
+    for (name, url, why) in &problems {
+        match url {
+            Some(u) if why.contains("answered 401") => {
+                let port = PORT.get().copied().unwrap_or(4321);
+                match crate::mcp_login::start(&setup.ws, name, u, port).await {
+                    Ok(page) => {
+                        let opened = crate::open_browser(&page).is_ok();
+                        problems_text.push(format!("the MCP \"{name}\" needs a login. {}[Log in to {name}]({page}), then send your message again",
+                            if opened { "Your browser opened its login page; if not: " } else { "" }));
+                    }
+                    Err(e) => problems_text.push(format!("the MCP \"{name}\" needs a login, and the app can't start it ({e})")),
+                }
+            }
+            _ => problems_text.push(why.clone()),
+        }
+    }
     for t in &mcp_tools {
         tools.as_array_mut().unwrap().push(json!({ "type": "function", "function": { "name": t.name, "description": t.description, "parameters": t.schema } }));
     }
     let mut notice = setup.notice.clone();
-    if !problems.is_empty() { notice.push_str(&format!("*Note: {}.*\n\n", problems.join("; "))); }
+    if !problems_text.is_empty() { notice.push_str(&format!("*Note: {}.*\n\n", problems_text.join("; "))); }
     if !notice.is_empty() && error.is_null() && !stopped { push_text(&mut reply, &notice); let _ = tx.send(json!({ "type": "text", "delta": notice })); }
     let client = reqwest::Client::builder().connect_timeout(Duration::from_secs(10)).build().unwrap_or_else(|_| reqwest::Client::new());
     'turn: for _step in 0..30 {
@@ -746,6 +797,16 @@ async fn lm_turn(dir: PathBuf, def: Value, id: String, mode: String, text: Strin
         let req = client.post(endpoint.as_str()).json(&json!({ "model": model, "messages": history, "tools": tools, "stream": true }));
         let req = match &llm_token { Some(t) => req.bearer_auth(t), None => req }.send();
         let resp = tokio::select! { r = req => r, _ = &mut stop_rx => { stopped = true; break 'turn; } };
+        // a model that can't take pictures turns the request down: the pictures are left out and it is asked again
+        // (plan ANY-LLM, function 6)
+        let resp = match resp {
+            Ok(r) if (r.status().as_u16() == 400 || r.status().as_u16() == 422 || r.status().as_u16() == 500) && has_pictures(&history) => {
+                drop(r);
+                drop_pictures(&mut history, "(The tool sent a picture. This model can't take pictures, so it was left out.)");
+                continue 'turn;
+            }
+            other => other,
+        };
         let mut resp = match resp {
             Err(e) if lms => { error = json!(format!("LM Studio can't be reached at {url}. Start LM Studio and turn on its server (Developer → Start server), and check url: in project.yaml. ({e})")); break; }
             Err(e) => { error = json!(format!("The LLM can't be reached at {url}. Check url: in project.yaml and the connection. ({e})")); break; }
@@ -792,6 +853,7 @@ async fn lm_turn(dir: PathBuf, def: Value, id: String, mode: String, text: Strin
         history.push(msg);
         if calls.is_empty() { break; }
         if !content.is_empty() && !content.ends_with('\n') { push_text(&mut reply, "\n\n"); let _ = tx.send(json!({ "type": "text", "delta": "\n\n" })); }
+        let mut pictures: Vec<(String, String)> = vec![];
         for (cid, name, raw) in calls {
             let mcp = mcp_tools.iter().find(|t| t.name == name).cloned();
             let shown = match &mcp { Some(t) => t.shown.clone(), None => LM_TOOLS.iter().find(|(t, _)| *t == name).map(|(_, s)| *s).unwrap_or(name.as_str()).to_string() };
@@ -822,7 +884,7 @@ async fn lm_turn(dir: PathBuf, def: Value, id: String, mode: String, text: Strin
                         let server = &mut servers[t.server];
                         let run = tokio::time::timeout(Duration::from_secs(600), server.run(&t.tool, &args));
                         match tokio::select! { r = run => r, _ = &mut stop_rx => { stopped = true; break 'turn; } } {
-                            Ok(r) => r,
+                            Ok((ok, text, pics)) => { pictures.extend(pics); (ok, text) }
                             Err(_) => (false, format!("The MCP \"{}\" gave no answer in 10 minutes", server.name)),
                         }
                     }
@@ -831,6 +893,12 @@ async fn lm_turn(dir: PathBuf, def: Value, id: String, mode: String, text: Strin
             if let Some(x) = reply["tools"].as_array_mut().unwrap().iter_mut().find(|x| x["id"] == cid.as_str()) { x["error"] = json!(!ok); x["done"] = json!(true); }
             let _ = tx.send(json!({ "type": "tool_result", "id": cid, "error": !ok }));
             history.push(json!({ "role": "tool", "tool_call_id": cid, "content": out }));
+        }
+        // pictures an MCP tool sent go to the model as pictures, in one message after the tool results (plan ANY-LLM, function 6)
+        if !pictures.is_empty() {
+            let mut content = vec![json!({ "type": "text", "text": "The pictures the tools sent:" })];
+            for (mime, data) in pictures.drain(..) { content.push(json!({ "type": "image_url", "image_url": { "url": format!("data:{mime};base64,{data}") } })); }
+            history.push(json!({ "role": "user", "content": content }));
         }
     }
     if let Some(t) = turns().lock().unwrap().remove(&turn_id) {
@@ -845,6 +913,8 @@ async fn lm_turn(dir: PathBuf, def: Value, id: String, mode: String, text: Strin
         if keep { c.chat["messages"].as_array_mut().unwrap().push(reply.clone()); }
         // keep the conversation for the next turn (the system message and the last 200 messages)
         if history.len() > 201 { let sys = history[0].clone(); let tail = history.split_off(history.len() - 200); history = std::iter::once(sys).chain(tail).collect(); }
+        // pictures are not kept in the chat file (they would be sent again with every message)
+        drop_pictures(&mut history, "(The tool sent a picture here; it is not kept.)");
         c.chat["lmHistory"] = json!(history);
         c.chat["engine"] = json!(setup.engine);
         c.save();

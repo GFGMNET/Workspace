@@ -380,9 +380,17 @@ makes the address: a URL ending in `/chat/completions` as it is, a host only + `
   `.mcp.json` names) or reaches each http server (Streamable HTTP: POST, the answer as JSON or as an event stream,
   `Mcp-Session-Id` kept), says `initialize` and lists the tools. The model sees them as `mcp__<server>__<tool>` (letters,
   digits, `_`, `-`, at most 64 characters); an MCP tool always asks ("Always allow" counts), runs up to 10 minutes and
-  can be stopped. A server that can't start, answers with an error or uses the old `sse` way is named in a note at the top
-  of the answer. The servers are stopped when the answer ends (`kill_on_drop`). Higgsfield's sign-in (OAuth) runs through
-  Claude CLI only, so it can't be used by another LLM yet;
+  can be stopped. The older `sse` way works too (an event stream the server keeps open; it names the address for the messages first). A
+  server that can't start or answers with an error is named in a note at the top of the answer. The servers are stopped
+  when the answer ends (`kill_on_drop`);
+- an http MCP that answers 401 gets the app's own login (`mcp_login.rs`, the MCP standard's OAuth): the MCP's protected
+  resource metadata names its login server; the app registers itself there once (secret `mcp-client.<name>`), opens the
+  login page with PKCE (S256) in the browser and shows the link in the chat; the browser comes back to
+  `GET /api/mcp-login/callback`, the app gets the pass and keeps it as the secret `mcp-login.<name>` (access, refresh,
+  expiry), sends it as `Authorization: Bearer …` and renews it when it runs out;
+- pictures an MCP tool sends (`image` content) go to the model as one user message with `image_url` parts after the tool
+  results; a model that turns that down (400/422/500) gets the request again without them and a short note; pictures are
+  not kept in the chat file;
 - the chat file says `engine: llm`.
 
 ### LM Studio (`engine: lmstudio`, 1.0.1)

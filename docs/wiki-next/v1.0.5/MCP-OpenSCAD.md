@@ -12,7 +12,8 @@ The LLM of the chat builds things in OpenSCAD for you, from the project's chat. 
 
 Nothing to do in OpenSCAD. If OpenSCAD is not found, set the environment variable `OPENSCAD_PATH` to the
 OpenSCAD program (e.g. `C:\Program Files\OpenSCAD\openscad.exe`) and start Workspace again.
-The MCP lets the LLM look at pictures of the model it built and fix it.
+The MCP lets the LLM look at pictures of the model it built and fix it. With an LLM other than Claude, that needs a
+model that can take pictures (e.g. Gemma 3 or Qwen-VL in LM Studio); another model still builds, but without looking.
 
 ## Switch it on
 

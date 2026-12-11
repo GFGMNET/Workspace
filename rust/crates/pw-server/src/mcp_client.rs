@@ -2,7 +2,7 @@
 //! The app reads `.mcp.json` (the same file Claude CLI reads), starts or reaches each server, lists its tools and runs a
 //! tool when the model asks for it. Two ways to reach a server, as the MCP standard names them: `stdio` (a program the app
 //! starts; one JSON message per line) and `http` (Streamable HTTP: JSON-RPC by POST, the answer as JSON or as an event
-//! stream). The old `sse` way is not offered here: the server is named in the chat as left out.
+//! stream), and the older `sse` way (an event stream the server keeps open; it names the address for the messages first).
 use serde_json::{json, Value};
 use std::collections::HashMap;
 use std::path::Path;
@@ -21,6 +21,8 @@ pub struct McpTool { pub name: String, pub shown: String, pub server: usize, pub
 enum Way {
     Stdio { _child: Child, input: ChildStdin, output: BufReader<ChildStdout> },
     Http { url: String, headers: Vec<(String, String)>, session: Option<String>, client: reqwest::Client },
+    /// the older way: answers come on the event stream (read by a task), messages go by POST to the address it named
+    Sse { post: String, headers: Vec<(String, String)>, client: reqwest::Client, answers: tokio::sync::mpsc::UnboundedReceiver<Value>, _reader: tokio::task::JoinHandle<()> },
 }
 pub struct Server { pub name: String, way: Way, next: u64 }
 
@@ -85,7 +87,38 @@ impl Server {
                 let client = reqwest::Client::builder().connect_timeout(Duration::from_secs(15)).build().map_err(|e| e.to_string())?;
                 Way::Http { url, headers, session: None, client }
             }
-            other => return Err(format!("the way \"{other}\" is not offered for this chat (only stdio and http)")),
+            "sse" => {
+                let url = fill(entry["url"].as_str().unwrap_or(""), env);
+                if url.trim().is_empty() { return Err("no url".into()); }
+                let headers: Vec<(String, String)> = pairs(&entry["headers"]).into_iter().map(|(k, v)| (k, fill(&v, env))).collect();
+                let client = reqwest::Client::builder().connect_timeout(Duration::from_secs(15)).build().map_err(|e| e.to_string())?;
+                let mut r = client.get(&url).header("Accept", "text/event-stream");
+                for (k, v) in &headers { r = r.header(k.as_str(), v.as_str()); }
+                let mut resp = r.send().await.map_err(|e| format!("can't be reached ({e})"))?;
+                if !resp.status().is_success() { return Err(format!("answered {}", resp.status().as_u16())); }
+                let (tx, answers) = tokio::sync::mpsc::unbounded_channel::<Value>();
+                let (etx, erx) = tokio::sync::oneshot::channel::<String>();
+                let reader = tokio::spawn(async move {
+                    let (mut buf, mut event, mut data) = (String::new(), String::new(), String::new());
+                    let mut etx = Some(etx);
+                    while let Ok(Some(b)) = resp.chunk().await {
+                        buf.push_str(&String::from_utf8_lossy(&b));
+                        while let Some(i) = buf.find('\n') {
+                            let line = buf[..i].trim_end_matches('\r').to_string(); buf = buf[i + 1..].to_string();
+                            if line.is_empty() {
+                                if event == "endpoint" { if let Some(t) = etx.take() { let _ = t.send(data.trim().to_string()); } }
+                                else if let Ok(v) = serde_json::from_str::<Value>(data.trim()) { let _ = tx.send(v); }
+                                event.clear(); data.clear();
+                            } else if let Some(e) = line.strip_prefix("event:") { event = e.trim().to_string(); }
+                            else if let Some(d) = line.strip_prefix("data:") { if !data.is_empty() { data.push('\n'); } data.push_str(d.trim_start()); }
+                        }
+                    }
+                });
+                let endpoint = tokio::time::timeout(Duration::from_secs(30), erx).await.map_err(|_| "it named no address for messages".to_string())?.map_err(|_| "the event stream ended".to_string())?;
+                let post = reqwest::Url::parse(&url).and_then(|u| u.join(&endpoint)).map_err(|e| e.to_string())?.to_string();
+                Way::Sse { post, headers, client, answers, _reader: reader }
+            }
+            other => return Err(format!("the way \"{other}\" is not offered (only stdio, http and sse)")),
         };
         let mut s = Server { name: name.to_string(), way, next: 1 };
         let hello = json!({ "protocolVersion": PROTOCOL, "capabilities": {}, "clientInfo": { "name": "Workspace", "version": env!("CARGO_PKG_VERSION") } });
@@ -98,6 +131,11 @@ impl Server {
         let msg = json!({ "jsonrpc": "2.0", "method": method });
         match &mut self.way {
             Way::Stdio { input, .. } => { input.write_all(format!("{msg}\n").as_bytes()).await.map_err(|e| e.to_string())?; input.flush().await.map_err(|e| e.to_string()) }
+            Way::Sse { post, headers, client, .. } => {
+                let mut r = client.post(post.as_str()).json(&msg);
+                for (k, v) in headers.iter() { r = r.header(k.as_str(), v.as_str()); }
+                r.send().await.map_err(|e| e.to_string()).map(|_| ())
+            }
             Way::Http { url, headers, session, client } => {
                 let mut r = client.post(url.as_str()).header("Accept", "application/json, text/event-stream").header("MCP-Protocol-Version", PROTOCOL).json(&msg);
                 for (k, v) in headers.iter() { r = r.header(k.as_str(), v.as_str()); }
@@ -120,6 +158,16 @@ impl Server {
                     if output.read_line(&mut line).await.map_err(|e| e.to_string())? == 0 { return Err("the server stopped".into()); }
                     let Ok(v) = serde_json::from_str::<Value>(line.trim()) else { continue };
                     // a request or note from the server (e.g. a log line) is not the answer
+                    if v["id"] == json!(id) && v.get("method").is_none() { break v; }
+                }
+            }
+            Way::Sse { post, headers, client, answers, .. } => {
+                let mut r = client.post(post.as_str()).json(&msg);
+                for (k, v) in headers.iter() { r = r.header(k.as_str(), v.as_str()); }
+                let resp = r.send().await.map_err(|e| format!("can't be reached ({e})"))?;
+                if !resp.status().is_success() { return Err(format!("answered {}", resp.status().as_u16())); }
+                loop {
+                    let v = answers.recv().await.ok_or("the event stream ended")?;
                     if v["id"] == json!(id) && v.get("method").is_none() { break v; }
                 }
             }
@@ -156,25 +204,30 @@ impl Server {
         Ok(all)
     }
 
-    /// Runs one tool; (ok, the text for the model).
-    pub async fn run(&mut self, tool: &str, args: &Value) -> (bool, String) {
+    /// Runs one tool; (ok, the text for the model, the pictures it sent as (type, base64)) — plan ANY-LLM, function 6.
+    pub async fn run(&mut self, tool: &str, args: &Value) -> (bool, String, Vec<(String, String)>) {
         let args = if args.is_object() { args.clone() } else { json!({}) };
         match self.call("tools/call", json!({ "name": tool, "arguments": args })).await {
-            Err(e) => (false, format!("The MCP \"{}\": {e}", self.name)),
+            Err(e) => (false, format!("The MCP \"{}\": {e}", self.name), vec![]),
             Ok(r) => {
                 let mut parts: Vec<String> = vec![];
+                let mut pictures: Vec<(String, String)> = vec![];
                 for c in r["content"].as_array().cloned().unwrap_or_default() {
                     match c["type"].as_str().unwrap_or("") {
                         "text" => parts.push(c["text"].as_str().unwrap_or("").to_string()),
                         "resource" => parts.push(c["resource"]["text"].as_str().map(|s| s.to_string()).unwrap_or_else(|| c["resource"]["uri"].as_str().unwrap_or("").to_string())),
                         "resource_link" => parts.push(format!("{} {}", c["name"].as_str().unwrap_or(""), c["uri"].as_str().unwrap_or("")).trim().to_string()),
+                        "image" if c["data"].is_string() => {
+                            pictures.push((c["mimeType"].as_str().unwrap_or("image/png").to_string(), c["data"].as_str().unwrap_or("").to_string()));
+                            parts.push(format!("(picture {}: see the next message)", pictures.len()));
+                        }
                         t => parts.push(format!("({t} content)")),
                     }
                 }
                 if parts.is_empty() && !r["structuredContent"].is_null() { parts.push(r["structuredContent"].to_string()); }
                 let mut t = parts.join("\n");
                 if t.chars().count() > 100_000 { t = t.chars().take(100_000).collect::<String>() + "\n…(cut)"; }
-                (r["isError"] != true, t)
+                (r["isError"] != true, t, pictures)
             }
         }
     }
@@ -190,14 +243,17 @@ fn model_name(server: &str, tool: &str, taken: &HashMap<String, ()>) -> String {
 }
 
 /// Starts every server of `.mcp.json` text; the ones that work with their tools, and a line for each one that does not.
-pub async fn open_all(mcp_json: &str, dir: &Path, env: &[(String, String)], reserved: &[&str]) -> (Vec<Server>, Vec<McpTool>, Vec<String>) {
+/// A server that can't be used: (its name, its address when it is reached by http, why).
+pub type Problem = (String, Option<String>, String);
+pub async fn open_all(mcp_json: &str, dir: &Path, env: &[(String, String)], reserved: &[&str]) -> (Vec<Server>, Vec<McpTool>, Vec<Problem>) {
     let (mut servers, mut tools, mut problems) = (vec![], vec![], vec![]);
     let Some(list) = serde_json::from_str::<Value>(mcp_json).ok().and_then(|v| v["mcpServers"].as_object().cloned()) else { return (servers, tools, problems) };
     let mut taken: HashMap<String, ()> = reserved.iter().map(|r| (r.to_string(), ())).collect();
     for (name, entry) in list {
-        let mut s = match Server::open(&name, &entry, dir, env).await { Ok(s) => s, Err(e) => { problems.push(format!("the MCP \"{name}\" can't be used ({e})")); continue } };
+        let url = if kind(&entry) == "http" { entry["url"].as_str().map(|u| fill(u, env)) } else { None };
+        let mut s = match Server::open(&name, &entry, dir, env).await { Ok(s) => s, Err(e) => { problems.push((name.clone(), url, format!("the MCP \"{name}\" can't be used ({e})"))); continue } };
         match s.tools().await {
-            Err(e) => { problems.push(format!("the MCP \"{name}\" gave no tools ({e})")); continue }
+            Err(e) => { problems.push((name.clone(), url, format!("the MCP \"{name}\" gave no tools ({e})"))); continue }
             Ok(list) => {
                 let idx = servers.len();
                 for t in list {

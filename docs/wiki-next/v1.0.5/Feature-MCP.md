@@ -1,6 +1,6 @@
 # MCP
 
-Connections to MCP servers ([Model Context Protocol](https://modelcontextprotocol.io), an open standard). Each connection is a record; the app writes them to `.mcp.json` in the project folder. Every LLM of the **Chat** tab uses them: Claude CLI loads `.mcp.json` itself (also with `claude` in a terminal); for any other LLM the app starts the servers (`stdio`) or reaches them (`http`) and gives their tools to the LLM. The old `sse` way works only with Claude CLI.
+Connections to MCP servers ([Model Context Protocol](https://modelcontextprotocol.io), an open standard). Each connection is a record; the app writes them to `.mcp.json` in the project folder. Every LLM of the **Chat** tab uses them: Claude CLI loads `.mcp.json` itself (also with `claude` in a terminal); for any other LLM the app starts the servers (`stdio`) or reaches them (`http`, `sse`) and gives their tools to the LLM, with the pictures they send; a server that needs a login gets the app's own login.
 
 A connection is either **filled in by hand** (the command or the address of any MCP server), or it only has a **name** and
 takes the rest **from the MCP folder** `data/mcp/` — that is how Blender, Unity and the other MCPs that come with the app

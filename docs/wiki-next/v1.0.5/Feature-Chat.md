@@ -103,8 +103,11 @@ Every setting can also be set **for one project only**, under the feature key in
   - its own tools: read, create/change, delete and list files in the project folder, and run commands there (deleted
     files go to the project's `.trash` folder);
   - the tools of the project's **MCP connections**: the app starts each server (or reaches it by its `url`) for the
-    answer and stops it again afterwards — local servers (`stdio`) and remote ones (`http`). The old `sse` way is not
-    offered; such a connection is named in the chat as left out;
+    answer and stops it again afterwards — local servers (`stdio`) and remote ones (`http`, and the older `sse`). A server that needs a login (e.g. Higgsfield) gets the
+    app's own login: the chat shows a link and the browser opens the login page once; the app keeps the login as a
+    secret (`mcp-login.<name>`) and renews it;
+  - the **pictures** an MCP tool sends (e.g. Blender screenshots, OpenSCAD renders), as pictures. A model that can't
+    take pictures gets a short note instead, and the chat goes on;
   - the list of the project's **skills**: the LLM reads a skill's `SKILL.md` when a task fits it.
 
 ## Any other LLM: good to know

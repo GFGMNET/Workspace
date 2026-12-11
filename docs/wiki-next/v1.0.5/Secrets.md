@@ -24,6 +24,9 @@ headers:
 
 The app writes `.mcp.json` with `${PW_SECRET_GITHUB_TOKEN}` instead of the value, so the key never lands in the project folder. The project's **Chat** fills that variable in for the MCP servers — for Claude CLI and for any other LLM.
 
+An MCP that needs a login (e.g. Higgsfield) keeps the app's login here as `mcp-login.<name>` (and `mcp-client.<name>`,
+the app's registration there). Delete `mcp-login.<name>` to log out.
+
 If you start `claude` yourself in a terminal, set the variable there (`set PW_SECRET_GITHUB_TOKEN=…` / `export PW_SECRET_GITHUB_TOKEN=…`), or use the chat in the app.
 
 **Settings** in `data/settings.yaml`, e.g. the token for private GitHub repositories:

@@ -50,7 +50,9 @@ Both are open standards, and every LLM of the chat uses them.
   See [[Add your own skill|Skills-Add-your-own]].
 - **MCP** feature ([Model Context Protocol](https://modelcontextprotocol.io)): each connection is a record; the app
   writes them to `.mcp.json`. Claude CLI loads that file itself; for any other LLM the app starts the servers and gives
-  their tools to the LLM. An MCP tool always asks first (unless you chose **Always allow in this chat**).
+  their tools to the LLM, with the pictures they send (for models that can take pictures). An MCP tool always asks first
+  (unless you chose **Always allow in this chat**). An MCP that needs a login (Higgsfield) gets the app's own login,
+  once in the browser.
   - A local server needs `command` + `args`. On Windows, `npx` usually needs command `cmd` and args `/c`, `npx`, …
   - A remote server needs a `url`.
 - **MCPs from the MCP folder:** Blender, Unity, Unreal Engine, Godot, OpenSCAD, FreeCAD and Higgsfield come with the

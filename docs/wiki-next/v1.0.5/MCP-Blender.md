@@ -39,6 +39,9 @@ The chat asks before the LLM uses the Blender tools (unless the chat's `permissi
 
 The LLM works in Blender; the files land in `blender/` of your project. The app itself shows no extra screen for it.
 
+The LLM can also take screenshots of the scene to check its work. With an LLM other than Claude, that needs a model that
+can take pictures (e.g. Gemma 3 or Qwen-VL in LM Studio); another model still builds, but without looking.
+
 ## If it doesn't work
 
 - Blender (or its MCP part) is not open/connected → the Blender tools answer with an error in the chat. Connect it and ask again.

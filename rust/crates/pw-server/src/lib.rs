@@ -31,6 +31,7 @@ pub mod vcs;
 pub mod live;
 pub mod mcp;
 pub mod mcp_client;
+pub mod mcp_login;
 pub mod together;
 
 /// The version shown and used for updates: PW_VERSION at build time (e.g. a beta "0.9.0.5"), else the crate version.
@@ -80,6 +81,7 @@ pub fn router(ws: Workspace) -> Router {
         .route("/api/chat-permission/{turn}/{req}/answer", post(chat_answer))
         .route("/api/examples", post(examples))
         .route("/api/open-url", post(open_url))
+        .route("/api/mcp-login/callback", get(mcp_login_callback))
         .route("/api/features", get(features))
         .route("/api/features/{k}", put(feature_save).delete(feature_delete))
         .route("/api/projects", get(projects).post(project_create))
@@ -277,6 +279,23 @@ async fn info(State(ws): S) -> Json<Value> {
 async fn open_url(b: Bytes) -> ApiResult {
     let b = body_json(&b)?;
     let url = b["url"].as_str().unwrap_or("").to_string();
+    open_browser(&url)?;
+    Ok(Json(json!({ "ok": true })))
+}
+/// The browser comes back here after the login to an MCP (plan ANY-LLM, function 5); a small page says how it went.
+async fn mcp_login_callback(State(ws): S, Query(q): Query<HashMap<String, String>>) -> Response {
+    let (ok, text) = mcp_login::callback(&ws, &q).await;
+    let esc = text.replace('&', "&amp;").replace('<', "&lt;").replace('>', "&gt;");
+    let page = format!("<!doctype html><meta charset=\"utf-8\"><title>Workspace</title><body style=\"font-family:sans-serif;margin:40px\"><h2>{}</h2><p>{esc}</p></body>", if ok { "Logged in" } else { "Not logged in" });
+    let mut r = Response::new(Body::from(page));
+    r.headers_mut().insert(header::CONTENT_TYPE, HeaderValue::from_static("text/html; charset=utf-8"));
+    r.headers_mut().insert(header::CACHE_CONTROL, HeaderValue::from_static("no-store"));
+    if !ok { *r.status_mut() = StatusCode::BAD_REQUEST; }
+    r
+}
+/// Opens a web address in the person's browser (only in the desktop app).
+pub fn open_browser(url: &str) -> Result<(), HttpError> {
+    let url = url.to_string();
     let lower = url.to_ascii_lowercase();
     let ok = (lower.starts_with("https://") || lower.starts_with("http://") || lower.starts_with("mailto:")) && url.len() < 2048
         && !url.chars().any(|c| c.is_whitespace() || c.is_control() || c == '"' || c == '\'' || c == '`' || c == '<' || c == '>');
@@ -288,7 +307,7 @@ async fn open_url(b: Bytes) -> ApiResult {
     #[cfg(not(windows))]
     let mut c = { let mut c = std::process::Command::new("xdg-open"); c.arg(&url); c };
     c.stdin(std::process::Stdio::null()).stdout(std::process::Stdio::null()).stderr(std::process::Stdio::null());
-    match c.spawn() { Ok(_) => Ok(Json(json!({ "ok": true }))), Err(e) => Err(workspace::err(500, &format!("Can't open the browser: {e}")).into()) }
+    match c.spawn() { Ok(_) => Ok(()), Err(e) => Err(workspace::err(500, &format!("Can't open the browser: {e}"))) }
 }
 async fn examples(State(ws): S) -> Json<Value> { Json(json!({ "added": ws.add_examples() })) }
 async fn features(State(ws): S) -> Json<Value> {
