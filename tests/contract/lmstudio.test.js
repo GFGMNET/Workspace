@@ -46,7 +46,8 @@ before(async () => {
   proj = (await s.api('GET', '/api/projects/test-2')).body;
   const add = (key, extra) => `\n${key}:\n  feature: chat\n  engine: lmstudio\n  url: ${lm.url}\n  model: ${extra.model || 'fake-model'}\n  permissions: ${extra.permissions}\n`;
   // without the example's MCP "filesystem" (see below): it is a seed in project.yaml, so it would come back with every save
-  const yaml = fs.readFileSync(proj.yamlPath, 'utf8').replace(/^  - name: filesystem\n(    .*\n)*/m, '') + add('lmauto', { permissions: 'auto' }) + add('lmask', { permissions: 'ask' }) + add('lmro', { permissions: 'read-only' }) + add('lmmissing', { permissions: 'auto', model: 'missing' });
+  // (\r: Git on Windows may check the example out with CRLF line ends)
+  const yaml = fs.readFileSync(proj.yamlPath, 'utf8').replace(/^  - name: filesystem\r?\n(    .*\r?\n)*/m, '') + add('lmauto', { permissions: 'auto' }) + add('lmask', { permissions: 'ask' }) + add('lmro', { permissions: 'read-only' }) + add('lmmissing', { permissions: 'auto', model: 'missing' });
   const r = await s.api('PUT', '/api/projects/test-2/yaml', { body: { yaml } });
   assert.equal(r.status, 200, JSON.stringify(r.body));
   // the example's MCP "filesystem" (npx …) would be started for every answer since plan ANY-LLM; these tests are about the
