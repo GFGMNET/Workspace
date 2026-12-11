@@ -1,6 +1,6 @@
 # Plan: Any LLM
 
-**Changed on 11 Dec 2026: functions 5 and 6 added, so the plan waits for the maintainer's Ready 2 Deploy again** (he approved the change in the chat at 12:48). Functions 1–4 were Ready 2 Deploy (11 Dec 2026, 11:08) and are built into 1.0.5. Issue #137. Function 1 is in the app, function 2 by the LM Studio check of 1.0.1, functions 3 and 4 by documentation.
+**Changed on 11 Dec 2026: functions 5 and 6 added, so the plan waits for the maintainer's Ready 2 Deploy again** (he approved the change in the chat at 12:48). Functions 1–4 were Ready 2 Deploy (11 Dec 2026, 11:08) and are built on `main`. Issue #137. Function 1 is in the app, function 2 by the LM Studio check of 1.0.1, functions 3 and 4 by documentation.
 
 ## 1) Name
 
@@ -8,8 +8,7 @@ Any LLM
 
 ## 2) Planned release version
 
-1.0.5 — opened by this plan's Ready 2 Deploy on Friday 11 Dec 2026; by the rule (5 workdays) open until the end of
-Thursday 17 Dec 2026, unless the maintainer closes it earlier.
+Not decided — the maintainer decides it.
 
 ## 3) Feasible? Checked per function, with the result
 
