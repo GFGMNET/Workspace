@@ -44,7 +44,7 @@ Both are open standards, and every LLM of the chat uses them.
 
 - **Skills** feature ([Agent Skills](https://agentskills.io)): each skill is `skills/<name>/SKILL.md` in the project.
   Claude CLI loads them itself (the app keeps a copy in `.claude/skills/` for it); any other LLM gets the list of skills
-  from the app and reads a skill when a task fits it. Projects made before 1.0.5 keep their skills in `.claude/skills/`.
+  from the app and reads a skill when a task fits it. Projects made before 1.0.4.1 keep their skills in `.claude/skills/`.
 - **Skills from the Skills folder:** a skill for more than one project is a folder in `data/skills/`. A project that
   names it gets a copy; a change in the folder arrives in the project unless the skill was changed there.
   See [[Add your own skill|Skills-Add-your-own]].

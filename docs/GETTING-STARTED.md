@@ -149,7 +149,7 @@ The layouts you can use are:
 
 1. Choose an LLM for the chat:
    - **Claude:** install Claude CLI and run `claude` once in a terminal to sign in.
-   - **Any other LLM** (since 1.0.5): you need its address, the model's name and — if it needs one — a token. Enter the token under
+   - **Any other LLM** (since 1.0.4.1): you need its address, the model's name and — if it needs one — a token. Enter the token under
      **Secrets** in the sidebar with the name `llm_token`.
 2. Add the **Chat** feature to a project. The LLM then works inside that project's folder, so it can read and (if allowed)
    change its files. For an LLM other than Claude, tell the chat where it is:

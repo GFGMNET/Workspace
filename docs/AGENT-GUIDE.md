@@ -137,7 +137,7 @@ results. The app reads the files each time it needs them, so a new file is found
 | see how the folder is read, and how `programs:` of old projects is moved | `rust/crates/pw-core/src/mcps.rs` |
 | see how a connection takes its information from a file (`.mcp.json`) | `write_mcp_json` in `rust/crates/pw-core/src/items.rs` |
 | see what the chat does with it (folder for the results, note to the LLM) | `mcp_notes` in `rust/crates/pw-server/src/chat.rs` |
-| see how a chat with any LLM other than Claude uses the MCPs (the app as MCP client, stdio and http) | `rust/crates/pw-server/src/mcp_client.rs` (plan ANY-LLM, 1.0.5) |
+| see how a chat with any LLM other than Claude uses the MCPs (the app as MCP client, stdio and http) | `rust/crates/pw-server/src/mcp_client.rs` (plan ANY-LLM, 1.0.4.1) |
 | see the files that come with the app | `app/starter/mcp/` (copied to `data/mcp/`; replaced only on a higher `version:`) |
 | read what users are told | wiki pages `MCP`, `Feature-MCP`, `MCP-Add-your-own`, `MCP-<Name>` |
 
@@ -173,7 +173,7 @@ release: put its wiki article online at the same time, and raise `version:` when
 **How it works.** A skill for more than one project is one folder in the Skills folder `data/skills/`, with its `SKILL.md`
 (plan `docs/plans/done/SKILLS-FOLDER.md`). A project names the skills it uses: a name under `skills:` in `project.yaml`, or
 "New skill" with that name. An LLM only finds a skill inside the project folder, so the app **copies** a named
-skill into the project's Skills folder (`skills/<name>/` since 1.0.5, `.claude/skills/<name>/` in older projects; for Claude
+skill into the project's Skills folder (`skills/<name>/` since 1.0.4.1, `.claude/skills/<name>/` in older projects; for Claude
 CLI the app also keeps a marked copy in `.claude/skills/` — `mirror_skills_for_claude`, plan ANY-LLM) — that is the difference to the MCPs, where the app only writes one
 line. Only the named skills are copied. No skills come with the app for now.
 

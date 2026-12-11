@@ -36,7 +36,7 @@ Or click **New skill** in the Skills tab and enter the name of the skill (`relea
 
 - The app copies the skill into the project (`skills/release/`), the whole skill with its other files. For Claude CLI,
   which only finds a skill in `.claude/skills/`, the app keeps a copy there too (marked with a `.workspace-copy` file;
-  change the skill in the Skills tab, not in that copy). Projects made before 1.0.5 keep their skills in `.claude/skills/`.
+  change the skill in the Skills tab, not in that copy). Projects made before 1.0.4.1 keep their skills in `.claude/skills/`.
 - **Only the skills a project names** are copied, not everything in the folder.
 - When the skill changes in the folder later, the project gets the change the next time you open the Skills tab or start
   a chat.

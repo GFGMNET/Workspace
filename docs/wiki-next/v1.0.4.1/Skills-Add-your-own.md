@@ -49,7 +49,7 @@ skills:
   - release
 ```
 
-The app copies the skill into the project (`skills/release/`; projects made before 1.0.5: `.claude/skills/release/`),
+The app copies the skill into the project (`skills/release/`; projects made before 1.0.4.1: `.claude/skills/release/`),
 because the LLM only finds a skill inside the project folder. For Claude CLI the app also keeps a copy in `.claude/skills/`.
 Only the skills a project names are copied.
 
