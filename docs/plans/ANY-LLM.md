@@ -1,6 +1,6 @@
 # Plan: Any LLM
 
-**Draft** (11 Dec 2026) — not approved, nothing built. Issue #137. Function 1 checked (9 Dec 2026), functions 3 and 4 by documentation,
+**Draft** (11 Dec 2026) — not approved, nothing built. Issue #137. Function 1 is in the app, functions 3 and 4 by documentation,
 function 2 not checked yet.
 
 ## 1) Name
@@ -15,7 +15,7 @@ Not decided.
 
 | # | Function | Result |
 |---|---|---|
-| 1 | Every LLM is connected with URL and model, plus a token if it needs one | **OK**: URL and model are in the app today (the chat's LM Studio connection); the token was checked on 9 Dec 2026 against the real OpenRouter, Windows + Linux (`docs/plans/checks/chat-openrouter-check.js`, run 48310067122, trial branch `check/chat-openrouter`) |
+| 1 | Every LLM is connected with URL and model, plus a token if it needs one | **OK**: URL and model are in the app today (the maintainer, 11 Dec 2026: "it is currently in"); the token works like the secrets the app already has |
 | 2 | Every LLM gets the same tools and permissions | **not checked yet** |
 | 3 | Skills work with every LLM | **OK** by documentation: Agent Skills is an open standard (<https://agentskills.io>) |
 | 4 | MCPs work with every LLM | **OK** by documentation: MCP is an open standard (<https://modelcontextprotocol.io/specification>) |
