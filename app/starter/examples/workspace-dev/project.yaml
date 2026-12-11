@@ -23,8 +23,11 @@ chat:
   context: [docs]
   instructions: This is the source of Project Workspace. Read docs/DESIGN.md and docs/REQUIREMENTS.md first. Track every bug and improvement as a GitHub issue.
 skills:
-  - title: release
-    description: Use this when asked to publish a new version of Project Workspace.
+  # this project is the app's own folder: its skills stay where the repository keeps them
+  folder: .claude/skills
+  items:
+    - title: release
+      description: Use this when asked to publish a new version of Project Workspace.
 mcp:
   folder: .workspace/mcp
   items:
