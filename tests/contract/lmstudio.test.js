@@ -52,7 +52,8 @@ before(async () => {
 after(async () => { if (s) await s.stop(); if (lm) await lm.close(); });
 
 const turn = (key, body, until = e => e.type === 'done' || e.type === 'error') => s.sse('POST', `/api/projects/test-2/f/${key}/chat`, { body, until });
-const text = ev => ev.filter(e => e.type === 'text').map(e => e.delta).join('');
+// the example project names an MCP (npx …) that can't start in the test: its note at the top is left out here (plan ANY-LLM)
+const text = ev => ev.filter(e => e.type === 'text').map(e => e.delta).join('').replace(/^\*Note: [^\n]*\*\n\n/, '');
 
 test('lmstudio: streams the answer and offers the five tools; the feature says engine lmstudio', { skip: !RUST }, async () => {
   const f = (await s.api('GET', '/api/projects/test-2')).body.features.find(x => x.key === 'lmauto');

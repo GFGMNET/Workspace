@@ -90,7 +90,7 @@ ok('templates: save with content (no chats, no location), new project from it', 
   ws.deleteTemplate(t.id); assert.strictEqual(ws.listTemplates().length, 0);
   ws.deleteProject(p.slug);
 });
-ok('skills land in .claude/skills', () => assert(fs.existsSync(path.join(tmp, 'projects', 'test-2', '.claude', 'skills', 'an-skill-md-for-agent', 'SKILL.md'))));
+ok('skills land in skills/ (the neutral folder, plan ANY-LLM)', () => assert(fs.existsSync(path.join(tmp, 'projects', 'test-2', 'skills', 'an-skill-md-for-agent', 'SKILL.md'))));
 ok('path traversal is refused', () => assert.throws(() => ws.readItem('test', 'wiki', '../../features/wiki')));
 ok('links: [[Title]] across features + link fields -> mentioned in', () => {
   const who = ws.backlinks('home-lab', 'devices', 'router').map(b => b.feature + '/' + b.id).sort();

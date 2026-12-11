@@ -30,6 +30,7 @@ pub mod updater;
 pub mod vcs;
 pub mod live;
 pub mod mcp;
+pub mod mcp_client;
 pub mod together;
 
 /// The version shown and used for updates: PW_VERSION at build time (e.g. a beta "0.9.0.5"), else the crate version.

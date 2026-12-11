@@ -4,7 +4,7 @@ Connect to the VPN before you start, otherwise the NAS is not reachable.
 
 ## 1. Install
 - [x] WireGuard client
-- [ ] Claude CLI
+- [ ] An LLM for the chat (Claude CLI, or any LLM by its address)
 - [ ] VS Code
 
 ## 2. Test

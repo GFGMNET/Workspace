@@ -112,10 +112,13 @@ function normalizeFeature(key, raw = {}) {
   def.key = key;
   def.name = def.name || prettify(key);
   def.stores = STORES.includes(def.stores) ? def.stores : 'markdown';
+  // plan ANY-LLM (kept in step with the Rust app, for the contract tests): for_llm is the neutral name of for_claude
+  const neutral = !def.for_claude && !!def.for_llm;
+  if (def.for_claude || def.for_llm) def.for_claude = def.for_llm = def.for_claude || def.for_llm;
   def.layout = (LAYOUTS[def.stores] || []).includes(def.layout) ? def.layout : DEFAULT_LAYOUT[def.stores];
   if (def.for_claude === 'skills') { def.stores = 'markdown'; if (!LAYOUTS.markdown.includes(raw.layout)) def.layout = 'pages'; }
   if (def.for_claude === 'mcp') def.stores = 'records';
-  def.folder = String(def.folder || (def.for_claude === 'skills' ? '.claude/skills' : def.stores === 'chat' ? 'chats' : key)).replace(/\\/g, '/').replace(/^\/+|\/+$/g, '');
+  def.folder = String(def.folder || (def.for_claude === 'skills' ? (neutral ? 'skills' : '.claude/skills') : def.stores === 'chat' ? 'chats' : key)).replace(/\\/g, '/').replace(/^\/+|\/+$/g, '');
   def.search = def.search ?? ['markdown', 'records', 'diagram'].includes(def.stores);
   def.new_item = def.new_item || ({ markdown: 'Page', images: 'Album', files: 'Folder', records: 'Item', diagram: 'Diagram', chat: 'Chat' }[def.stores]);
   if (def.stores === 'records') {

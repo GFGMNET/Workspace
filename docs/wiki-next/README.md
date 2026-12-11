@@ -10,6 +10,9 @@ is **not released yet** wait here, so they don't go online too early (maintainer
 
 Edit wiki text for a coming version here, not in `docs/wiki/`.
 
-1.0.1 is out (26 Nov 2026), 1.0.2 (7 Dec 2026), 1.0.3 and 1.0.4 (both 8 Dec 2026): their pages are in `docs/wiki/`. Nothing is waiting here now.
+1.0.1 is out (26 Nov 2026), 1.0.2 (7 Dec 2026), 1.0.3 and 1.0.4 (both 8 Dec 2026): their pages are in `docs/wiki/`.
+
+**Waiting: `v1.0.5/`** — plan Any LLM (`docs/plans/ANY-LLM.md`). The new page `LLM.md` replaces `Claude.md`: when 1.0.5 is
+released, delete `docs/wiki/Claude.md` too (every page that linked `[[Claude]]` links `[[LLM]]` in this folder).
 
 **When the unused VS Code part is taken out of the program** (plan EDITOR, part 8, step 3): `docs/wiki/Security.md` names "the VS Code token" among the app-private files — take those words out then, and clean the VS Code parts of `docs/DESIGN.md`.

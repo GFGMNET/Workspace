@@ -137,7 +137,11 @@ pub fn normalize_feature(key: &str, raw: &Map<String, Value>) -> Value {
     d.insert("key".into(), json!(key));
     if s(&d, "name").is_none() { d.insert("name".into(), json!(prettify(key))); }
     let mut stores = s(&d, "stores").filter(|x| STORES.contains(&x.as_str())).unwrap_or_else(|| "markdown".into());
-    let for_claude = s(&d, "for_claude");
+    // plan ANY-LLM: `for_llm:` is the neutral name; the old `for_claude:` keeps working. Both are filled in, so everything
+    // that reads `for_claude` sees the same value. A new `for_llm: skills` keeps its skills in `skills/`; the old default stays.
+    let neutral = s(&d, "for_claude").is_none() && s(&d, "for_llm").is_some();
+    let for_claude = s(&d, "for_claude").or_else(|| s(&d, "for_llm"));
+    if let Some(v) = &for_claude { d.insert("for_claude".into(), json!(v)); d.insert("for_llm".into(), json!(v)); }
     let lay = layouts();
     let ok_layout = |st: &str, l: &Option<String>| l.as_ref().map(|l| lay[st].as_array().unwrap().iter().any(|x| x == l)).unwrap_or(false);
     let mut layout = s(&d, "layout");
@@ -146,7 +150,7 @@ pub fn normalize_feature(key: &str, raw: &Map<String, Value>) -> Value {
     if for_claude.as_deref() == Some("mcp") { stores = "records".into(); }
     d.insert("stores".into(), json!(stores));
     d.insert("layout".into(), json!(layout));
-    let folder = s(&d, "folder").unwrap_or_else(|| if for_claude.as_deref() == Some("skills") { ".claude/skills".into() } else if stores == "chat" { "chats".into() } else { key.into() });
+    let folder = s(&d, "folder").unwrap_or_else(|| if for_claude.as_deref() == Some("skills") { if neutral { "skills".into() } else { ".claude/skills".into() } } else if stores == "chat" { "chats".into() } else { key.into() });
     d.insert("folder".into(), json!(folder.replace('\\', "/").trim_matches('/')));
     if !d.contains_key("search") { d.insert("search".into(), json!(["markdown", "records", "diagram"].contains(&stores.as_str()))); }
     if s(&d, "new_item").is_none() {
@@ -200,8 +204,8 @@ pub fn normalize_feature(key: &str, raw: &Map<String, Value>) -> Value {
         d.insert("permissions".into(), json!(p));
         let at: Vec<Value> = d.get("allowed_tools").and_then(|a| a.as_array()).map(|a| a.iter().map(|x| json!(x.as_str().map(|s| s.to_string()).unwrap_or_else(|| x.to_string()))).collect()).unwrap_or_default();
         d.insert("allowed_tools".into(), json!(at));
-        // who answers: claude (default) or lmstudio (plan LMSTUDIO)
-        let e = s(&d, "engine").map(|e| e.trim().to_lowercase()).filter(|e| e == "lmstudio").unwrap_or_else(|| "claude".into());
+        // who answers: claude (default, Claude CLI), llm (any LLM by url, model and token — plan ANY-LLM) or lmstudio (plan LMSTUDIO)
+        let e = s(&d, "engine").map(|e| e.trim().to_lowercase()).filter(|e| e == "lmstudio" || e == "llm").unwrap_or_else(|| "claude".into());
         d.insert("engine".into(), json!(e));
     }
     if stores == "images" && !d.contains_key("albums") { d.insert("albums".into(), json!(true)); }

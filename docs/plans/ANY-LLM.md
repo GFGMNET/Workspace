@@ -1,6 +1,6 @@
 # Plan: Any LLM
 
-**Draft** (11 Dec 2026) — not approved, nothing built. Issue #137. Function 1 is in the app, function 2 by the LM Studio check of 1.0.1, functions 3 and 4 by documentation.
+**Ready 2 Deploy** (the maintainer, 11 Dec 2026, 11:08: "Ready2Deploy") · built on 11 Dec 2026 into 1.0.5. Issue #137. Function 1 is in the app, function 2 by the LM Studio check of 1.0.1, functions 3 and 4 by documentation.
 
 ## 1) Name
 
@@ -8,7 +8,8 @@ Any LLM
 
 ## 2) Planned release version
 
-Not decided.
+1.0.5 — opened by this plan's Ready 2 Deploy on Friday 11 Dec 2026; by the rule (5 workdays) open until the end of
+Thursday 17 Dec 2026, unless the maintainer closes it earlier.
 
 ## 3) Feasible? Checked per function, with the result
 
@@ -58,4 +59,7 @@ None found.
 
 - The app itself runs the tools, reads the skills, starts the MCPs and asks Allow / Don't allow — the same for every LLM.
 - Neutral names: `skills/` instead of `.claude/skills`, `for_llm:` instead of `for_claude:`; existing projects keep working.
-- Documents: wiki, DESIGN, AGENT-GUIDE, CLAUDE.md, HANDOVER.
+- Claude stays as it is: Claude CLI loads skills and MCPs itself; for it the app keeps a marked copy of the skills in
+  `.claude/skills/`.
+- Found while building (11 Dec 2026): an MCP with its own sign-in (Higgsfield) and the old `sse` way work only with
+  Claude CLI — issue #138, not built.

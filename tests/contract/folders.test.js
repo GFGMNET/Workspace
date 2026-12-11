@@ -97,6 +97,6 @@ test('a new project gets a folder for every feature that saves files in it — a
   const keys = fs.readdirSync(path.join(__dirname, '..', '..', 'app', 'starter', 'features')).map(f => f.replace(/\.ya?ml$/, '')).sort();
   const p = await mk('Every feature', keys.map(k => `${k}:\n`).join(''));
   const dirs = fs.readdirSync(dirOf(p), { withFileTypes: true }).filter(e => e.isDirectory()).map(e => e.name).sort();
-  assert.deepEqual(dirs, ['.claude', '.version-control', 'calendar', 'chats', 'comfyui', 'contacts', 'devices', 'diagrams', 'gallery', 'knowledge', 'map', 'mcp', 'tasks', 'team', 'wiki']);
+  assert.deepEqual(dirs, ['.version-control', 'calendar', 'chats', 'comfyui', 'contacts', 'devices', 'diagrams', 'gallery', 'knowledge', 'map', 'mcp', 'skills', 'tasks', 'team', 'wiki']);
   assert.ok(!dirs.includes('ticketsystem') && !dirs.includes('issue'));
 });

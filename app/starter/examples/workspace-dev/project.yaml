@@ -1,6 +1,6 @@
 ---
 name: Workspace (development)
-description: This tool itself — design docs, build scripts, GitHub issues and Claude, working directly in the program folder
+description: This tool itself — design docs, build scripts, GitHub issues and an LLM, working directly in the program folder
 icon: "🛠"
 color: "#334155"
 tags: [development, example]
@@ -29,5 +29,5 @@ mcp:
   folder: .workspace/mcp
   items:
     - name: github
-      description: GitHub MCP server, so Claude can read and write issues and pull requests. Set it up with your token, then it becomes active.
+      description: GitHub MCP server, so the LLM can read and write issues and pull requests. Set it up with your token, then it becomes active.
       transport: http

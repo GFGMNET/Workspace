@@ -263,7 +263,10 @@ Claude always works inside the project's own folder, so it sees that project's f
 
 ### Chat feature
 
-For each message the server runs:
+The chat works with any LLM (plan ANY-LLM, 1.0.5): `engine: claude` (default) runs Claude CLI as below; `engine: llm` (and
+`engine: lmstudio`) goes through the app — see *Any LLM* below.
+
+With Claude, for each message the server runs:
 
 ```
 claude -p --output-format stream-json --verbose --include-partial-messages
@@ -287,8 +290,8 @@ The CLI command is `claude` by default. Set `CLAUDE_COMMAND` to use another path
 
 ### Skills and MCP
 
-- The **skills** feature stores each skill as `.claude/skills/<name>/SKILL.md`, which Claude CLI loads automatically in that folder. A skill named like a folder in `data/skills/` is copied from there (see *The Skills folder* below).
-- The **mcp** feature stores each connection as a record and regenerates `.mcp.json` after every change. A stdio server needs `command` + `args`; a remote server needs `url` (`transport: http|sse`).
+- The **skills** feature (`for_llm: skills`; the old name `for_claude` still works — `normalize_feature` fills in both) stores each skill as `<folder>/<name>/SKILL.md`. The folder is `skills/` for `for_llm` and `.claude/skills/` for the old `for_claude` (projects made before 1.0.5). Claude CLI only looks in `.claude/skills/`, so before a Claude turn `mirror_skills_for_claude` copies the skills there, each copy marked with `.workspace-copy` (only marked folders are replaced or removed). Any other LLM gets the list of skills (name, description, path) in its system message and reads a `SKILL.md` with `read_file` (`project_skill_list`). A skill named like a folder in `data/skills/` is copied from there (see *The Skills folder* below).
+- The **mcp** feature (`for_llm: mcp`, old name `for_claude`) stores each connection as a record and regenerates `.mcp.json` after every change. A stdio server needs `command` + `args`; a remote server needs `url` (`transport: http|sse`). Claude CLI reads `.mcp.json` itself; for any other LLM the app is the MCP client (`pw-server::mcp_client`, see *Any LLM*).
 - **Open in Claude CLI** copies `cd <project> && claude`, and the same setup applies in the terminal.
 
 ### The MCP folder (`data/mcp/`, `pw-core::mcps`, 1.0.2 — plan MCP-YAML)
@@ -362,6 +365,25 @@ update check (`settings.yaml` → `updates: repo:`, normally `GFGMNET/Workspace`
 - **The answer** has a short `message` for the screen ("Default MCPs: 2 new (…), 1 updated (…).", "Everything is up to
   date.", "There are no default skills yet."). GitHub not reachable → 502, too many requests → 429, each with a short text;
   nothing is changed then.
+
+### Any LLM (`engine: llm`, 1.0.5 — plan ANY-LLM)
+
+Any LLM that speaks the common chat API, by `url:`, `model:` and `token:` (a secret, `${secret:llm_token}`; sent as
+`Authorization: Bearer …`; a still unresolved placeholder = "the token is missing", nothing is sent). `chat_endpoint`
+makes the address: a URL ending in `/chat/completions` as it is, a host only + `/v1/chat/completions`, anything else +
+`/chat/completions`. It is the LM Studio way below with three additions per turn:
+
+- the system message is written again each turn: the base text, the project's skills (`project_skill_list`) and the
+  notes of the MCPs from the MCP folder (`mcp_notes`, shared with the Claude path);
+- the project's MCPs (`.mcp.json`, after `write_mcp_json`): `mcp_client::open_all` starts each stdio server (one JSON
+  message per line; `${NAME}` in command, args, env, url and headers filled from the environment, which has the secrets
+  `.mcp.json` names) or reaches each http server (Streamable HTTP: POST, the answer as JSON or as an event stream,
+  `Mcp-Session-Id` kept), says `initialize` and lists the tools. The model sees them as `mcp__<server>__<tool>` (letters,
+  digits, `_`, `-`, at most 64 characters); an MCP tool always asks ("Always allow" counts), runs up to 10 minutes and
+  can be stopped. A server that can't start, answers with an error or uses the old `sse` way is named in a note at the top
+  of the answer. The servers are stopped when the answer ends (`kill_on_drop`). Higgsfield's sign-in (OAuth) runs through
+  Claude CLI only, so it can't be used by another LLM yet;
+- the chat file says `engine: llm`.
 
 ### LM Studio (`engine: lmstudio`, 1.0.1)
 

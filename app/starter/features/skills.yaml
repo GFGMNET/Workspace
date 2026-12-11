@@ -1,9 +1,9 @@
-# Agent skills for Claude. Each skill is .claude/skills/<name>/SKILL.md
-# Claude CLI loads them automatically when it runs in the project folder.
+# Agent skills (the open Agent Skills standard). Each skill is skills/<name>/SKILL.md
+# Every LLM of the Chat uses them: Claude CLI loads them itself, any other LLM gets them from the app.
 name: Skills
 icon: puzzle
 stores: markdown
 layout: pages
-for_claude: skills
+for_llm: skills
 new_item: Skill
 aliases: [skils, skill]

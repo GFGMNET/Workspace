@@ -25,8 +25,9 @@ All team members use multi-factor authentication for GitHub.
 This program does not send any information to other computers unless the user asks for it. In detail:
 - **Update check:** once a week it asks GitHub (`api.github.com`) whether there is a newer release. No data about you or your
   projects is sent. Turn it off in `data/settings.yaml` with `updates: { check: false }`.
-- **Features you use:** the *GitHub issues* feature reads the issues of the repository you name from GitHub; the *Chat* runs Claude CLI, a separate
-  program by Anthropic with its own [privacy policy](https://www.anthropic.com/legal/privacy).
+- **Features you use:** the *GitHub issues* feature reads the issues of the repository you name from GitHub; the *Chat* sends what you write to the LLM
+  you choose for it: Claude CLI, a separate program by Anthropic with its own [privacy policy](https://www.anthropic.com/legal/privacy),
+  or (since 1.0.5) the LLM at the address you set (`url:`), under that LLM's own terms.
 - Everything else stays on your computer: the app only listens on `127.0.0.1`.
 
 Third-party privacy policies: [GitHub](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement),

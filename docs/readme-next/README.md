@@ -1,6 +1,6 @@
 # Workspace
 
-One workspace for very different projects. A project's `project.yaml` says **which features** it has, and `features/*.yaml` says **what they mean**. There is no database; everything is plain files. It works with **Claude CLI**: you can chat inside a project, and skills, MCP connections and a workspace MCP server are included.
+One workspace for very different projects. A project's `project.yaml` says **which features** it has, and `features/*.yaml` says **what they mean**. There is no database; everything is plain files. It works with **any LLM** — Claude CLI, or any other LLM by its address: you can chat inside a project, and skills, MCP connections and a workspace MCP server are included.
 
 ![Workspace home](docs/screenshots/home.png)
 
@@ -21,11 +21,15 @@ Download the zip for your system from the [latest release](https://github.com/GF
 - On the first start a `data/` folder is created next to the program for your projects. The home page offers to add the example projects.
 - **Updating:** the app checks GitHub once a week and offers new versions with one click (*Update now*). Before updating, back up your `data/` folder — [Backup](https://github.com/GFGMNET/Workspace/wiki/Backup). By hand: replace everything **except the `data/` folder**.
 - **Working together** (since 1.0.4): several people in the same project and the same file at the same time, each with their own Workspace, on a folder shared any way you like — [how to set it up](https://github.com/GFGMNET/Workspace/wiki/Working-together).
-- The chat feature needs [Claude CLI](https://docs.claude.com/en/docs/claude-code), installed and signed in (`claude` in a terminal).
+- The chat feature needs an LLM: [Claude CLI](https://docs.claude.com/en/docs/claude-code) installed and signed in (`claude` in a terminal), or any other LLM by its address — [Chat](https://github.com/GFGMNET/Workspace/wiki/Feature-Chat).
 
 ## Upcoming changes
 
-Nothing is planned yet. Ideas you can vote for: [Vote for features](https://github.com/GFGMNET/Workspace/wiki/Vote-for-features). What came with each version: [releases](https://github.com/GFGMNET/Workspace/releases).
+| What | Version | Wiki |
+|---|---|---|
+| **Any LLM** — the chat works with any LLM by its address, model and token; every LLM gets the tools, skills and MCPs | 1.0.5 | [Chat](https://github.com/GFGMNET/Workspace/wiki/Feature-Chat) |
+
+Ideas you can vote for: [Vote for features](https://github.com/GFGMNET/Workspace/wiki/Vote-for-features). What came with each version: [releases](https://github.com/GFGMNET/Workspace/releases).
 
 ## How it works
 
@@ -48,7 +52,7 @@ layout: pages
 search: true
 ```
 
-Each feature key becomes a tab on the project page. The content lives in the project folder (`projects/test/wiki/a-wiki-page.md`, …), so you can edit it in any editor or have Claude edit it.
+Each feature key becomes a tab on the project page. The content lives in the project folder (`projects/test/wiki/a-wiki-page.md`, …), so you can edit it in any editor or have an LLM edit it.
 
 **Building blocks:** pages · cards · list · journal · book · sticky notes · board · blog · picture and video grid · files · scripts (code editor) · table · kanban · calendar · org chart · offline map (your own image with pins) · Mermaid diagrams · chat with Claude CLI or LM Studio · ComfyUI · Version Control (Git, SVN).
 
@@ -64,19 +68,18 @@ Every project also has an **Overview** (with its own dashboard), an **Explorer**
 | ![Map](docs/screenshots/map.png) | ![Chat](docs/screenshots/chat.png) |
 | ![Features](docs/screenshots/features.png) | ![Diagram, dark mode](docs/screenshots/diagram-dark.png) |
 
-## Claude CLI
+## LLM (Claude CLI or any other)
 
-- **Chat tab:** runs `claude` inside the project folder. Claude asks in the chat before it changes files or runs commands (*Allow*, *Always allow in this chat*, *Don't allow*); it keeps working when you go to another page, and *Stop* stops it. Permissions are set per project in `project.yaml`:
+- **Chat tab:** the project's LLM works inside the project folder — Claude CLI (`claude`), or any other LLM by its address (`chat: { engine: llm, url: …, model: …, token: ${secret:llm_token} }`). It asks in the chat before it changes files or runs commands (*Allow*, *Always allow in this chat*, *Don't allow*); it keeps working when you go to another page, and *Stop* stops it. Permissions are set per project in `project.yaml`:
   ```yaml
   chat:
     permissions: ask    # ask | auto | read-only
   ```
-- **Skills** are written to `.claude/skills/<name>/SKILL.md` and **MCP connections** to `.mcp.json`. Claude CLI picks both up when started in the project folder (*Manage → Copy Claude CLI command*).
-- **MCPs from the MCP folder:** one YAML file per MCP in `data/mcp/`. Blender, Unity, Unreal Engine, Godot, OpenSCAD, FreeCAD and Higgsfield come with the app; a file you add yourself is a new MCP without an update of the app. A project names the ones it uses under its MCP feature (`mcp: [blender]`); what Claude makes with them is saved in the project ([MCP](https://github.com/GFGMNET/Workspace/wiki/MCP), [Add your own MCP](https://github.com/GFGMNET/Workspace/wiki/MCP-Add-your-own)).
+- **Skills** are written to `skills/<name>/SKILL.md` and **MCP connections** to `.mcp.json` — open standards that every LLM of the chat uses. Claude CLI picks both up when started in the project folder (*Manage → Copy Claude CLI command*; the app keeps a copy of the skills in `.claude/skills/` for it); any other LLM gets them from the app.
+- **MCPs from the MCP folder:** one YAML file per MCP in `data/mcp/`. Blender, Unity, Unreal Engine, Godot, OpenSCAD, FreeCAD and Higgsfield come with the app; a file you add yourself is a new MCP without an update of the app. A project names the ones it uses under its MCP feature (`mcp: [blender]`); what the LLM makes with them is saved in the project ([MCP](https://github.com/GFGMNET/Workspace/wiki/MCP), [Add your own MCP](https://github.com/GFGMNET/Workspace/wiki/MCP-Add-your-own)).
 - **Skills from the Skills folder:** a skill for more than one project is a folder in `data/skills/` with its `SKILL.md`. A project that names it (`skills: [release]`) gets a copy; a change in the folder arrives in the project, unless you changed the skill there ([Add your own skill](https://github.com/GFGMNET/Workspace/wiki/Skills-Add-your-own)).
 - **Download default:** a button in the MCP tab and in the Skills tab gets the default MCPs and skills from this repository, without waiting for a new version of the app.
-- **LM Studio:** the chat can also use a local model (`chat: { engine: lmstudio }`) — [Chat](https://github.com/GFGMNET/Workspace/wiki/Feature-Chat).
-- **Workspace MCP server:** lets Claude list, create and edit projects from anywhere. The program is its own MCP server; the home page shows the exact command for your folder, e.g.:
+- **Workspace MCP server:** lets an LLM list, create and edit projects from anywhere. The program is its own MCP server; the home page shows the exact command for your folder, e.g. with Claude CLI:
   ```
   claude mcp add project-workspace --scope user -- "C:\path\to\Workspace.exe" mcp
   ```

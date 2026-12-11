@@ -1,8 +1,9 @@
-# MCP connections for Claude CLI. Each connection is a record; the app writes
-# them to .mcp.json in the project folder, which Claude CLI loads on start.
+# MCP connections (the open Model Context Protocol). Each connection is a record; the app writes
+# them to .mcp.json in the project folder. Every LLM of the Chat uses them: Claude CLI reads
+# .mcp.json itself, any other LLM gets the connections from the app.
 name: MCP
 icon: plug
 stores: records
 layout: cards
-for_claude: mcp
+for_llm: mcp
 new_item: Connection

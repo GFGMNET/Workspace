@@ -1,6 +1,6 @@
 # Getting started
 
-This guide takes about 10 minutes. By the end you'll have the workspace running, your first project with a few features, and Claude connected.
+This guide takes about 10 minutes. By the end you'll have the workspace running, your first project with a few features, and an LLM connected to the chat.
 
 ## 1. Install
 
@@ -9,7 +9,7 @@ You need:
 | What | Why | Where |
 |---|---|---|
 | **Windows 11** or **Linux (x64)** | runs the workspace | — |
-| Claude CLI *(optional)* | the Chat tab and Claude integration | https://docs.claude.com/en/docs/claude-code |
+| An LLM *(optional)* | the Chat tab: Claude CLI, or any other LLM by its address (LM Studio, Ollama, a service on the internet, …) | https://docs.claude.com/en/docs/claude-code (Claude CLI) |
 | VS Code *(optional, only until 1.0.2)* | the VS Code tab and buttons | https://code.visualstudio.com |
 
 **Windows 11:** download `workspace-v…-windows-x64.zip` from the [latest release](https://github.com/GFGMNET/Workspace/releases/latest) and unzip it anywhere, for example `C:\Workspace` or a folder in OneDrive. It contains **Workspace.exe**.
@@ -145,18 +145,30 @@ The layouts you can use are:
 - Records can have **link** fields, for example a task's *Related* field.
 - Every page and record shows what is **mentioned in** it.
 
-## 7. Connect Claude
+## 7. Connect an LLM
 
-1. Install Claude CLI and run `claude` once in a terminal to sign in.
-2. Add the **Chat** feature to a project. Claude then runs inside that project's folder, so it can read and (if allowed) change its files.
-3. Choose what Claude may do, per project, in `project.yaml`:
+1. Choose an LLM for the chat:
+   - **Claude:** install Claude CLI and run `claude` once in a terminal to sign in.
+   - **Any other LLM** (since 1.0.5): you need its address, the model's name and — if it needs one — a token. Enter the token under
+     **Secrets** in the sidebar with the name `llm_token`.
+2. Add the **Chat** feature to a project. The LLM then works inside that project's folder, so it can read and (if allowed)
+   change its files. For an LLM other than Claude, tell the chat where it is:
+
+   ```yaml
+   chat:
+     engine: llm
+     url: http://127.0.0.1:11434/v1
+     model: qwen3:8b
+     token: ${secret:llm_token}   # only if the LLM needs one
+   ```
+3. Choose what the LLM may do, per project, in `project.yaml`:
 
    ```yaml
    chat:
      permissions: ask   # ask before changing files · auto · read-only
    ```
-4. The **Skills** feature writes `SKILL.md` files Claude CLI uses automatically. The **MCP** feature writes `.mcp.json` with MCP server connections. Put API keys under **Secrets** in the sidebar and write `${secret:name}` in the connection instead of the key.
-5. *Optional:* let Claude manage the whole workspace from any terminal:
+4. The **Skills** feature writes `SKILL.md` files and the **MCP** feature writes `.mcp.json` with MCP server connections — every LLM of the chat uses both. Put API keys under **Secrets** in the sidebar and write `${secret:name}` in the connection instead of the key.
+5. *Optional:* let an LLM manage the whole workspace — with Claude CLI, from any terminal:
 
    ```
    claude mcp add project-workspace --scope user -- "C:\Workspace\Workspace.exe" mcp

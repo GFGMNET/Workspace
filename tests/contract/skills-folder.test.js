@@ -1,6 +1,6 @@
 // Skills from the Skills folder (plan SKILLS-FOLDER, 1.0.2): one folder per skill in data/skills/, with its SKILL.md. A
-// project uses one by naming it; the app copies it into .claude/skills/ of that project, because the Claude CLI only finds
-// a skill there. A skill that changed in the folder is copied again — unless it was changed inside the project.
+// project uses one by naming it; the app copies it into the project's Skills folder (skills/ since plan ANY-LLM; .claude/skills/
+// in older projects). Before Claude CLI starts, the app copies the skills into .claude/skills/, where Claude CLI finds them. A skill that changed in the folder is copied again — unless it was changed inside the project.
 // Only the Rust server (1.0) has this feature, so the tests are skipped against the 0.x Node server.
 'use strict';
 const { test, before, after } = require('node:test');
@@ -29,7 +29,7 @@ before(async () => {
   fs.mkdirSync(path.join(s.dir, 'skills', 'empty-folder'), { recursive: true });   // no SKILL.md: not a skill
   fs.writeFileSync(path.join(s.dir, 'skills', 'notes.txt'), 'not a skill');
   slug = (await s.api('POST', '/api/projects', { body: { name: 'With skills' } })).body.slug;
-  mine = path.join(s.dir, 'projects', slug, '.claude', 'skills');
+  mine = path.join(s.dir, 'projects', slug, 'skills');
   const r = await s.api('PUT', `/api/projects/${slug}/yaml`, { body: { yaml: 'name: With skills\nskills:\n  - release\n  - title: my-own\n    description: Use this when asked for my own thing.\nchat:\n  permissions: ask\n' } });
   assert.equal(r.status, 200);
 });
@@ -70,6 +70,10 @@ test('a skill that changed in the folder is copied again: when the Skills tab is
   const ev = await s.sse('POST', `/api/projects/${slug}/f/chat/chat`, { body: { message: 'hello' }, until: e => e.type === 'done' || e.type === 'error' });
   assert.ok(ev.some(e => e.type === 'done'));
   assert.ok(read('release', 'SKILL.md').includes('4. Close the milestone.'), 'the chat starts with the skill as it is in the folder now');
+  // plan ANY-LLM: Claude CLI finds the skills in .claude/skills/ — a marked copy the app makes before Claude CLI starts
+  const forClaude = path.join(s.dir, 'projects', slug, '.claude', 'skills');
+  assert.ok(fs.readFileSync(path.join(forClaude, 'release', 'SKILL.md'), 'utf8').includes('4. Close the milestone.'), 'the copy for Claude CLI');
+  assert.ok(fs.existsSync(path.join(forClaude, 'release', '.workspace-copy')), 'marked as the app\'s copy');
 });
 
 test('a skill that was changed or written in the project is never overwritten', { skip: !RUST }, async () => {
@@ -106,7 +110,7 @@ test('the skills projects have today stay as they are; another project gets only
   put(old[0].id + '-other', { 'SKILL.md': SKILL('other', 'Use this for something else.', 'Other.') });
   assert.deepEqual((await skills('test-2')).map(i => i.id), old.map(i => i.id));
   assert.equal(await textOf('test-2', old[0].id), before);
-  assert.ok(!fs.existsSync(path.join(s.dir, 'projects', 'test-2', '.claude', 'skills', old[0].id, NOTE)));
+  assert.ok(!fs.existsSync(path.join(s.dir, 'projects', 'test-2', 'skills', old[0].id, NOTE)));
   const second = (await s.api('POST', '/api/projects', { body: { name: 'Second', yaml: 'name: Second\nskills:\n  - review\n' } })).body.slug;
   assert.deepEqual((await skills(second)).map(i => i.id), ['review']);
   assert.ok((await textOf(second, 'review')).includes('1. Read it three times.'), 'the skill as it is in the folder now');

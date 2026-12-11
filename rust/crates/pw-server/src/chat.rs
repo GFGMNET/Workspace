@@ -289,11 +289,32 @@ pub fn run_turn(ws: Arc<Workspace>, slug: &str, key: &str, body: &Value) -> Resu
         if !folders.is_empty() { prompt = format!("(Workspace note: this project keeps its main content in {} — look there first when relevant.)\n\n{prompt}", folders.join(", ")); }
         if let Some(i) = def["instructions"].as_str().filter(|i| !i.trim().is_empty()) { prompt = format!("(Project instructions: {})\n\n{prompt}", i.trim()); }
     }
-    // engine: lmstudio — a model in LM Studio answers instead of Claude CLI (plan LMSTUDIO)
-    if def["engine"].as_str().map(|e| e.trim().eq_ignore_ascii_case("lmstudio")).unwrap_or(false) {
+    // engine: llm — any LLM by its URL, model and token (plan ANY-LLM); engine: lmstudio is the same way with LM Studio's
+    // address as the default (plan LMSTUDIO). The app gives these models their tools, the project's skills and its MCPs.
+    let engine = def["engine"].as_str().map(|e| e.trim().to_lowercase()).unwrap_or_default();
+    if engine == "lmstudio" || engine == "llm" {
         let first = cf.lock().unwrap().chat["lmHistory"].as_array().map(|a| a.is_empty()).unwrap_or(true);
         let text = if first { prompt } else { message.clone() };
-        tokio::spawn(lm_turn(p.dir.clone(), def.clone(), id.clone(), mode.clone(), text, cf.clone(), tx.clone(), stop_rx));
+        ws.write_mcp_json(&p);
+        ws.sync_skills(&p);
+        let mcp_json = std::fs::read_to_string(p.dir.join(".mcp.json")).unwrap_or_default();
+        let (notes, notice) = mcp_notes(&ws, &p);
+        let mut extra = String::new();
+        let skills = ws.project_skill_list(&p);
+        if !skills.is_empty() {
+            extra.push_str("\n\nSkills of this project: when a task fits a skill's description, first read its SKILL.md with read_file and follow it.");
+            for (n, d, f) in &skills { extra.push_str(&format!("\n- {n}: {d} ({f})")); }
+        }
+        if !notes.is_empty() { extra.push_str(&format!("\n\nIn this project you can work with {}.", notes.join("; "))); }
+        // the token: what token: names, with the secret filled in (decision 4: the secret llm_token); still a placeholder = missing
+        let token = def["token"].as_str().map(|t| t.trim()).filter(|t| !t.is_empty()).map(|t| {
+            let v = ws.secrets_resolve(t);
+            if v.contains("${secret:") { Err(t.to_string()) } else { Ok(v) }
+        });
+        let mut env = current_env();
+        env.extend(ws.secrets_env_for(&mcp_json).0);
+        let setup = LmSetup { engine, token, extra, notice, mcp_json, env };
+        tokio::spawn(lm_turn(p.dir.clone(), def.clone(), id.clone(), mode.clone(), text, cf.clone(), tx.clone(), stop_rx, setup));
         return Ok(rx);
     }
     let mut args: Vec<String> = ["-p", "--output-format", "stream-json", "--verbose", "--include-partial-messages"].iter().map(|s| s.to_string()).collect();
@@ -305,6 +326,7 @@ pub fn run_turn(ws: Arc<Workspace>, slug: &str, key: &str, body: &Value) -> Resu
     // the same for the skills: one that changed in data/skills/ is copied into the project again before Claude CLI loads
     // it, unless it was changed inside the project (plan SKILLS-FOLDER)
     ws.sync_skills(&p);
+    ws.mirror_skills_for_claude(&p);
     let mcp_text = std::fs::read_to_string(p.dir.join(".mcp.json")).unwrap_or_default();
     let mut configs: Vec<String> = vec![];
     if serde_json::from_str::<Value>(&mcp_text).ok().and_then(|v| v["mcpServers"].as_object().map(|o| !o.is_empty())).unwrap_or(false) { configs.push(".mcp.json".into()); }
@@ -327,19 +349,8 @@ pub fn run_turn(ws: Arc<Workspace>, slug: &str, key: &str, body: &Value) -> Resu
     }
     // MCPs from the MCP folder that this project names (plan MCP-YAML): the folder for their results and a note for Claude
     // where to keep them (decision 8); a file that is broken or incomplete is left out, with a note in the chat (decision 10)
-    let (used, left_out) = ws.project_mcps(&p);
-    let mut notes: Vec<String> = vec![];
-    for m in &used {
-        // plan FOLDERS: project.yaml says where an MCP saves (`folder:` of its entry); without it, a folder with its name
-        let mut folder = ws.mcp_results_folder(&p, &m.key);
-        let dir = match pw_core::workspace::safe_join(&p.dir, &folder) { Ok(d) => d, Err(_) => { folder = m.key.clone(); p.dir.join(&m.key) } };
-        let _ = std::fs::create_dir_all(dir);
-        notes.push(format!("{} (through its MCP server; keep {} in the folder {}/ of this project)", m.name, if m.keep.is_empty() { "what you make with it" } else { m.keep.as_str() }, folder.trim_end_matches('/')));
-    }
+    let (notes, notice) = mcp_notes(&ws, &p);
     if !notes.is_empty() { prompt = format!("(Workspace note: in this project you can work with {}.)\n\n{prompt}", notes.join("; ")); }
-    let notice = if left_out.is_empty() { String::new() } else {
-        format!("*Note: {}.*\n\n", left_out.iter().map(|(k, why)| format!("\"{k}\" in the MCP folder {why} and is left out")).collect::<Vec<_>>().join("; "))
-    };
     if !configs.is_empty() { args.push("--mcp-config".into()); args.extend(configs); }
     let mut all_allowed: Vec<String> = def["allowed_tools"].as_array().map(|a| a.iter().filter_map(|x| x.as_str().map(|s| s.to_string())).collect()).unwrap_or_default();
     all_allowed.extend(allowed);
@@ -543,7 +554,63 @@ fn dechunk(s: &str) -> String {
 }
 
 
-// ---------- engine: lmstudio (plan LMSTUDIO) ----------
+/// The MCPs from the MCP folder that a project names (plan MCP-YAML): the folder for their results and a note for the model
+/// where to keep them (decision 8); a file that is broken or incomplete is left out, with a note in the chat (decision 10).
+fn mcp_notes(ws: &Workspace, p: &pw_core::workspace::Project) -> (Vec<String>, String) {
+    let (used, left_out) = ws.project_mcps(p);
+    let mut notes: Vec<String> = vec![];
+    for m in &used {
+        // plan FOLDERS: project.yaml says where an MCP saves (`folder:` of its entry); without it, a folder with its name
+        let mut folder = ws.mcp_results_folder(p, &m.key);
+        let dir = match pw_core::workspace::safe_join(&p.dir, &folder) { Ok(d) => d, Err(_) => { folder = m.key.clone(); p.dir.join(&m.key) } };
+        let _ = std::fs::create_dir_all(dir);
+        notes.push(format!("{} (through its MCP server; keep {} in the folder {}/ of this project)", m.name, if m.keep.is_empty() { "what you make with it" } else { m.keep.as_str() }, folder.trim_end_matches('/')));
+    }
+    let notice = if left_out.is_empty() { String::new() } else {
+        format!("*Note: {}.*\n\n", left_out.iter().map(|(k, why)| format!("\"{k}\" in the MCP folder {why} and is left out")).collect::<Vec<_>>().join("; "))
+    };
+    (notes, notice)
+}
+
+/// What a turn with `engine: llm` / `lmstudio` needs from the project (plan ANY-LLM).
+pub struct LmSetup {
+    /// "llm" or "lmstudio"
+    engine: String,
+    /// the token, when `token:` is set; Err = the secret it names is not there
+    token: Option<Result<String, String>>,
+    /// skills and MCP notes for the system message
+    extra: String,
+    /// a note shown at the top of the answer (an MCP left out)
+    notice: String,
+    /// the project's `.mcp.json`
+    mcp_json: String,
+    /// the environment for MCP servers (with the secrets that `.mcp.json` names)
+    env: Vec<(String, String)>,
+}
+
+// ---------- engine: llm / lmstudio (plans ANY-LLM, LMSTUDIO) ----------
+
+/// The address the conversation is sent to (plan ANY-LLM): `url:` as the LLM names its API. A full address that ends in
+/// `/chat/completions` is used as it is; an address with only the host (`http://127.0.0.1:1234`) gets `/v1/chat/completions`;
+/// any other (`…/v1`, `…/api/v1`, `…/v1beta/openai`) gets `/chat/completions`.
+fn chat_endpoint(url: &str) -> String {
+    let u = url.trim().trim_end_matches('/');
+    if u.ends_with("/chat/completions") { return u.to_string(); }
+    let path = u.split_once("://").map(|(_, rest)| rest).unwrap_or(u).split_once('/').map(|(_, p)| p).unwrap_or("");
+    if path.is_empty() { format!("{u}/v1/chat/completions") } else { format!("{u}/chat/completions") }
+}
+#[cfg(test)]
+mod endpoint_tests {
+    #[test]
+    fn addresses() {
+        use super::chat_endpoint as e;
+        assert_eq!(e("http://127.0.0.1:1234"), "http://127.0.0.1:1234/v1/chat/completions");
+        assert_eq!(e("http://127.0.0.1:1234/v1/"), "http://127.0.0.1:1234/v1/chat/completions");
+        assert_eq!(e("https://openrouter.ai/api/v1"), "https://openrouter.ai/api/v1/chat/completions");
+        assert_eq!(e("https://x.example/v1beta/openai"), "https://x.example/v1beta/openai/chat/completions");
+        assert_eq!(e("https://x.example/v1/chat/completions"), "https://x.example/v1/chat/completions");
+    }
+}
 // The chat talks to LM Studio's OpenAI-compatible API (/v1/chat/completions, streamed). The model gets the app's own tools:
 // read, create/change, delete and list files inside the project folder, and run commands there. `permissions:` works as for
 // Claude: ask (Allow · Always allow in this chat · Don't allow), auto (files without asking, commands ask), read-only.
@@ -634,38 +701,62 @@ async fn lm_run_tool(dir: &Path, name: &str, a: &Value) -> (bool, String) {
     }
 }
 
-async fn lm_turn(dir: PathBuf, def: Value, id: String, mode: String, text: String, cf: Arc<Mutex<ChatFile>>, tx: Emitter, mut stop_rx: oneshot::Receiver<()>) {
-    let url = def["url"].as_str().map(|u| u.trim().trim_end_matches('/').to_string()).filter(|u| !u.is_empty()).unwrap_or_else(|| "http://127.0.0.1:1234".into());
-    let url = url.trim_end_matches("/v1").to_string();
+async fn lm_turn(dir: PathBuf, def: Value, id: String, mode: String, text: String, cf: Arc<Mutex<ChatFile>>, tx: Emitter, mut stop_rx: oneshot::Receiver<()>, setup: LmSetup) {
+    let lms = setup.engine == "lmstudio";
+    // who answers, in the chat's messages: LM Studio by its name, any other LLM as "the LLM"
+    let who = if lms { "LM Studio" } else { "The LLM" };
+    let given = def["url"].as_str().map(|u| u.trim().trim_end_matches('/').to_string()).filter(|u| !u.is_empty());
+    let url = given.clone().unwrap_or_else(|| if lms { "http://127.0.0.1:1234".into() } else { String::new() });
+    let endpoint = chat_endpoint(&url);
     let model = def["model"].as_str().unwrap_or("").trim().to_string();
     let mut reply = json!({ "role": "assistant", "text": "", "tools": [], "time": now_iso() });
     let push_text = |reply: &mut Value, t: &str| { let s = reply["text"].as_str().unwrap_or("").to_string() + t; reply["text"] = json!(s); };
     let mut history: Vec<Value> = cf.lock().unwrap().chat["lmHistory"].as_array().cloned().unwrap_or_default();
-    if history.is_empty() {
-        history.push(json!({ "role": "system", "content": "You work in a project folder of the app Workspace. Use the tools to read, create, change and delete the project's files and to run commands; paths are relative to the project folder. Answer in the language of the user, clearly and briefly." }));
-    }
+    // the system message is written again each turn, so a new skill or MCP of the project counts from the next message on
+    let system = format!("You work in a project folder of the app Workspace. Use the tools to read, create, change and delete the project's files and to run commands; paths are relative to the project folder. Answer in the language of the user, clearly and briefly.{}", setup.extra);
+    if history.is_empty() { history.push(json!({ "role": "system", "content": system })); } else { history[0] = json!({ "role": "system", "content": system }); }
     history.push(json!({ "role": "user", "content": text }));
     // permission questions use the same way as for Claude (POST /api/chat-permission/<turn>/<req>/answer)
     let (turn_id, token) = (hex(8), hex(16));
     turns().lock().unwrap().insert(turn_id.clone(), Turn { token: token.clone(), tx: tx.clone(), pending: HashMap::new(), chat: cf.clone() });
     let (mut error, mut stopped) = (Value::Null, false);
-    let _ = tx.send(json!({ "type": "status", "text": "LM Studio is working…", "model": model }));
-    if model.is_empty() { error = json!("Set the LM Studio model in project.yaml: model: under the chat (e.g. model: qwen/qwen3-coder-30b)."); }
-    let tools = lm_tool_defs();
+    let _ = tx.send(json!({ "type": "status", "text": format!("{} is working…", if lms { "LM Studio" } else { "The LLM" }), "model": model }));
+    if url.is_empty() { error = json!("Set the LLM's address in project.yaml: url: under the chat (e.g. url: http://127.0.0.1:11434/v1)."); }
+    else if model.is_empty() { error = json!(if lms { "Set the LM Studio model in project.yaml: model: under the chat (e.g. model: qwen/qwen3-coder-30b).".to_string() } else { "Set the model in project.yaml: model: under the chat, written as the LLM names it.".to_string() }); }
+    else if let Some(Err(named)) = &setup.token { error = json!(format!("The token is missing. Enter it under Settings → Secrets, with the name that token: uses ({named}).")); }
+    let llm_token = match &setup.token { Some(Ok(t)) => Some(t.clone()), _ => None };
+    // the project's MCPs (plan ANY-LLM): started for this answer, stopped when it ends
+    let mut tools = lm_tool_defs();
+    let (mut servers, mcp_tools, problems) = if error.is_null() && setup.mcp_json.contains("mcpServers") {
+        let reserved: Vec<&str> = LM_TOOLS.iter().map(|(t, _)| *t).collect();
+        let open = crate::mcp_client::open_all(&setup.mcp_json, &dir, &setup.env, &reserved);
+        tokio::select! { r = open => r, _ = &mut stop_rx => { stopped = true; (vec![], vec![], vec![]) } }
+    } else { (vec![], vec![], vec![]) };
+    for t in &mcp_tools {
+        tools.as_array_mut().unwrap().push(json!({ "type": "function", "function": { "name": t.name, "description": t.description, "parameters": t.schema } }));
+    }
+    let mut notice = setup.notice.clone();
+    if !problems.is_empty() { notice.push_str(&format!("*Note: {}.*\n\n", problems.join("; "))); }
+    if !notice.is_empty() && error.is_null() && !stopped { push_text(&mut reply, &notice); let _ = tx.send(json!({ "type": "text", "delta": notice })); }
     let client = reqwest::Client::builder().connect_timeout(Duration::from_secs(10)).build().unwrap_or_else(|_| reqwest::Client::new());
     'turn: for _step in 0..30 {
-        if !error.is_null() { break; }
-        let req = client.post(format!("{url}/v1/chat/completions")).json(&json!({ "model": model, "messages": history, "tools": tools, "stream": true })).send();
+        if !error.is_null() || stopped { break; }
+        let req = client.post(endpoint.as_str()).json(&json!({ "model": model, "messages": history, "tools": tools, "stream": true }));
+        let req = match &llm_token { Some(t) => req.bearer_auth(t), None => req }.send();
         let resp = tokio::select! { r = req => r, _ = &mut stop_rx => { stopped = true; break 'turn; } };
         let mut resp = match resp {
-            Err(e) => { error = json!(format!("LM Studio can't be reached at {url}. Start LM Studio and turn on its server (Developer → Start server), and check url: in project.yaml. ({e})")); break; }
+            Err(e) if lms => { error = json!(format!("LM Studio can't be reached at {url}. Start LM Studio and turn on its server (Developer → Start server), and check url: in project.yaml. ({e})")); break; }
+            Err(e) => { error = json!(format!("The LLM can't be reached at {url}. Check url: in project.yaml and the connection. ({e})")); break; }
             Ok(r) if !r.status().is_success() => {
                 let code = r.status().as_u16(); let body = r.text().await.unwrap_or_default();
                 let msg = serde_json::from_str::<Value>(&body).ok().and_then(|v| v["error"]["message"].as_str().or(v["error"].as_str()).map(|s| s.to_string())).unwrap_or(body);
                 let low = msg.to_lowercase();
-                error = json!(if low.contains("model") && (low.contains("not") || low.contains("load") || low.contains("found")) {
-                    format!("The model \"{model}\" is not loaded in LM Studio. Load it in LM Studio (or fix model: in project.yaml) and try again. LM Studio says: {msg}")
-                } else { format!("LM Studio answered with an error ({code}): {msg}") });
+                error = json!(if code == 401 || code == 403 {
+                    format!("{who} did not accept the token ({code}). Check the secret that token: names under Settings → Secrets. It says: {msg}")
+                } else if low.contains("model") && (low.contains("not") || low.contains("load") || low.contains("found")) {
+                    if lms { format!("The model \"{model}\" is not loaded in LM Studio. Load it in LM Studio (or fix model: in project.yaml) and try again. LM Studio says: {msg}") }
+                    else { format!("The LLM doesn't know the model \"{model}\". Check model: in project.yaml. It says: {msg}") }
+                } else { format!("{who} answered with an error ({code}): {msg}") });
                 break;
             }
             Ok(r) => r,
@@ -680,7 +771,7 @@ async fn lm_turn(dir: PathBuf, def: Value, id: String, mode: String, text: Strin
                 let Some(d) = line.strip_prefix("data:") else { continue };
                 let d = d.trim(); if d == "[DONE]" || d.is_empty() { continue; }
                 let Ok(v) = serde_json::from_str::<Value>(d) else { continue };
-                if let Some(m) = v["error"]["message"].as_str().or(v["error"].as_str()) { error = json!(format!("LM Studio: {m}")); break 'turn; }
+                if let Some(m) = v["error"]["message"].as_str().or(v["error"].as_str()) { error = json!(format!("{who}: {m}")); break 'turn; }
                 let delta = &v["choices"][0]["delta"];
                 if let Some(t) = delta["content"].as_str().filter(|t| !t.is_empty()) { content.push_str(t); push_text(&mut reply, t); let _ = tx.send(json!({ "type": "text", "delta": t })); }
                 for tc in delta["tool_calls"].as_array().cloned().unwrap_or_default() {
@@ -700,18 +791,19 @@ async fn lm_turn(dir: PathBuf, def: Value, id: String, mode: String, text: Strin
         if calls.is_empty() { break; }
         if !content.is_empty() && !content.ends_with('\n') { push_text(&mut reply, "\n\n"); let _ = tx.send(json!({ "type": "text", "delta": "\n\n" })); }
         for (cid, name, raw) in calls {
-            let shown = LM_TOOLS.iter().find(|(t, _)| *t == name).map(|(_, s)| *s).unwrap_or(name.as_str()).to_string();
+            let mcp = mcp_tools.iter().find(|t| t.name == name).cloned();
+            let shown = match &mcp { Some(t) => t.shown.clone(), None => LM_TOOLS.iter().find(|(t, _)| *t == name).map(|(_, s)| *s).unwrap_or(name.as_str()).to_string() };
             let args: Value = serde_json::from_str(if raw.trim().is_empty() { "{}" } else { &raw }).unwrap_or(Value::Null);
             let t = json!({ "id": cid, "name": shown, "input": summarize(&args) });
             reply["tools"].as_array_mut().unwrap().push(t.clone());
             let mut e = t; e["type"] = json!("tool"); let _ = tx.send(e);
             let (ok, out) = if args.is_null() { (false, "The arguments are not valid JSON".to_string()) } else {
                 // None = allowed, Some(false) = refused by permissions:, Some(true) = ask
-                let ask: Option<bool> = match shown.as_str() {
+                let ask: Option<bool> = if mcp.is_some() { Some(true) } else { match shown.as_str() {
                     "Read" | "LS" => None,
                     "Write" | "Delete" => if mode == "read-only" { Some(false) } else if mode == "auto" { None } else { Some(true) },
                     _ => if mode == "read-only" { Some(false) } else { Some(true) },
-                };
+                } };
                 let allowed = match ask {
                     None => Ok(()),
                     Some(false) => Err("Not allowed: this chat can only read (permissions: read-only).".to_string()),
@@ -721,7 +813,18 @@ async fn lm_turn(dir: PathBuf, def: Value, id: String, mode: String, text: Strin
                         if ans["allow"] == true { Ok(()) } else { Err(ans["message"].as_str().unwrap_or("Not allowed.").to_string()) }
                     }
                 };
-                match allowed { Ok(()) => lm_run_tool(&dir, &name, &args).await, Err(m) => (false, m) }
+                match (allowed, &mcp) {
+                    (Err(m), _) => (false, m),
+                    (Ok(()), None) => lm_run_tool(&dir, &name, &args).await,
+                    (Ok(()), Some(t)) => {
+                        let server = &mut servers[t.server];
+                        let run = tokio::time::timeout(Duration::from_secs(600), server.run(&t.tool, &args));
+                        match tokio::select! { r = run => r, _ = &mut stop_rx => { stopped = true; break 'turn; } } {
+                            Ok(r) => r,
+                            Err(_) => (false, format!("The MCP \"{}\" gave no answer in 10 minutes", server.name)),
+                        }
+                    }
+                }
             };
             if let Some(x) = reply["tools"].as_array_mut().unwrap().iter_mut().find(|x| x["id"] == cid.as_str()) { x["error"] = json!(!ok); x["done"] = json!(true); }
             let _ = tx.send(json!({ "type": "tool_result", "id": cid, "error": !ok }));
@@ -741,7 +844,7 @@ async fn lm_turn(dir: PathBuf, def: Value, id: String, mode: String, text: Strin
         // keep the conversation for the next turn (the system message and the last 200 messages)
         if history.len() > 201 { let sys = history[0].clone(); let tail = history.split_off(history.len() - 200); history = std::iter::once(sys).chain(tail).collect(); }
         c.chat["lmHistory"] = json!(history);
-        c.chat["engine"] = json!("lmstudio");
+        c.chat["engine"] = json!(setup.engine);
         c.save();
     }
     let _ = tx.send(json!({ "type": "done", "id": id, "error": error, "stopped": stopped, "mode": mode }));

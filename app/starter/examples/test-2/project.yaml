@@ -1,6 +1,6 @@
 ---
 name: test 2
-description: Example 2 — an agent project for Claude CLI
+description: Example 2 — an agent project for an LLM (Claude CLI or any other)
 wiki:
   - a wiki page
 knowledge:
@@ -10,7 +10,7 @@ skills:
     description: Use this when someone asks how this project is organised.
 mcp:
   - name: filesystem
-    description: Lets Claude read and write files in this project folder
+    description: Lets the LLM read and write files in this project folder
     transport: stdio
     command: npx
     args: [-y, "@modelcontextprotocol/server-filesystem", "."]

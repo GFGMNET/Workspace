@@ -614,7 +614,7 @@ async function newProjectDialog() {
         <div class="field" data-featpick><span class="lab">Features <span class="faint" style="font-weight:400">— from features/</span></span>
           <div class="checks">${S.features.map(f => `<label class="check"><input type="checkbox" value="${esc(f.key)}" ${pick.has(f.key) ? 'checked' : ''}><span><b>${esc(f.def.name)}</b><span>${esc(fdesc(f.yaml) || f.def.layout)}</span></span></label>`).join('')}</div></div></div>
       <div class="field"><label for="py">project.yaml <span class="faint" style="font-weight:400">— edit freely</span></label><textarea id="py" name="yaml" class="yaml" style="min-height:320px" spellcheck="false"></textarea>
-        <span class="hint">You can also ask Claude: “create a project Home Lab with a wiki and devices”.</span></div></div>`,
+        <span class="hint">You can also ask in a project's chat: “create a project Home Lab with a wiki and devices”.</span></div></div>`,
     onOk: async form => {
       const name = form.name.value.trim(); if (!name) throw new Error('Please enter a name');
       const p = await api('/api/projects', { body: { name, yaml: form.yaml.value, template: tpl ? tpl.id : undefined } });
@@ -668,11 +668,14 @@ columns: [To do, Doing, Done]   # kanban
 date_field: date                # calendar (end_field optional)
 parent_field: reports_to        # orgchart
 albums: true                    # images
-for_claude: skills | mcp        # write .claude/skills or .mcp.json
+for_llm: skills | mcp           # skills (skills/) or MCP connections (.mcp.json); old name: for_claude
 permissions: ask | auto | read-only   # chat
-context: [wiki, knowledge]      # chat: where Claude looks first
-instructions: Extra instructions for Claude   # chat
-model: sonnet                   # chat (optional)`;
+context: [wiki, knowledge]      # chat: where the LLM looks first
+instructions: Extra instructions for the LLM   # chat
+engine: claude | llm | lmstudio # chat: Claude CLI (default) or any LLM by url, model, token
+url: http://127.0.0.1:11434/v1  # chat with engine llm: the LLM's address
+token: \${secret:llm_token}      # chat with engine llm: only if the LLM needs one
+model: sonnet                   # chat (optional for Claude)`;
 function layoutSketch(layout) {
   const b = (w, h, extra = '') => `<i style="width:${w};height:${h}px;${extra}"></i>`;
   const s = {
@@ -852,7 +855,7 @@ async function secretsDialog() {
   const m = modal({ title: 'Secrets', wide: true, ok: 'Save secret', cancel: 'Close',
     body: `<p class="muted small" style="margin-top:0">API keys, tokens and passwords. They are kept out of your YAML files, and values are never shown again.
       Use one in YAML by name, e.g. in an MCP connection: <code>Authorization: Bearer \${secret:github-token}</code>.
-      The chat hands it to Claude CLI, and settings like <code>github: token:</code> in settings.yaml read it too.</p>
+      The chat hands it to the MCP servers, a chat with any LLM sends its token (<code>token: \${secret:llm_token}</code>), and settings like <code>github: token:</code> in settings.yaml read it too.</p>
       <p>${prot}</p>${st.locked ? `<div class="err">${esc(st.locked)} <button class="btn sm danger" type="button" data-reset>Remove all secrets</button></div>` : ''}
       <div class="card list-rows" style="padding:0;margin-bottom:14px">${rows || '<div class="lrow faint">No secrets yet.</div>'}</div>
       <div class="fgrid"><div class="field"><label for="sn">Name</label><input id="sn" name="name" placeholder="github-token" autocomplete="off" pattern="[A-Za-z0-9][A-Za-z0-9_.\-]*"></div>

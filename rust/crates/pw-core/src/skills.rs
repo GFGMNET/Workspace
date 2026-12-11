@@ -200,7 +200,68 @@ impl Workspace {
         }
         done
     }
+
+    /// The skills folders of a project (one per Skills tab; a shared folder once).
+    fn skill_dirs(p: &Project) -> Vec<PathBuf> {
+        let mut dirs: Vec<PathBuf> = vec![];
+        for f in p.features.iter().filter(|f| !f.missing && f.def.as_ref().map(|d| d["for_claude"] == "skills").unwrap_or(false)) {
+            if let Ok(d) = items::feature_dir(p, f) { if !dirs.contains(&d) { dirs.push(d); } }
+        }
+        dirs
+    }
+
+    /// The project's skills for a chat that is not Claude CLI (plan ANY-LLM): (name, description, path of its SKILL.md
+    /// inside the project). The model gets this list and reads a SKILL.md when a task fits it (the Agent Skills way).
+    pub fn project_skill_list(&self, p: &Project) -> Vec<(String, String, String)> {
+        let mut out = vec![];
+        if p.error.is_some() { return out; }
+        for d in Self::skill_dirs(p) {
+            let Ok(rd) = fs::read_dir(&d) else { continue };
+            let mut ids: Vec<String> = rd.flatten().filter(|e| e.path().join("SKILL.md").is_file()).map(|e| e.file_name().to_string_lossy().to_string()).collect();
+            ids.sort();
+            for id in ids {
+                let file = d.join(&id).join("SKILL.md");
+                let text = fs::read_to_string(&file).unwrap_or_default();
+                let (meta, _) = w::split_front_matter(&text);
+                let name = meta.get("name").and_then(|v| v.as_str()).map(|s| s.to_string()).unwrap_or_else(|| id.clone());
+                let desc = meta.get("description").and_then(|v| v.as_str()).unwrap_or("").replace('\n', " ");
+                let rel = file.strip_prefix(&p.dir).map(|r| r.to_string_lossy().replace('\\', "/")).unwrap_or_else(|_| file.to_string_lossy().to_string());
+                out.push((name, desc, rel));
+            }
+        }
+        out
+    }
+
+    /// Claude CLI only finds skills in `.claude/skills/` of the project (plan ANY-LLM). A Skills tab that keeps its skills
+    /// somewhere else (the neutral `skills/`) gets a copy there before Claude CLI starts. Each copy carries a small file
+    /// (`MIRROR`); only folders with it are replaced or removed — a skill written straight into `.claude/skills/` stays.
+    pub fn mirror_skills_for_claude(&self, p: &Project) {
+        if p.error.is_some() { return; }
+        let target = p.dir.join(".claude").join("skills");
+        let mut wanted: Vec<String> = vec![];
+        for d in Self::skill_dirs(p).into_iter().filter(|d| *d != target) {
+            let Ok(rd) = fs::read_dir(&d) else { continue };
+            for e in rd.flatten().filter(|e| e.path().join("SKILL.md").is_file()) {
+                let id = e.file_name().to_string_lossy().to_string();
+                let dst = target.join(&id);
+                if dst.exists() && !dst.join(MIRROR).exists() { continue; }
+                let _ = fs::remove_dir_all(&dst);
+                if w::copy_dir(&e.path(), &dst).is_ok() { let _ = fs::write(dst.join(MIRROR), "Copied by Workspace for Claude CLI. Change the skill in the Skills tab.\n"); }
+                wanted.push(id);
+            }
+        }
+        // a copy whose skill is gone goes too
+        if let Ok(rd) = fs::read_dir(&target) {
+            for e in rd.flatten() {
+                let id = e.file_name().to_string_lossy().to_string();
+                if e.path().join(MIRROR).exists() && !wanted.contains(&id) { let _ = fs::remove_dir_all(e.path()); }
+            }
+        }
+    }
 }
+
+/// The mark on a copy that `mirror_skills_for_claude` made.
+pub const MIRROR: &str = ".workspace-copy";
 
 #[cfg(test)]
 mod tests {

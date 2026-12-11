@@ -54,7 +54,7 @@ function newItemDialog(ctx, preset = {}) {
   const isSkill = def.for_claude === 'skills';
   modal({ title: `New ${def.new_item.toLowerCase()} · ${def.name}`, ok: 'Create',
     body: `<div class="field"><label for="nt">Title</label><input id="nt" name="title" required></div>
-      ${isSkill ? `<div class="field"><label for="nd">When should Claude use it?</label><input id="nd" name="description" placeholder="Use this when…"><span class="hint">Saved as the skill's description in .claude/skills/&lt;name&gt;/SKILL.md</span></div>` : ''}`,
+      ${isSkill ? `<div class="field"><label for="nd">When should it be used?</label><input id="nd" name="description" placeholder="Use this when…"><span class="hint">Saved as the skill's description in .claude/skills/&lt;name&gt;/SKILL.md</span></div>` : ''}`,
     onOk: async form => {
       const title = form.title.value.trim(); if (!title) throw new Error('Please enter a title');
       const r = await api(itemsUrl(ctx), { body: { title, data: isSkill ? { description: form.description.value.trim() } : undefined, folder: preset.folder } });
@@ -271,7 +271,7 @@ async function recordCards(ctx) {
   let side = '';
   if (isMcp) {
     let mcpJson = ''; try { const r = await fetch(fileUrl(ctx, '.mcp.json')); mcpJson = r.ok ? await r.text() : '{ }'; } catch {}
-    side = `<aside class="card" style="display:flex;flex-direction:column;gap:8px"><b>.mcp.json</b><span class="muted small">Written from these connections. Claude CLI loads it when you start <code>claude</code> in this project folder (it asks once to trust project servers).</span><pre class="code">${esc(mcpJson)}</pre></aside>`;
+    side = `<aside class="card" style="display:flex;flex-direction:column;gap:8px"><b>.mcp.json</b><span class="muted small">Written from these connections. Every LLM of the Chat uses them: Claude CLI loads this file itself (in a terminal it asks once to trust project servers), any other LLM gets them from the app.</span><pre class="code">${esc(mcpJson)}</pre></aside>`;
   }
   ctx.el.innerHTML = recordToolbar(ctx, isMcp ? `<button class="btn" type="button" data-defaults="mcp">Download default</button>` : '') + `<div style="display:grid;grid-template-columns:${isMcp ? 'minmax(0,1fr) 380px' : '1fr'};gap:16px;align-items:start" class="${isMcp ? 'mcpgrid' : ''}">
     <div class="grid">${cards}</div>${side}</div>${items.length ? '' : emptyBox(ctx, 'Nothing yet.', false)}`;
@@ -536,12 +536,15 @@ VIEWS.diagram = async ctx => {
   if (ctx.query.edit) edit(); else view();
 };
 
-// ---------- chat (Claude CLI) ----------
+// ---------- chat (Claude CLI, or any LLM — plan ANY-LLM) ----------
 VIEWS.chat = async ctx => {
   const { items } = await api(itemsUrl(ctx));
   const def = ctx.f.def;
+  const engine = String(def.engine || 'claude').toLowerCase();
+  // who answers, in the screen's words
+  const who = engine === 'claude' ? 'Claude' : engine === 'lmstudio' ? 'The model' : 'The LLM';
   const id = ctx.sub === 'new' ? null : (ctx.sub || (items[0] && items[0].id));
-  const permText = { ask: 'Claude asks before changing files', auto: 'Claude may change files directly', 'read-only': 'Claude can only read' }[def.permissions];
+  const permText = { ask: `${who} asks before changing files`, auto: `${who} may change files directly`, 'read-only': `${who} can only read` }[def.permissions];
   ctx.el.innerHTML = `<div class="chat">
     <div class="ilist"><div class="hd"><b>Chats</b><a class="btn ghost sm" href="${ctx.href('new')}">${icon('plus', 14)} New</a></div>
       ${items.map(c => `<a class="it ${c.id === id ? 'active' : ''}" href="${ctx.href(c.id)}">${esc(c.title)}<span class="snip">${esc(c.updated ? ago(Date.parse(c.updated)) : '')} · ${c.count} msg</span></a>`).join('') || '<div class="faint small" style="padding:8px">No chats yet.</div>'}</div>
@@ -551,11 +554,11 @@ VIEWS.chat = async ctx => {
         <span class="chip" data-cli>checking Claude CLI…</span>
         ${id ? `<button class="btn ghost sm danger" type="button" data-del aria-label="Delete chat">${icon('trash', 14)}</button>` : ''}</div>
       <div class="cmsgs" data-msgs aria-live="polite"></div>
-      <form class="ccompose" data-form><textarea rows="1" placeholder="${String(def.engine || '').toLowerCase() === 'lmstudio' ? 'Ask the model' : 'Ask Claude'} about this project…  (Enter to send, Shift+Enter for a new line)" aria-label="Message"></textarea>
+      <form class="ccompose" data-form><textarea rows="1" placeholder="${engine === 'claude' ? 'Ask Claude' : 'Ask the model'} about this project…  (Enter to send, Shift+Enter for a new line)" aria-label="Message"></textarea>
         <button class="btn primary" type="submit" data-send>${icon('send', 14)} Send</button></form></div></div>`;
   const msgs = $('[data-msgs]', ctx.el), ta = $('textarea', ctx.el), form = $('[data-form]', ctx.el), sendBtn = $('[data-send]', ctx.el);
-  const lm = String(def.engine || '').toLowerCase() === 'lmstudio';
-  if (lm) { const c = $('[data-cli]', ctx.el); c.textContent = 'LM Studio' + (def.model ? ' · ' + def.model : ''); c.className = 'chip ok'; c.title = 'Answers come from LM Studio at ' + (def.url || 'http://127.0.0.1:1234') + ' — runs in ' + ctx.p.path; }
+  const lm = engine !== 'claude';
+  if (lm) { const c = $('[data-cli]', ctx.el); const name = engine === 'lmstudio' ? 'LM Studio' : 'LLM'; c.textContent = name + (def.model ? ' · ' + def.model : ''); c.className = 'chip ok'; c.title = 'Answers come from ' + name + ' at ' + (def.url || (engine === 'lmstudio' ? 'http://127.0.0.1:1234' : '(no url: set)')) + ' — runs in ' + ctx.p.path; }
   else api('/api/claude').then(v => { const c = $('[data-cli]', ctx.el); if (!c) return; c.textContent = v.ok ? v.version : 'Claude CLI not found'; c.className = 'chip ' + (v.ok ? 'ok' : 'err'); c.title = v.ok ? 'Runs in ' + ctx.p.path : (v.error || '') + ' — install Claude CLI and sign in (claude in a terminal), or set CLAUDE_COMMAND.'; }).catch(() => {});
   const del = $('[data-del]', ctx.el); if (del) del.onclick = async () => { if (!confirm('Delete this chat? It is moved to the project\'s .trash folder.')) return; await api(itemsUrl(ctx, '/' + enc(id)), { method: 'DELETE' }); location.hash = ctx.href(''); };
   const renderMsg = m => {
@@ -564,7 +567,7 @@ VIEWS.chat = async ctx => {
       <div class="md">${md(m.text || '')}</div>${m.error ? `<div class="err">${esc(m.error)}</div>` : ''}${m.stopped ? '<div class="faint small">Stopped.</div>' : ''}
       ${m.denials && m.denials.length && m.pending !== false ? denyBox(m.denials) : ''}</div>`;
   };
-  const denyBox = ds => `<div class="deny" data-deny><b>${icon('warn', 14)} Claude asked for permission</b>${ds.map(d => `<div><span class="mono">${esc(d.tool)}</span>${d.input ? ' · <span class="mono small">' + esc(d.input) + '</span>' : ''}</div>`).join('')}
+  const denyBox = ds => `<div class="deny" data-deny><b>${icon('warn', 14)} ${who} asked for permission</b>${ds.map(d => `<div><span class="mono">${esc(d.tool)}</span>${d.input ? ' · <span class="mono small">' + esc(d.input) + '</span>' : ''}</div>`).join('')}
     <div class="row"><button class="btn sm primary" type="button" data-allow="${esc(JSON.stringify([...new Set(ds.map(d => d.tool))]))}">Allow and continue</button><button class="btn sm ghost" type="button" data-deny-no>Don't allow</button>
     <span class="faint small">Allowed tools stay allowed in this chat.</span></div></div>`;
   let chat = { messages: [] }, chatId = id, running = null;
@@ -574,7 +577,7 @@ VIEWS.chat = async ctx => {
   const paint = () => {
     const last = chat.messages[chat.messages.length - 1];
     msgs.innerHTML = chat.messages.map((m, i) => renderMsg({ ...m, pending: m === last && !running })).join('') ||
-      `<div class="empty"><div>${icon('chat', 34)}<p><b>Chat with Claude about “${esc(ctx.p.name)}”</b></p><p class="small">Claude CLI runs in <span class="mono">${esc(ctx.p.path)}</span>, so it can read this project's files${def.permissions !== 'read-only' ? ' and work on them' : ''}, and use its skills and MCP connections.</p>
+      `<div class="empty"><div>${icon('chat', 34)}<p><b>Chat ${engine === 'claude' ? 'with Claude ' : ''}about “${esc(ctx.p.name)}”</b></p><p class="small">${engine === 'claude' ? 'Claude CLI runs' : who + ' works'} in <span class="mono">${esc(ctx.p.path)}</span>, so it can read this project's files${def.permissions !== 'read-only' ? ' and work on them' : ''}, and use its skills and MCP connections.</p>
         <div class="chips" style="justify-content:center;margin-top:10px">${['Summarise this project', 'What is missing in the wiki?', 'Write a page about the setup'].map(s => `<button type="button" class="chip" data-suggest="${esc(s)}">${esc(s)}</button>`).join('')}</div></div></div>`;
     hydrateMarkdown(msgs); msgs.scrollTop = msgs.scrollHeight;
     $$('[data-suggest]', msgs).forEach(b => b.onclick = () => { ta.value = b.dataset.suggest; ta.focus(); });
@@ -608,9 +611,9 @@ VIEWS.chat = async ctx => {
           if (ev.type === 'tool') { reply.tools.push(ev); toolsEl.insertAdjacentHTML('beforeend', `<span class="tool" data-t="${esc(ev.id)}" title="${esc(ev.input)}">${esc(ev.name)}${ev.input ? ' · ' + esc(ev.input) : ''}</span>`); }
           if (ev.type === 'tool_result' && ev.error) { const el = $(`[data-t="${CSS.escape(ev.id)}"]`, toolsEl); if (el) el.classList.add('err'); }
           if (ev.type === 'permission') {
-            // Claude asks to use a tool: answer right here (mode "ask")
+            // the model asks to use a tool: answer right here (mode "ask")
             const box = document.createElement('div'); box.className = 'deny permq'; box.dataset.req = ev.req;
-            box.innerHTML = `<b>Claude wants to use ${esc(ev.tool)}</b>${ev.input ? `<span class="mono small">${esc(ev.input)}</span>` : ''}
+            box.innerHTML = `<b>${who} wants to use ${esc(ev.tool)}</b>${ev.input ? `<span class="mono small">${esc(ev.input)}</span>` : ''}
               ${ev.detail && ev.detail !== ev.input ? `<pre class="code small" style="max-height:220px;overflow:auto;margin:6px 0">${esc(ev.detail)}</pre>` : ''}
               <div class="row"><button class="btn sm primary" type="button" data-a="once">Allow</button><button class="btn sm" type="button" data-a="always" title="Don't ask again for ${esc(ev.tool)} in this chat">Always allow in this chat</button><button class="btn sm ghost" type="button" data-a="no">Don't allow</button></div>`;
             live.insertBefore(box, out); msgs.scrollTop = msgs.scrollHeight;
@@ -649,10 +652,10 @@ VIEWS.chat = async ctx => {
         paint();
         const live = document.createElement('div'); live.className = 'msg assistant';
         live.innerHTML = `${st.reply.tools.length ? `<div class="tools">${st.reply.tools.map(t => `<span class="tool ${t.error ? 'err' : ''}" title="${esc(t.input)}">${esc(t.name)}${t.input ? ' · ' + esc(t.input) : ''}</span>`).join('')}</div>` : ''}
-          ${st.permissions.map(q => `<div class="deny permq" data-req="${esc(q.req)}"><b>Claude wants to use ${esc(q.tool)}</b>${q.input ? `<span class="mono small">${esc(q.input)}</span>` : ''}
+          ${st.permissions.map(q => `<div class="deny permq" data-req="${esc(q.req)}"><b>${who} wants to use ${esc(q.tool)}</b>${q.input ? `<span class="mono small">${esc(q.input)}</span>` : ''}
             ${q.detail && q.detail !== q.input ? `<pre class="code small" style="max-height:220px;overflow:auto;margin:6px 0">${esc(q.detail)}</pre>` : ''}
             <div class="row"><button class="btn sm primary" type="button" data-a="once">Allow</button><button class="btn sm" type="button" data-a="always">Always allow in this chat</button><button class="btn sm ghost" type="button" data-a="no">Don't allow</button></div></div>`).join('')}
-          <div class="md typing">${md(st.reply.text || '')}</div><div class="faint small">Claude is still working on this…</div>`;
+          <div class="md typing">${md(st.reply.text || '')}</div><div class="faint small">${who} is still working on this…</div>`;
         msgs.appendChild(live); hydrateMarkdown(live); msgs.scrollTop = msgs.scrollHeight;
         $$('[data-req]', live).forEach(box => $$('[data-a]', box).forEach(b => b.onclick = async () => {
           $$('button', box).forEach(x => (x.disabled = true));
