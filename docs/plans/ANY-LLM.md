@@ -1,0 +1,62 @@
+# Plan: Any LLM
+
+**Draft** (11 Dec 2026) — not approved, nothing built. Issue #137. Function 1 checked (9 Dec 2026), functions 3 and 4 by documentation,
+function 2 not checked yet.
+
+## 1) Name
+
+Any LLM
+
+## 2) Planned release version
+
+Not decided.
+
+## 3) Feasible? Checked per function, with the result
+
+| # | Function | Result |
+|---|---|---|
+| 1 | Every LLM is connected with URL and model, plus a token if it needs one | **OK**: URL and model are in the app today (the chat's LM Studio connection); the token was checked on 9 Dec 2026 against the real OpenRouter, Windows + Linux (`docs/plans/checks/chat-openrouter-check.js`, run 48310067122, trial branch `check/chat-openrouter`) |
+| 2 | Every LLM gets the same tools and permissions | **not checked yet** |
+| 3 | Skills work with every LLM | **OK** by documentation: Agent Skills is an open standard (<https://agentskills.io>) |
+| 4 | MCPs work with every LLM | **OK** by documentation: MCP is an open standard (<https://modelcontextprotocol.io/specification>) |
+
+Checked: 3 · OK: 3 · Failed: 0 · Unchecked: 1
+
+The check for function 2 tries the real app with real LLMs. It starts only at the maintainer's word.
+Functions 3 and 4: the maintainer, 11 Dec 2026: "for that there is documentation".
+
+## 4) Description
+
+Why: today the app is tied to Claude. Other LLMs get less or can't be connected at all, and the wiki makes it look as if
+the app needs Claude.
+
+Goal: nothing in the app prevents any LLM from being used.
+
+The maintainer's words (11 Dec 2026): "untie claude from the App so it doesnt matter which llm is used"; "integrate any
+llm via api and token"; "nothing inside the app is stored to prevent any other llm.. thats the whole goal".
+
+## 5) Open points, only about this feature
+
+None.
+
+## 6) Decisions, only about this feature
+
+| id | decision |
+|---|---|
+| 1 | Nothing in the app prevents any LLM from being used (maintainer, 11 Dec 2026). |
+| 2 | This covers the whole project, not only one connection (maintainer, 11 Dec 2026). |
+| 3 | A connection is URL and model, plus a token if the LLM needs one (maintainer, 11 Dec 2026). |
+| 4 | The token is stored as the secret `llm_token` (maintainer, 11 Dec 2026: "just to be sure that token isn't used"). In `project.yaml`: `token: ${secret:llm_token}`. |
+
+## 7) Risks
+
+None found.
+
+## 8) Detail workflow
+
+**Chosen by Claude** (how it is built — not the maintainer's words, not questions to him). Not tried.
+
+- The app itself runs the tools, reads the skills, starts the MCPs and asks Allow / Don't allow — the same for every LLM.
+- "The same tools" means what Claude has in the chat today: files, commands, web pages, web search, pictures.
+- Neutral names: `skills/` instead of `.claude/skills`, `for_llm:` instead of `for_claude:`; existing projects keep working.
+- Documents: wiki, DESIGN, AGENT-GUIDE, CLAUDE.md, HANDOVER.

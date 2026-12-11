@@ -1,4 +1,4 @@
-// Checks for the plan "Chat: OpenRouter" (docs/plans/CHAT-OPENROUTER.md), part 3 — against the real OpenRouter and the real
+// Check of 9 Dec 2026, written for the plan draft "Chat: OpenRouter" (removed 11 Dec 2026); now function 1 of docs/plans/ANY-LLM.md — against the real OpenRouter and the real
 // app server (the Rust server with the trial change for engine: openrouter). Nothing here plays OpenRouter.
 //  Function 1 — Chat can be set to OpenRouter:
 //   1) OpenRouter's address answers and its list of models can be read; models that cost nothing and can use tools are in it

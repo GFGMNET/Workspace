@@ -769,7 +769,7 @@ jobs:
       - name: Check (several people on one shared folder, with the trial version of the solution)
         run: node docs/plans/checks/working-together-check.js
 
-  # Chat: OpenRouter (plan CHAT-OPENROUTER): the real OpenRouter and the real app server. The key is the repository secret
+  # OpenRouter (plan ANY-LLM, function 1 — a connection with URL, model and token): the real OpenRouter and the real app server. The key is the repository secret
   # OPENROUTER_KEY (set by the maintainer); without it the steps that need a key are reported as not tried.
   # Until the feature is built on main, start it on the trial branch check/chat-openrouter (ref).
   chat-openrouter:
