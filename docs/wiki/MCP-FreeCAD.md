@@ -1,13 +1,13 @@
 # MCP: FreeCAD
 
-Claude builds things in FreeCAD for you, from the project's chat. Example: *"Build me a mounting plate 80×40 mm with four M4 holes in FreeCAD and export it as STL"*.
+The LLM of the chat builds things in FreeCAD for you, from the project's chat. Example: *"Build me a mounting plate 80×40 mm with four M4 holes in FreeCAD and export it as STL"*.
 
 ## What you need
 
 - **FreeCAD**, open on this PC.
 - **FreeCAD Robust MCP** (Apache-2.0, https://github.com/spkane/freecad-addon-robust-mcp-server): **Python 3.11+**,
   `pip install freecad-robust-mcp`, and the **Robust MCP Bridge** workbench in FreeCAD.
-- The [[Chat|Feature-Chat]] feature in the project, and Claude CLI signed in.
+- The [[Chat|Feature-Chat]] feature in the project, with any LLM that can use tools — Claude CLI signed in, or any other LLM by its address (see [[LLM]]).
 
 ## Connect FreeCAD
 
@@ -28,16 +28,16 @@ The project needs the [[MCP|Feature-MCP]] feature: **+ Feature → MCP** in the 
      - freecad
    ```
 
-2. Open the **Chat** tab and write what you want. The app gives Claude the FreeCAD MCP and tells it to keep
+2. Open the **Chat** tab and write what you want. The app gives the LLM the FreeCAD MCP and tells it to keep
    the FreeCAD files (`.FCStd`) and exports in the folder **`freecad/`** of your project.
 
-Claude asks before it uses the FreeCAD tools (unless the chat's `permissions:` say otherwise).
+The chat asks before the LLM uses the FreeCAD tools (unless the chat's `permissions:` say otherwise).
 
 ## Example for the chat
 
 > Build me a mounting plate 80×40 mm with four M4 holes in FreeCAD and export it as STL
 
-Claude works in FreeCAD; the files land in `freecad/` of your project. The app itself shows no extra screen for it.
+The LLM works in FreeCAD; the files land in `freecad/` of your project. The app itself shows no extra screen for it.
 
 ## If it doesn't work
 

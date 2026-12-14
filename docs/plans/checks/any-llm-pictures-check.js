@@ -1,4 +1,4 @@
-// Check for docs/plans/ANY-LLM.md, function 6 — the real OpenSCAD MCP (started as the app starts it: `uvx openscad-mcp`,
+// Check for docs/plans/done/ANY-LLM.md, function 6 — the real OpenSCAD MCP (started as the app starts it: `uvx openscad-mcp`,
 // app/starter/mcp/openscad.yaml) draws a picture of a cube, and a real model in LM Studio that can see pictures gets that
 // picture the way the app would send it (the common chat API, the picture as image_url) and says what it sees.
 // Usage: LMS_URL=http://127.0.0.1:1234 LMS_MODEL=<model key> node docs/plans/checks/any-llm-pictures-check.js

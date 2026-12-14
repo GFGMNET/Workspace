@@ -1,21 +1,22 @@
 # MCP
 
-MCP ("Model Context Protocol") lets Claude use other programs and services. In a project there is one place for it: the
+MCP ("Model Context Protocol", an open standard) lets the LLM of the chat use other programs and services — any LLM. In a project there is one place for it: the
 feature **[[MCP|Feature-MCP]]** (a tab). Each card in that tab is one connection, and the app writes them to `.mcp.json`
-in the project folder, which Claude CLI loads in the Chat tab or in a terminal.
+in the project folder. Claude CLI loads that file itself; for any other LLM the app starts the servers and gives their
+tools to the LLM.
 
 A connection gets its information in one of two ways:
 
-- **From the MCP folder.** The folder `data/mcp/` holds one YAML file per MCP: how it is started or reached, what Claude
+- **From the MCP folder.** The folder `data/mcp/` holds one YAML file per MCP: how it is started or reached, what the LLM
   keeps in the project, and an example. In a project you only write the name. See *The MCPs that come with the app* below
   and [[Add your own MCP|MCP-Add-your-own]].
 - **Filled in by hand**, for one project only: the command or the address of any MCP server. See [[MCP connections|Feature-MCP]].
 
-There is also the **Workspace MCP server**: it lets Claude list, create and edit your projects from anywhere. See [[Claude]].
+There is also the **Workspace MCP server**: it lets an LLM list, create and edit your projects from anywhere. See [[LLM]].
 
 ## What you need
 
-- [Claude CLI](https://docs.claude.com/en/docs/claude-code) installed and signed in.
+- The [[Chat|Feature-Chat]] feature with any LLM — Claude CLI signed in, or any other LLM by its address (see [[LLM]]).
 - The [[MCP|Feature-MCP]] feature in the project (**+ Feature → MCP**).
 
 ## The MCPs that come with the app
@@ -56,7 +57,7 @@ mcp:
   - godot
 ```
 
-Only the MCPs you name are used in that project. The chat then can use these programs, and what Claude makes with them
+Only the MCPs you name are used in that project. The chat then can use these programs, and what the LLM makes with them
 is saved in the project, in the folder named after the MCP (`blender/`, `godot/`, …).
 
 Since 1.0.3 the project can name another folder for an MCP, for example the one of the Gallery:

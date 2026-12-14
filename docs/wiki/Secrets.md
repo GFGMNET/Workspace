@@ -22,7 +22,10 @@ headers:
   Authorization: Bearer ${secret:github-token}
 ```
 
-The app writes `.mcp.json` with `${PW_SECRET_GITHUB_TOKEN}` instead of the value, so the key never lands in the project folder. The project's **Chat** starts Claude CLI with that variable filled in.
+The app writes `.mcp.json` with `${PW_SECRET_GITHUB_TOKEN}` instead of the value, so the key never lands in the project folder. The project's **Chat** fills that variable in for the MCP servers — for Claude CLI and for any other LLM.
+
+An MCP that needs a login (e.g. Higgsfield) keeps the app's login here as `mcp-login.<name>` (and `mcp-client.<name>`,
+the app's registration there). Delete `mcp-login.<name>` to log out.
 
 If you start `claude` yourself in a terminal, set the variable there (`set PW_SECRET_GITHUB_TOKEN=…` / `export PW_SECRET_GITHUB_TOKEN=…`), or use the chat in the app.
 
@@ -39,4 +42,4 @@ github:
 - The key is protected for your user: on **Windows** by Windows itself, on **Linux** by the system's key store (Secret Service / keyring). A copied `data` folder doesn't reveal the values. On another computer or user they can't be read: remove them and enter them again (see [[Backup]]).
 - The Explorer, the Editor and the workspace MCP server can't open `.secrets.json`.
 
-See also: [[MCP|Feature-MCP]], [[Claude]].
+See also: [[MCP|Feature-MCP]], [[LLM]].

@@ -36,8 +36,8 @@ Every starter feature has its own page with all its settings, examples and what 
 | Gallery | grid | [[Feature-Gallery]] |
 | Files | files | [[Feature-Files]] |
 | Scripts | code | [[Feature-Scripts]] |
-| Skills | pages (for Claude) | [[Feature-Skills]] |
-| MCP | cards (for Claude) | [[Feature-MCP]] |
+| Skills | pages (for the LLM) | [[Feature-Skills]] |
+| MCP | cards (for the LLM) | [[Feature-MCP]] |
 | Chat | chat | [[Feature-Chat]] |
 | Tasks | kanban | [[Feature-Tasks]] |
 | Calendar | calendar | [[Feature-Calendar]] |
@@ -55,7 +55,7 @@ Every starter feature has its own page with all its settings, examples and what 
 
 1. **In the app:** **Features → + New feature**. Pick what it stores, the layout and the fields.
 2. **By hand:** copy a file in `data/features/` and change it.
-3. **With Claude:** "add a feature *Contacts* with name, phone and company as a table".
+3. **With the chat's LLM:** "add a feature *Contacts* with name, phone and company as a table".
 
 ## Make your own feature, step by step
 
@@ -121,7 +121,7 @@ tasks:
 | `icon` | book, lightbulb, image, folder, puzzle, plug, chat, kanban, calendar, users, map, diagram, contact, server, table, list, cards, file, terminal, issue, github, audio, key, layers | by layout |
 | `stores` | `markdown`, `images`, `files`, `records`, `diagram`, `chat`, `github`, `glpi`, `comfyui`, `vcs` | `markdown` |
 | `repo` | github: `owner/name` of the repository | none |
-| `engine` | github: `github` or `forgejo` · chat: `claude` or `lmstudio` | `github` / `claude` |
+| `engine` | github: `github` or `forgejo` · chat: `claude`, `llm` or `lmstudio` | `github` / `claude` |
 | `url` | address of the other program: comfyui, forgejo, lmstudio, glpi | see the feature's page |
 | `version` | built-in features only: the app raises it when it ships a changed definition — see [[Built-in features|Built-in-features]] | none |
 | `layout` | markdown → `pages`, `cards`, `list`, `journal`, `book`, `notes`, `board`, `table`, `blog` · records → `table`, `list`, `cards`, `kanban`, `calendar`, `orgchart`, `map` · images → `grid` · files → `files`, `code` · diagram → `diagram` · chat → `chat` · github → `issues` · glpi → `tickets` · comfyui → `comfyui` · vcs → `vcs` | first one |
@@ -135,7 +135,7 @@ tasks:
 | `date_field`, `end_field` | calendar | first date field, `end` |
 | `parent_field` | org chart | `reports_to` |
 | `albums` | images: sub folders as albums | `true` |
-| `for_claude` | `skills` or `mcp` | none |
+| `for_llm` | `skills` or `mcp` (the old name `for_claude` still works) | none |
 | `permissions` | chat: `ask`, `auto`, `read-only` | `ask` |
 | `allowed_tools`, `context`, `instructions`, `model` | chat details | none |
 

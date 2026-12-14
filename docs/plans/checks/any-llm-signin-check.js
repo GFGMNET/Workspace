@@ -1,4 +1,4 @@
-// Check for docs/plans/ANY-LLM.md, function 5 — against the real Higgsfield MCP (https://mcp.higgsfield.ai/mcp): does it
+// Check for docs/plans/done/ANY-LLM.md, function 5 — against the real Higgsfield MCP (https://mcp.higgsfield.ai/mcp): does it
 // hand its login page to an app the way the MCP standard describes it (OAuth: discovery, registering the app, the login
 // page with PKCE)? The very last step, logging in with a Higgsfield account, needs a person and is not part of this check.
 // Usage: node docs/plans/checks/any-llm-signin-check.js

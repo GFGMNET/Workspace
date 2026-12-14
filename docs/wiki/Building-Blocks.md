@@ -26,7 +26,7 @@ A feature is a combination of **what it stores** and **how it looks**. Everythin
 | **tickets** | glpi | nothing (read from GLPI) | Tickets of the project in GLPI 11 — [[Ticket|Feature-Ticket]] |
 | **comfyui** | comfyui | `comfyui/workflows/`, results in the Gallery | Run ComfyUI workflows, keep the results — [[ComfyUI|Feature-ComfyUI]] |
 | **vcs** | vcs | `.version-control/` (Git copy) | Files and history of a Git or SVN repository, read only — [[Version Control|Feature-Version-Control]] |
-| **chat** | chat | `chats/<date>-<title>.json` | Chat with Claude CLI or LM Studio in the project folder (see [[Claude]], [[Chat|Feature-Chat]]) |
+| **chat** | chat | `chats/<date>-<title>.json` | Chat with any LLM in the project folder — Claude CLI, or any other LLM by its address (see [[LLM]], [[Chat|Feature-Chat]]) |
 
 | | |
 |---|---|

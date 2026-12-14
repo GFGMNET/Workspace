@@ -19,7 +19,7 @@ Each feature keeps its content in a folder inside the project (`data/projects/<p
 
 **From Obsidian or another Markdown notes app:** copy the notes (the `.md` files and their pictures) into the project's `wiki/` folder. `[[Links]]` between pages keep working when the titles match.
 
-**Records from a spreadsheet (CSV):** each row becomes one YAML file. Easiest: in the project's **Chat** ask Claude *"turn contacts.csv into contact records"*. Or write them yourself:
+**Records from a spreadsheet (CSV):** each row becomes one YAML file. Easiest: in the project's **Chat** ask the LLM *"turn contacts.csv into contact records"*. Or write them yourself:
 
 ```yaml
 # data/projects/office/contacts/anna-berg.yaml

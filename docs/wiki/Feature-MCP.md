@@ -1,6 +1,6 @@
 # MCP
 
-Connections to MCP servers for Claude. Each connection is a record; the app writes them to `.mcp.json` in the project folder, which Claude CLI loads (Chat tab or `claude` in a terminal).
+Connections to MCP servers ([Model Context Protocol](https://modelcontextprotocol.io), an open standard). Each connection is a record; the app writes them to `.mcp.json` in the project folder. Every LLM of the **Chat** tab uses them: Claude CLI loads `.mcp.json` itself (also with `claude` in a terminal); for any other LLM the app starts the servers (`stdio`) or reaches them (`http`, `sse`) and gives their tools to the LLM, with the pictures they send; a server that needs a login gets the app's own login.
 
 A connection is either **filled in by hand** (the command or the address of any MCP server), or it only has a **name** and
 takes the rest **from the MCP folder** `data/mcp/` — that is how Blender, Unity and the other MCPs that come with the app
@@ -8,7 +8,7 @@ are used. See [[About MCP|MCP]] and [[Add your own MCP|MCP-Add-your-own]].
 
 ## What you need
 
-- [Claude CLI](https://docs.claude.com/en/docs/claude-code) installed and signed in — the connections are used by Claude.
+- The [[Chat|Feature-Chat]] feature with any LLM — Claude CLI signed in, or any other LLM by its address (see [[LLM]]).
 - What each MCP server itself needs (for example Node.js or `uv`, see its own page).
 
 ![MCP](https://raw.githubusercontent.com/GFGMNET/Workspace/main/docs/screenshots/mcp.png)
@@ -40,13 +40,14 @@ Or click **+ Feature** in the project's tab row.
 This is the starter definition. Change it under **Features** in the app, or in the file, and every project that uses it follows.
 
 ```yaml
-# MCP connections for Claude CLI. Each connection is a record; the app writes
-# them to .mcp.json in the project folder, which Claude CLI loads on start.
+# MCP connections (the open Model Context Protocol). Each connection is a record; the app writes
+# them to .mcp.json in the project folder. Every LLM of the Chat uses them: Claude CLI reads
+# .mcp.json itself, any other LLM gets the connections from the app.
 name: MCP
 icon: plug
 stores: records
 layout: cards
-for_claude: mcp
+for_llm: mcp
 new_item: Connection
 ```
 
@@ -62,7 +63,7 @@ Every setting can also be set **for one project only**, under the feature key in
 | `search` | Show the search box | true |
 | `new_item` | Label of the **+ New** button | Connection |
 | `aliases` | Other keys in project.yaml that mean this feature | none |
-| `for_claude` | `mcp`: write the records to `.mcp.json` | `mcp` |
+| `for_llm` | `mcp`: write the records to `.mcp.json` (the old name `for_claude` still works) | `mcp` |
 
 ## Connection fields
 
@@ -80,7 +81,7 @@ A connection without command/url takes its information from the file with its na
 and is shown as **from the MCP folder**. If there is no such file, it is shown as **not set up yet** and left out of `.mcp.json`.
 What a connection says itself always counts: the file is only used when the connection has no command and no url.
 
-What Claude makes with an MCP from the folder is saved in the project folder named after it (`blender/`, …) — or, since
+What the LLM makes with an MCP from the folder is saved in the project folder named after it (`blender/`, …) — or, since
 1.0.3, in the folder you name with `folder:` under its entry in `project.yaml` (see *Folders* on the page [[Projects]]).
 
 ## Download default

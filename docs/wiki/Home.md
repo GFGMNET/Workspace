@@ -1,6 +1,6 @@
 # Workspace
 
-One workspace for very different projects. A project's `project.yaml` says **which features** it has, and `features/*.yaml` says **what they mean**. There is no database: everything is plain files. It works with **Claude CLI** and has its own **editor** for every file of a project.
+One workspace for very different projects. A project's `project.yaml` says **which features** it has, and `features/*.yaml` says **what they mean**. There is no database: everything is plain files. It works with **any LLM** — Claude CLI, or any other LLM by its address — and has its own **editor** for every file of a project.
 
 ![Workspace home](https://raw.githubusercontent.com/GFGMNET/Workspace/main/docs/screenshots/home.png)
 
@@ -24,7 +24,7 @@ What a project can have. Every feature page starts with **what you need** for it
 
 ## MCP
 
-How Claude uses other programs. Every MCP page starts with **what you need** for it.
+How the LLM of the chat uses other programs. Every MCP page starts with **what you need** for it.
 
 - [[About MCP|MCP]] · [[MCP connections|Feature-MCP]] · [[Add your own MCP|MCP-Add-your-own]]
 - The MCPs that come with the app: [[Blender|MCP-Blender]] · [[Unity|MCP-Unity]] · [[Unreal Engine|MCP-Unreal]] · [[Godot|MCP-Godot]] · [[OpenSCAD|MCP-OpenSCAD]] · [[FreeCAD|MCP-FreeCAD]] · [[Higgsfield|MCP-Higgsfield]]
@@ -34,7 +34,7 @@ How Claude uses other programs. Every MCP page starts with **what you need** for
 - [[Projects]]: how `project.yaml` works, templates
 - [[Dashboard]]: your own blocks on each project's Overview
 - [[Building Blocks|Building-Blocks]]: pages, tables, Kanban, calendar, org chart, map, diagrams, scripts, chat …
-- [[Claude]]: chat, skills, workspace MCP server
+- [[LLM]]: chat with any LLM, skills, workspace MCP server
 - [[Editor and Explorer|Editor]] · [[Desktop App|Desktop-App]]: its own window, tray, reminders, start with Windows
 - [[Secrets]]: API keys and passwords, kept encrypted
 - [[Security]] · [[Signing certificate|Signing-certificate]]: what protects you, how to trust the program

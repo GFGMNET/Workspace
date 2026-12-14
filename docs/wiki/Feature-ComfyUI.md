@@ -1,6 +1,6 @@
 # ComfyUI
 
-Runs the project's [ComfyUI](https://www.comfy.org/) workflows from a tab and keeps the results (pictures, video, audio) in the project. Claude is not used.
+Runs the project's [ComfyUI](https://www.comfy.org/) workflows from a tab and keeps the results (pictures, video, audio) in the project. No LLM is used.
 
 ## What you need
 

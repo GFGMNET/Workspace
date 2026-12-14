@@ -1,6 +1,6 @@
 # Plan: Any LLM
 
-**Ready 2 Deploy** (11 Dec 2026). Issue #137.
+**Released in 1.0.4.1** (14 Dec 2026, fast track). Issue #137.
 
 ## 1) Name
 
@@ -8,18 +8,18 @@ Any LLM
 
 ## 2) Planned release version
 
-Not decided.
+1.0.4.1 (fast track).
 
 ## 3) Feasible? Checked per function, with the result
 
 | # | Function | Result |
 |---|---|---|
 | 1 | Every LLM is connected with URL and model, plus a token if it needs one | OK: in the app |
-| 2 | Every LLM gets the same tools and permissions | OK: LM Studio check, 1.0.1 (`checks/lmstudio-check.js`) |
+| 2 | Every LLM gets the same tools and permissions | OK: LM Studio check, 1.0.1 (`../checks/lmstudio-check.js`) |
 | 3 | Skills work with every LLM | OK: documentation (open standard, <https://agentskills.io>) |
 | 4 | MCPs work with every LLM | OK: documentation (open standard, <https://modelcontextprotocol.io/specification>) |
-| 5 | Higgsfield works with every LLM: the app does the login itself and keeps it as a secret | OK: real Higgsfield, Windows + Linux (`checks/any-llm-signin-check.js`). Not tried: logging in with an account |
-| 6 | Pictures from Blender and OpenSCAD reach every LLM that can see pictures | OK: real OpenSCAD MCP and a real model, Linux (`checks/any-llm-pictures-check.js`). Not tried: Blender |
+| 5 | Higgsfield works with every LLM: the app does the login itself and keeps it as a secret | OK: real Higgsfield, Windows + Linux (`../checks/any-llm-signin-check.js`). Not tried: logging in with an account |
+| 6 | Pictures from Blender and OpenSCAD reach every LLM that can see pictures | OK: real OpenSCAD MCP and a real model, Linux (`../checks/any-llm-pictures-check.js`). Not tried: Blender |
 
 ## 4) Description
 

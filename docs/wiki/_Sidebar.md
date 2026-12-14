@@ -57,7 +57,7 @@
 - [[Dashboard]]
 - [[Building Blocks|Building-Blocks]]
 - [[Help inside the app|Help]]
-- [[Claude]]
+- [[LLM]]
 - [[Editor and Explorer|Editor]]
 - [[Desktop App|Desktop-App]]
 - [[Secrets]]

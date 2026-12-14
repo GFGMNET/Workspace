@@ -1,10 +1,10 @@
 # Skills
 
-Agent skills for Claude: each skill is a `SKILL.md` file that tells Claude how to do a task. Claude CLI loads them automatically when it runs in the project folder (the **Chat** tab, or `claude` in a terminal).
+Agent skills ([Agent Skills](https://agentskills.io), an open standard): each skill is a `SKILL.md` file that tells the LLM how to do a task. Every LLM of the **Chat** tab uses them: Claude CLI loads them itself (also with `claude` in a terminal), any other LLM gets the list of skills from the app and reads a skill when a task fits it.
 
 ## What you need
 
-- [Claude CLI](https://docs.claude.com/en/docs/claude-code) installed and signed in — skills are used by Claude.
+- The [[Chat|Feature-Chat]] feature with any LLM — Claude CLI signed in, or any other LLM by its address (see [[LLM]]).
 
 | | |
 |---|---|
@@ -34,8 +34,9 @@ skills:
 
 Or click **New skill** in the Skills tab and enter the name of the skill (`release`).
 
-- The app copies the skill into the project (`.claude/skills/release/`), the whole skill with its other files. Claude CLI
-  only finds a skill there.
+- The app copies the skill into the project (`skills/release/`), the whole skill with its other files. For Claude CLI,
+  which only finds a skill in `.claude/skills/`, the app keeps a copy there too (marked with a `.workspace-copy` file;
+  change the skill in the Skills tab, not in that copy). Projects made before 1.0.4.1 keep their skills in `.claude/skills/`.
 - **Only the skills a project names** are copied, not everything in the folder.
 - When the skill changes in the folder later, the project gets the change the next time you open the Skills tab or start
   a chat.
@@ -62,13 +63,13 @@ short message says so and nothing is changed.
 This is the starter definition. Change it under **Features** in the app, or in the file, and every project that uses it follows.
 
 ```yaml
-# Agent skills for Claude. Each skill is .claude/skills/<name>/SKILL.md
-# Claude CLI loads them automatically when it runs in the project folder.
+# Agent skills (the open Agent Skills standard). Each skill is skills/<name>/SKILL.md
+# Every LLM of the Chat uses them: Claude CLI loads them itself, any other LLM gets them from the app.
 name: Skills
 icon: puzzle
 stores: markdown
 layout: pages
-for_claude: skills
+for_llm: skills
 new_item: Skill
 aliases: [skils, skill]
 ```
@@ -85,8 +86,8 @@ Every setting can also be set **for one project only**, under the feature key in
 | `search` | Show the search box | true |
 | `new_item` | Label of the **+ New** button | Skill |
 | `aliases` | Other keys in project.yaml that mean this feature | none |
-| `for_claude` | `skills`: store pages as `.claude/skills/<name>/SKILL.md` | `skills` |
-| `folder` | | `.claude/skills` |
+| `for_llm` | `skills`: store pages as `<folder>/<name>/SKILL.md` (the old name `for_claude` still works) | `skills` |
+| `folder` | | `skills` (with the old name `for_claude`: `.claude/skills`) |
 
 ## Writing a skill
 
@@ -101,7 +102,7 @@ description: Use this when asked to publish a new version.
 1. ...
 ```
 
-The **description** decides when Claude uses the skill — write it as "Use this when …".
+The **description** decides when the LLM uses the skill — write it as "Use this when …".
 
 ## On disk
 
@@ -109,7 +110,8 @@ The **description** decides when Claude uses the skill — write it as "Use this
 skills/                                 the Skills folder (for all projects)
   release/
     SKILL.md
-projects/<project>/.claude/skills/      the skills of one project
+projects/<project>/skills/              the skills of one project
+projects/<project>/.claude/skills/      the copy for Claude CLI
   release/
     SKILL.md
     .from-skills-folder.json            only next to a copy from the Skills folder: what the app copied

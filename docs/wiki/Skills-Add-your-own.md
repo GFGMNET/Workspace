@@ -7,7 +7,7 @@ it by itself: no update of the app, no restart.
 
 - A text editor, or a skill you got from somewhere as a folder with a `SKILL.md`. There is no screen in the app for the
   Skills folder.
-- [Claude CLI](https://docs.claude.com/en/docs/claude-code) installed and signed in — skills are used by Claude.
+- The [[Chat|Feature-Chat]] feature with any LLM — Claude CLI signed in, or any other LLM by its address (see [[LLM]]).
 
 ## The folder
 
@@ -35,7 +35,7 @@ description: Use this when asked to publish a new version.
 2. Write the release notes.
 ```
 
-The **description** decides when Claude uses the skill — write it as "Use this when …".
+The **description** decides when the LLM uses the skill — write it as "Use this when …".
 
 A folder without a `SKILL.md` is not a skill and is left out. So is a folder whose name starts with `.` or `_`.
 
@@ -49,8 +49,9 @@ skills:
   - release
 ```
 
-The app copies the skill into the project (`.claude/skills/release/`), because Claude CLI only finds a skill inside the
-project folder. Only the skills a project names are copied.
+The app copies the skill into the project (`skills/release/`; projects made before 1.0.4.1: `.claude/skills/release/`),
+because the LLM only finds a skill inside the project folder. For Claude CLI the app also keeps a copy in `.claude/skills/`.
+Only the skills a project names are copied.
 
 ## When you change a skill
 
@@ -72,12 +73,12 @@ later.
 
 ## Good to know
 
-- A skill tells Claude what to do, and it can bring scripts with it. **Only add skills you trust.** The chat still asks
-  before Claude runs something, as set with `permissions:` in the project.
+- A skill tells the LLM what to do, and it can bring scripts with it. **Only add skills you trust.** The chat still asks
+  before the LLM runs something, as set with `permissions:` in the project.
 - No skills come with the app for now. When there are default skills, **Download default** in the Skills tab gets them
   into `data/skills/` (see [[Skills|Feature-Skills]]).
 - A `.git` folder inside a skill (when you got the skill with Git) is not copied into the projects.
 - Next to a copied skill the app keeps a small hidden file, `.from-skills-folder.json`. It says what the app copied, so
   the app can tell whether the skill was changed in the project. Leave it there.
 
-See also: [[Skills|Feature-Skills]] · [[Claude]] · [[Chat|Feature-Chat]]
+See also: [[Skills|Feature-Skills]] · [[LLM]] · [[Chat|Feature-Chat]]

@@ -31,7 +31,7 @@ Not supported:
 - ARM computers (e.g. Raspberry Pi, Windows on ARM)
 - Older Linux, e.g. Ubuntu 22.04, Linux Mint 21, Debian 12 — Workspace does not start there, also not `workspace-server`
 
-Optional: internet and the Claude CLI for the chat.
+Optional, for the chat: an LLM — Claude CLI, or any other LLM by its address (see the Chat questions below).
 
 ### Do I need a database or a server?
 No. The program runs a small local app on your PC (`localhost`), and everything is files in `data/`.
@@ -46,7 +46,7 @@ network drive, work one after the other or in different projects — two people 
 overwrite each other.
 
 ### Does it need internet?
-No, except for the Claude chat, MCP servers that are online, the Issues tab with github.com, and the weekly update check (which simply fails quietly when offline). The help (**Help & wiki** in the side bar) works offline. LM Studio, ComfyUI, Forgejo, GLPI and Version Control only need your own network, if they run on another PC.
+No, except for a chat with an LLM on the internet (Claude, or a service like OpenRouter), MCP servers that are online, the Issues tab with github.com, and the weekly update check (which simply fails quietly when offline). The help (**Help & wiki** in the side bar) works offline. LM Studio, ComfyUI, Forgejo, GLPI and Version Control only need your own network, if they run on another PC.
 
 ### How do I get new versions?
 The app tells you: once a week it checks GitHub and shows *Version X is available* with an **Update now** button. See [[Data and Updates|Data-and-Updates]].
@@ -88,47 +88,48 @@ Yes. Start it with a port number: `Workspace.exe 4322` (Windows) or `./workspace
 ## Chat
 
 ### What do I need for the chat?
-One of the two:
+One LLM, any you like:
 - **Claude** (default): [Claude CLI](https://docs.claude.com/en/docs/claude-code), installed and signed in once (type `claude` in a terminal), and an internet connection. The chat shows the Claude CLI version, or *Claude CLI not found*.
-- **LM Studio** (a model on your own PC or in your network): only [LM Studio](https://lmstudio.ai) with a loaded model — no Claude CLI, no internet. See the questions about LM Studio below.
+- **Any other LLM** (`engine: llm`): its address, the model's name and — if it needs one — a token. A model on your own PC (LM Studio, Ollama, …) needs no internet. See *Can I use another LLM instead of Claude?* below.
 
 ### The chat says "Claude CLI not found"
 Install Claude CLI and run `claude` once in a terminal to sign in. If it's installed somewhere unusual, set `CLAUDE_COMMAND` to its full path.
 
-### Can Claude change my files?
+### Can the LLM change my files?
 That is set per project, with `permissions:` under `chat:` in `project.yaml`:
-- `ask` (default): Claude asks first — **Allow** · **Always allow in this chat** · **Don't allow**
-- `auto`: Claude may change files directly
-- `read-only`: Claude only reads
+- `ask` (default): the LLM asks first — **Allow** · **Always allow in this chat** · **Don't allow**
+- `auto`: the LLM may change files directly
+- `read-only`: the LLM only reads
 
 Tip: `auto` for a scratch project, `read-only` for client data. More: [[Chat|Feature-Chat]].
 
 ### Where are my chats saved, and can I continue them?
-In the project, in the folder `chats/` — one file per conversation. Open an old chat and write on: Claude continues where it stopped.
+In the project, in the folder `chats/` — one file per conversation. Open an old chat and write on: the LLM continues where it stopped.
 
-### Can I leave the chat while Claude is answering? How do I stop it?
-Yes. Go to another page: Claude keeps working. Come back to the chat to see the answer so far and any question it is waiting for. **Stop** stops Claude.
+### Can I leave the chat while the LLM is answering? How do I stop it?
+Yes. Go to another page: the LLM keeps working. Come back to the chat to see the answer so far and any question it is waiting for. **Stop** stops it.
 
-### Can I choose the Claude model?
-Yes, with `model:` under `chat:`, e.g. `model: sonnet`. Without it, the Claude CLI default is used.
+### Can I choose the model?
+Yes, with `model:` under `chat:`. With Claude e.g. `model: sonnet` (without it, the Claude CLI default is used); with any other LLM the model's name as the LLM lists it (required).
 
-### Can Claude manage the whole workspace (create projects and so on)?
-Yes. Register the workspace once in a terminal:
+### Can an LLM manage the whole workspace (create projects and so on)?
+Yes. The program is an MCP server; any tool that uses MCP servers can register it. With Claude CLI, once in a terminal:
 `claude mcp add project-workspace --scope user -- "C:\Workspace\Workspace.exe" mcp`
-(Linux: `-- /path/to/workspace-server mcp`). Then you can ask Claude e.g. *"create a project Office Move with a wiki, tasks and contacts"*. More: [[Claude]].
+(Linux: `-- /path/to/workspace-server mcp`). Then you can ask e.g. *"create a project Office Move with a wiki, tasks and contacts"*. More: [[LLM]].
 
-### Can I use a local model with LM Studio instead of Claude?
-Yes. In the project's `project.yaml`:
+### Can I use another LLM instead of Claude?
+Yes, any LLM — a model on your PC (LM Studio, Ollama, …) or a service on the internet. In the project's `project.yaml`:
 
 ```yaml
 chat:
-  engine: lmstudio                # claude (default) or lmstudio
-  url: http://127.0.0.1:1234      # where LM Studio runs
-  model: qwen/qwen3-coder-30b     # the model in LM Studio
-  permissions: ask                # as with Claude
+  engine: llm                     # claude (default), llm or lmstudio
+  url: http://127.0.0.1:11434/v1  # the LLM's address
+  model: qwen3:8b                 # the model, as the LLM names it
+  token: ${secret:llm_token}      # only if the LLM needs one
+  permissions: ask                # the same for every LLM
 ```
 
-The model can read, create, change and delete files and run commands in the project, with the same `permissions:` as Claude. Skills and MCP connections work only with Claude for now.
+Enter the token under **Settings → Secrets** with the name `llm_token`. The LLM can read, create, change and delete files and run commands in the project, with the same `permissions:` as Claude, and it gets the project's skills and MCP connections. `engine: lmstudio` still works: the same, with LM Studio's address as the default.
 
 ### Which LM Studio model should I use?
 One with **tool support** (the hammer symbol in LM Studio), e.g. a Qwen Coder model. Small models sometimes don't use the tools and just answer with text. On a weak PC, answers can be slow.
@@ -205,10 +206,10 @@ Yes, read only: the [[Version Control|Feature-Version-Control]] tab shows its fi
 
 ## Other programs
 
-### Can Claude work with Blender, Unity, Unreal, Godot, OpenSCAD or FreeCAD?
+### Can the LLM work with Blender, Unity, Unreal, Godot, OpenSCAD or FreeCAD?
 Yes. In the project's **MCP** tab add a connection with the program's name (`blender`, `unity`, `unreal`, `godot`, `openscad`, `freecad`). Each program needs a small add-on first — see [[MCP]] and the page of each program.
 
-### Can Claude make images and videos with Higgsfield?
+### Can the LLM make images and videos with Higgsfield?
 Yes, with the connection `higgsfield` in the project's MCP tab. You need a Higgsfield account with a paid subscription and sign in once — see [[Higgsfield|MCP-Higgsfield]].
 
 ### Can I add another program or service myself?

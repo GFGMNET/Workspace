@@ -6,7 +6,7 @@ A new MCP is one YAML file in the folder `data/mcp/`. The app finds it by itself
 
 - The MCP server you want to use, and what it needs itself (for example Node.js or `uv` — see its own page).
 - A text editor. There is no screen in the app for these files.
-- [Claude CLI](https://docs.claude.com/en/docs/claude-code) installed and signed in.
+- The [[Chat|Feature-Chat]] feature with any LLM — Claude CLI signed in, or any other LLM by its address (see [[LLM]]).
 
 ## The file
 
@@ -57,7 +57,7 @@ example: Make me a report with My service
 | `transport` | `stdio`: the app starts a program on this PC. `http` (or `sse`): the server is already running. |
 | `command`, `args`, `env` | For `stdio`: the program, what is passed to it, and its settings. `command` is **required**. |
 | `url`, `headers` | For `http` / `sse`: the address (**required**) and what is sent with every request. |
-| `keep` | What Claude keeps in the project folder named after the MCP. The app tells Claude so in every chat. |
+| `keep` | What the LLM keeps in the project folder named after the MCP. The app tells the LLM so in every chat. |
 | `example` | An example sentence for the chat. It is shown on the card in the MCP tab. |
 | `version` | Only for the files that come with the app: see *The files that come with the app*. |
 
@@ -73,7 +73,7 @@ mcp:
   - my-service
 ```
 
-Only the MCPs a project names are used there. What Claude makes is saved in the project folder `my-service/`.
+Only the MCPs a project names are used there. What the LLM makes is saved in the project folder `my-service/`.
 
 A card that has its own command or address counts as it is: the file is only used when the card says nothing itself.
 

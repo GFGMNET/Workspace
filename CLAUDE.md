@@ -49,7 +49,7 @@ ANY-LLM) and a built-in editor.
 
 ## Decisions already made (don't ask again)
 
-- **1.0.0 and 1.0.1 released 2026-11-26, 1.0.2 on 2026-12-07, 1.0.3 and 1.0.4 on 2026-12-08** (both by fast track, at his word — 1.0.3 on day 2 of its test days, 1.0.4 closed and released the day it was built; where things stand: `docs/HANDOVER.md`). 0.x (Node/Electron) is deprecated: no more 0.x releases; the 1.0 code freeze is over. 1.0 = Rust + Tauri (go after the prototype, 2026-11-16).
+- **1.0.0 and 1.0.1 released 2026-11-26, 1.0.2 on 2026-12-07, 1.0.3 and 1.0.4 on 2026-12-08, 1.0.4.1 (Any LLM) on 2026-12-14** (1.0.3, 1.0.4 and 1.0.4.1 by fast track, at his word — 1.0.3 on day 2 of its test days, 1.0.4 closed and released the day it was built; where things stand: `docs/HANDOVER.md`). 0.x (Node/Electron) is deprecated: no more 0.x releases; the 1.0 code freeze is over. 1.0 = Rust + Tauri (go after the prototype, 2026-11-16).
 - 1.0 drops the Node.js package (start.bat/start.sh); screens stay as files on disk; no macOS and no arm64 version (dropped 2026-11-18, #56, #64); Windows 11 only — Windows 10 not supported (#73).
 - Signing: GitHub account is protected (done). Windows software is only released **signed**. SignPath Foundation declined (2026-11-19).
   **Decided 2026-11-19: own (self-made) certificate, stored in the repository (no password) — plan

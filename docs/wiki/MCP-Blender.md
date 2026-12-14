@@ -1,13 +1,13 @@
 # MCP: Blender
 
-Claude builds things in Blender for you, from the project's chat. Example: *"Build me a Medieval Tavern in Blender, use Low Poly"*.
+The LLM of the chat builds things in Blender for you, from the project's chat. Example: *"Build me a Medieval Tavern in Blender, use Low Poly"*.
 
 ## What you need
 
 - **Blender** (3.0 or newer), open on this PC.
 - **Blender MCP** (free): the add-on `addon.py` from https://github.com/ahujasid/blender-mcp, and its MCP server, which the app starts with `uvx blender-mcp`.
 - **uv** (it runs the MCP server): https://docs.astral.sh/uv/ — after installing, `uvx --version` works in a terminal.
-- The [[Chat|Feature-Chat]] feature in the project, and Claude CLI signed in.
+- The [[Chat|Feature-Chat]] feature in the project, with any LLM that can use tools — Claude CLI signed in, or any other LLM by its address (see [[LLM]]).
 
 ## Connect Blender
 
@@ -28,22 +28,25 @@ The project needs the [[MCP|Feature-MCP]] feature: **+ Feature → MCP** in the 
      - blender
    ```
 
-2. Open the **Chat** tab and write what you want. The app gives Claude the Blender MCP and tells it to keep
+2. Open the **Chat** tab and write what you want. The app gives the LLM the Blender MCP and tells it to keep
    the `.blend` files and exports in the folder **`blender/`** of your project.
 
-Claude asks before it uses the Blender tools (unless the chat's `permissions:` say otherwise).
+The chat asks before the LLM uses the Blender tools (unless the chat's `permissions:` say otherwise).
 
 ## Example for the chat
 
 > Build me a Medieval Tavern in Blender, use Low Poly
 
-Claude works in Blender; the files land in `blender/` of your project. The app itself shows no extra screen for it.
+The LLM works in Blender; the files land in `blender/` of your project. The app itself shows no extra screen for it.
+
+The LLM can also take screenshots of the scene to check its work. With an LLM other than Claude, that needs a model that
+can take pictures (e.g. Gemma 3 or Qwen-VL in LM Studio); another model still builds, but without looking.
 
 ## If it doesn't work
 
 - Blender (or its MCP part) is not open/connected → the Blender tools answer with an error in the chat. Connect it and ask again.
 - `uvx` / the program is not found → install it (see *What you need*) and start Workspace again.
-- Blender MCP lets Claude run Python code inside Blender — it can do anything Blender can do on your PC. Allow its tools only in chats you trust.
+- Blender MCP lets the LLM run Python code inside Blender — it can do anything Blender can do on your PC. Allow its tools only in chats you trust.
 
 ## Coming from 1.0.1?
 

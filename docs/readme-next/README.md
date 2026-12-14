@@ -25,11 +25,7 @@ Download the zip for your system from the [latest release](https://github.com/GF
 
 ## Upcoming changes
 
-| What | Version | Wiki |
-|---|---|---|
-| **Any LLM** — the chat works with any LLM by its address, model and token; every LLM gets the tools, skills and MCPs | 1.0.4.1 | [Chat](https://github.com/GFGMNET/Workspace/wiki/Feature-Chat) |
-
-Ideas you can vote for: [Vote for features](https://github.com/GFGMNET/Workspace/wiki/Vote-for-features). What came with each version: [releases](https://github.com/GFGMNET/Workspace/releases).
+Nothing is planned yet. Ideas you can vote for: [Vote for features](https://github.com/GFGMNET/Workspace/wiki/Vote-for-features). What came with each version: [releases](https://github.com/GFGMNET/Workspace/releases).
 
 ## How it works
 
