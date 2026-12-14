@@ -4,7 +4,7 @@
 
 Read these before you do anything, in this order:
 
-1. **[`CLAUDE.md`](CLAUDE.md)** — the rules and every decision of the maintainer. It applies to any model, not only Claude. It was brought up to date on 9 Dec 2026 and is kept current.
+1. **[`CLAUDE.md`](CLAUDE.md)** — the rules and every decision of the maintainer. It applies to any model, not only Claude. It was brought up to date on 14 Dec 2026 and is kept current.
 2. **[`docs/HANDOVER.md`](docs/HANDOVER.md)** — where things stand and what comes next. Its first part, "Start here", is the state of 9 Dec 2026, the day the maintainer left Claude: what is waiting and for whom.
    First open points: **[`docs/NOT-REQUESTED-2026-11-26.md`](docs/NOT-REQUESTED-2026-11-26.md)** — things done without being asked; ask the maintainer about each one.
    And **[`docs/FORGOTTEN-2026-11-26.md`](docs/FORGOTTEN-2026-11-26.md)** — what was forgotten or couldn't be finished (GitHub release texts, screenshots, help in the app).

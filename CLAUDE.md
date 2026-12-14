@@ -114,7 +114,7 @@ ANY-LLM) and a built-in editor.
 - **Vote for features (decided 2026-11-25):** unplanned ideas are GitHub issues with the label `vote`, created only by the maintainer
   (or by Claude when he asks); users vote 👍/👎 on the first post (comments stay possible — locking would switch votes off too).
   List: wiki page `Vote-for-features` (in docs/wiki and docs/wiki-next) + README link; sorted by 👍. Votes never move a release.
-  First idea: #118 Skills from the internet (closed by him as not planned, 2026-12-07); open now: #122. The counts are written into the wiki page once a day by the "Publish wiki" workflow
+  First idea: #118 Skills from the internet (closed by him as not planned, 2026-12-07); #122 was closed as done on 2026-12-08 (Working together); open now: none. The counts are written into the wiki page once a day by the "Publish wiki" workflow
   (`tools/vote-counts.js`, only on the built wiki page — never on main). Only ideas created by GFGMNET are listed (filter, 2026-11-25).
   Workflow for ideas from others (ask → new vote issue by him → close theirs with a link) — remind him of it.
 - Feature requests from users (idea channel): **not cancelled — paused for review** (2026-11-23). Before going on, the whole workflow

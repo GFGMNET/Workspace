@@ -154,7 +154,7 @@ aliases: [todo]          # other keys in project.yaml that mean this feature
 | `stores` | `markdown`, `images`, `files`, `records`, `diagram`, `chat`, `github`, `glpi`, `comfyui`, `vcs` | `markdown` |
 | `version` | built-in features only: raised when the app ships a changed definition (§4b) | none |
 | `repo` | github: `owner/name` (any case of the key; a whole github.com address is accepted too, #84). The starter feature is `issue` (aliases `github_issue`, `github`, #83) | none |
-| `engine` | issues: `github` (default) or `forgejo` (+ `url`, `token`); chat: `claude` (default) or `lmstudio` (+ `url`, `model`) | see left |
+| `engine` | issues: `github` (default) or `forgejo` (+ `url`, `token`); chat: `claude` (default), `llm` (any LLM: + `url`, `model`, `token`) or `lmstudio` (+ `url`, `model`) | see left |
 | `layout` | see building blocks | first layout of the store |
 | `folder` | where content goes inside a project | the key (skills: `.claude/skills`, chat: `chats`) |
 | `search` | `true` / `false` | true for markdown, records, diagram |
@@ -166,13 +166,14 @@ aliases: [todo]          # other keys in project.yaml that mean this feature
 | `date_field`, `end_field` | calendar | first date field, `end` if present |
 | `parent_field` | orgchart | `reports_to` |
 | `albums` | images: sub folders as albums | true |
-| `for_claude` | `skills` (writes `.claude/skills/<name>/SKILL.md`) or `mcp` (writes `.mcp.json`) | none |
+| `for_llm` | `skills` (writes `<folder>/<name>/SKILL.md`, default folder `skills`) or `mcp` (writes `.mcp.json`); the old name `for_claude` still works (default folder `.claude/skills`) | none |
 | `permissions` | chat: `ask`, `auto`, `read-only` | `ask` |
 | `allowed_tools` | chat: tools always allowed, e.g. `[Read, Grep]` | none |
-| `context` | chat: feature keys Claude should look at first | none |
+| `context` | chat: feature keys the LLM should look at first | none |
 | `instructions` | chat: extra instructions sent with the first message | none |
-| `model` | chat: Claude model alias, or the LM Studio model | CLI default |
-| `url` | comfyui: ComfyUI's address · issues (forgejo) · chat (lmstudio, default `http://127.0.0.1:1234`) · glpi | none |
+| `model` | chat: with `claude` the Claude model alias; with `llm` and `lmstudio` the model's name (required) | CLI default |
+| `url` | comfyui: ComfyUI's address · issues (forgejo) · chat (`llm`; `lmstudio` default `http://127.0.0.1:1234`) · glpi | none |
+| `token` | issues (forgejo) · chat (`llm`): `${secret:name}`, sent as a Bearer token | none |
 | `type`, `protocol`, `server`, `port`, `path`, `user`, `password`, `key` | vcs (§5b) | none |
 
 Field types: `text`, `longtext`, `number`, `date`, `datetime`, `select` (with `options`), `bool`, `url`, `email`, `tags`, `list`, `keyvalue`, `link` (with optional `to: <feature>` and `multiple: true`; see section 5a). If no type is given, it is guessed from the name (`due` becomes a date, `email` an email, `notes` a longtext, and so on).

@@ -27,7 +27,7 @@ The rules and the maintainer's decisions are in [`CLAUDE.md`](../CLAUDE.md) — 
 - **What:** a desktop app (Windows 11 x64, Linux x64) for many kinds of projects. No database: everything is files in a
   `data/` folder. `project.yaml` lists *which* features a project has (each becomes a tab); `data/features/<key>.yaml` says
   *what* a feature is: `stores:` (how it is saved) + `layout:` (how it looks).
-- **Version:** 1.0.4 (8 Dec 2026, released by fast track, like 1.0.3 the same day). The app is **Rust + Tauri**. The old 0.x (Node + Electron) is deprecated.
+- **Version:** 1.0.4.1 (14 Dec 2026, fast track: Any LLM). Before it 1.0.4 and 1.0.3 (both 8 Dec 2026, fast track). The app is **Rust + Tauri**. The old 0.x (Node + Electron) is deprecated.
 - **Where things go:**
 
 | You want to … | Go to |

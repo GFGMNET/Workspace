@@ -6,7 +6,7 @@ One workspace for very different projects. A project's `project.yaml` says **whi
 
 **Version 1.0** is here: a new program (Rust), small, signed with the project's own certificate, for **Windows 11** and **Linux (x64)**. Coming from 0.x? See [[Moving to 1.0|Moving-to-1.0]].
 
-**New in 1.0.1:** Version Control and ComfyUI tabs, Forgejo issues, six layouts for text, a dashboard on the Overview, the help inside the app, LM Studio in the chat and MCPs for six programs — [what's new](https://github.com/GFGMNET/Workspace/releases/tag/v1.0.1).
+**New in 1.0.4.1:** the chat works with any LLM (its address, the model, a token if needed), and every LLM gets the project's skills and MCPs — see [[LLM]] and [what's new](https://github.com/GFGMNET/Workspace/releases/tag/v1.0.4.1). Earlier versions: [all releases](https://github.com/GFGMNET/Workspace/releases).
 
 ## Start here
 
