@@ -27,7 +27,8 @@ Checked: 0 · Failed: 0 · Unchecked: 4
 ## 4) Description
 
 The maintainer, 16 Dec 2026: replace JavaScript in total. A clean app written completely in Rust, nothing old kept.
-The screens look different; he approves every screen as a picture.
+The screens follow the layout reference `docs/LAYOUT-AND-DESIGN.md`, as close as Rust allows; he approves every screen
+as a picture drawn by the Rust window itself.
 
 JavaScript in Git: the screens and their libraries (`app/public/`), the tests (`dev/tests/`), the plan checks
 (`dev/checks/`), the helper scripts (`dev/tools/`).
@@ -41,7 +42,7 @@ None.
 | id | decision |
 |---|---|
 | 1 | JavaScript is replaced in total; nothing old is kept (16 Dec 2026). |
-| 2 | The screens look different; every screen is approved by him as a picture before it is built (16 Dec 2026). |
+| 2 | The screens follow the layout reference `docs/LAYOUT-AND-DESIGN.md`, as close as Rust allows; every screen is approved by him as a picture drawn by the Rust window itself, before it is built (16 Dec 2026). Where Rust can't draw something of the reference exactly, the difference is listed for him to decide. |
 
 ## 7) Risks
 
@@ -55,8 +56,8 @@ For an LLM, step by step. Work on `main` only.
 2. **Choose** the Rust parts that replace the JavaScript libraries: the windows, the editor (today Monaco), Markdown
    pages, diagrams (today Mermaid) and code colours (today highlight.js); look up their current version.
    Done when: the choice with versions is in this plan.
-3. **Pictures** of every screen for his approval (his rule for a new layout: three layouts, scored 0–15).
-   Done when: he has approved every picture.
+3. **Pictures** of every screen, built in Rust from the layout reference and drawn by the Rust window itself, with a list
+   of every difference to the reference. Done when: he has approved every picture.
 4. **Build** the screens in Rust as approved; they use the Rust code directly. Rewrite the tests, checks and helper
    scripts in Rust. Done when: every screen matches its picture and the Rust tests are green.
 5. **Remove** all JavaScript, the web page and the web server. Done when: no JavaScript file is left in Git.
