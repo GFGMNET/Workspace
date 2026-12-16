@@ -13,7 +13,7 @@ no release build is running, **no scheduled task exists**, tests and security ch
 (his word: "so it is clear what is open"). Open now (16 Dec 2026): **RUST-COMPLETE** (check running), **SKILL-CATALOG**,
 **JUNK-CLEANUP** — drafts, built in this order. REPO-STRUCTURE was released in 1.0.4.2 (16 Dec 2026, fast track).
 **Lesson (16 Dec 2026):** Claude pushed REPO-STRUCTURE to `main` with no version open — that broke "Download default" in
-every installed app (they read `app/starter/` on `main`) until 1.0.4.2 was out. Ready 2 Deploy builds **into the open
+every installed app (they read the old starter folder on `main`) until 1.0.4.2 was out. Ready 2 Deploy builds **into the open
 version**: with no version open, nothing goes to `main`. A change on `main` reaches installed apps at once where they read
 `main` directly (Download default). Two done plans still name a step that is not done:
 EDITOR (the unused VS Code part inside the program) and WORKING-TOGETHER (putting old change files together).
