@@ -31,7 +31,7 @@ it now says what really happened and is kept current with every change.
 - **Commit attribution:** Claude's commits end with "Co-Authored-By: Claude …" lines. Use your own tool's lines, or ask the
   maintainer what he wants.
 - **"Claude's work environment"** in the docs (no crates.io, no GraphQL, releases only by workflow) describes Claude's limits.
-  Check what applies to you. If you **can** build Rust locally: `cd rust && cargo build --release --locked` (Linux also needs
+  Check what applies to you. If you **can** build Rust locally: `cd app && cargo build --release --locked` (Linux also needs
   the WebKitGTK 4.1 development packages); otherwise push and let `rust.yml` build.
 - **Not to remove:** the app itself works with Claude CLI (the Chat tab, skills, MCP, the workspace MCP server). That is a
   feature of the product, not the assistant. Don't remove it because you are another model.
@@ -49,11 +49,11 @@ it now says what really happened and is kept current with every change.
 — names: all, git-svn, vscode, signing, glpi, dashboard, comfyui, lmstudio, help, forgejo, builtin, layouts, skills, opengame,
 mcp-yaml, skills-folder, dashboard-overview-blocks, gitignore, folders, editor, working-together (a trial version of the solution, not the app). (`vscode` checks the old VS Code tab, which the
 Editor replaced in 1.0.3.)
-The scripts are in `docs/plans/checks/`. A new plan gets its own check and a new name in that workflow.
+The scripts are in `dev/checks/`. A new plan gets its own check and a new name in that workflow.
 
 ### Example projects
 
-`app/starter/examples/` (home-lab, test, test-2, workspace-dev) are added when a user clicks *Add the example projects*.
+`examples/` (home-lab, test, test-2, workspace-dev) are added when a user clicks *Add the example projects*.
 *workspace-dev* uses `location: "{install}"` — the app managing its own folder.
 
 ### GitHub things you will see
@@ -62,7 +62,7 @@ The scripts are in `docs/plans/checks/`. A new plan gets its own check and a new
 |---|---|---|
 | Repository secrets `GLPI_TOKEN`, `GLPI_APP_TOKEN` | used only by `plan-checks.yml` for the GLPI check against the maintainer's test server (`https://ticket.bbdi42.de`, user *Hermes*) | nothing; you can't read them, only use them in that workflow |
 | Branch `rust-vendor` | made by `rust-vendor.yml`: the Rust crates, so an environment without crates.io can build offline | keep; run the workflow again when crates change |
-| Branch `rust-lock-update` | made by `rust-lock-update.yml`: a new `rust/Cargo.lock` to take over into `main` | keep; it is overwritten each run |
+| Branch `rust-lock-update` | made by `rust-lock-update.yml`: a new `app/Cargo.lock` to take over into `main` | keep; it is overwritten each run |
 | Old branches `check/…`, `fix/update-helper`, `plans-pending`, `ticket-1.0`, `vscode-1.0.0.5`, `dependabot/…` | clutter: their work is in `main` or was dropped | the maintainer deletes them on GitHub (11 Dec 2026: no clutter, no new branches) |
 | Milestones `1.0.3` … `1.0.5` | empty (GitHub shows them as closed) | no version is open; the next one will be 1.0.5 (1.0.4 came out on 8 Dec 2026, 1.0.4.1 by fast track on 14 Dec 2026, without a milestone) |
 | Labels | `bug`, `hiccup`, `security`, `security-check`, `enhancement`, `vote`, `idea`, `possible-duplicate`, `documentation`, … | only the maintainer sets `bug` / `hiccup`; never add or remove labels on his issues without his OK |

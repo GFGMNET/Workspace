@@ -1,16 +1,16 @@
 # Builds version 1.0 (Rust + Tauri) for Windows 11 x64 and Linux x64 (no arm64: #64) and publishes it as a
-# GitHub **pre-release** v<version> (version from rust/Cargo.toml), or with `final` a full release (1.0.0+, maintainer's OK). Installed 0.x apps only look at the
+# GitHub **pre-release** v<version> (version from app/Cargo.toml), or with `final` a full release (1.0.0+, maintainer's OK). Installed 0.x apps only look at the
 # latest full release, so nobody gets a pre-release by accident. Run by hand: Actions → "Build 1.0 (Rust)".
 # Every package gets a build attestation (gh attestation verify <zip> -R GFGMNET/Workspace) and is listed
 # with its SHA-256 in SHA256SUMS, which the 1.0 updater checks on Linux (docs/plans/done/RELEASE-TRUST.md). The Windows programs are
-# signed with the project's own certificate (signing/, docs/plans/done/SIGNING.md); the updater only accepts that signature.
+# signed with the project's own certificate (dev/signing/, docs/plans/done/SIGNING.md); the updater only accepts that signature.
 name: Build 1.0 (Rust)
 
 on:
   workflow_dispatch:
     inputs:
       version:
-        description: "Version to publish, e.g. 0.9.0.5 for a beta (empty: the version in rust/Cargo.toml)"
+        description: "Version to publish, e.g. 0.9.0.5 for a beta (empty: the version in app/Cargo.toml)"
         required: false
       final:
         description: "Full release (only 1.0.0 and later, with the maintainer's OK): installed 0.6.3 apps are offered it"
@@ -34,9 +34,9 @@ jobs:
           VERSION_IN: ${{ inputs.version }}
         run: |
           v="$VERSION_IN"
-          [ -n "$v" ] || v=$(sed -n 's/^version = "\(.*\)"/\1/p' rust/Cargo.toml | head -1)
+          [ -n "$v" ] || v=$(sed -n 's/^version = "\(.*\)"/\1/p' app/Cargo.toml | head -1)
           case "$v" in *[!0-9.]*|.*|*.) echo "::error::Version must be numbers and dots, e.g. 0.9.0.5 (now: $v)"; exit 1;; esac
-          case "$v" in *-proto*|"") echo "::error::Set a real version in rust/Cargo.toml (now: $v)"; exit 1;; esac
+          case "$v" in *-proto*|"") echo "::error::Set a real version in app/Cargo.toml (now: $v)"; exit 1;; esac
           if git ls-remote --exit-code --tags origin "v$v" >/dev/null; then echo "::error::v$v already exists — raise the version first"; exit 1; fi
           echo "v=$v" >> "$GITHUB_OUTPUT"
 
@@ -61,28 +61,28 @@ jobs:
           sudo apt-get install -y -qq libwebkit2gtk-4.1-dev libgtk-3-dev libayatana-appindicator3-dev librsvg2-dev libdbus-1-dev > /dev/null
       - uses: Swatinem/rust-cache@v2
         with:
-          workspaces: rust
+          workspaces: app
       - name: Build
-        working-directory: rust
+        working-directory: app
         run: cargo build --workspace --release --locked
       - name: Tests (unit, YAML corpus, API contract)
         env:
-          PW_YAML_CMD: ${{ github.workspace }}/rust/target/release/workspace-server yaml
-          PW_SERVER_CMD: ${{ github.workspace }}/rust/target/release/workspace-server {port}
-          PW_MCP_CMD: ${{ github.workspace }}/rust/target/release/workspace-server mcp
+          PW_YAML_CMD: ${{ github.workspace }}/app/target/release/workspace-server yaml
+          PW_SERVER_CMD: ${{ github.workspace }}/app/target/release/workspace-server {port}
+          PW_MCP_CMD: ${{ github.workspace }}/app/target/release/workspace-server mcp
         run: |
-          (cd rust && cargo test -p pw-core -p pw-server --release)
-          node --test tests/yaml-corpus/yaml.test.js
-          node tests/contract/run.js
+          (cd app && cargo test -p pw-core -p pw-server --release)
+          node --test dev/tests/yaml-corpus/yaml.test.js
+          node dev/tests/contract/run.js
       - name: Package
         run: |
           v=${{ needs.version.outputs.v }}
           d=dist/workspace
           mkdir -p $d/app
-          cp rust/target/release/workspace rust/target/release/workspace-server $d/
-          cp -r app/public app/starter $d/app/
+          cp app/target/release/workspace app/target/release/workspace-server $d/
+          cp -r app/public $d/app/ && cp -r default examples $d/
           # Help & wiki inside the app (plan HELP): the wiki pages and their pictures come with the program
-          node tools/build-wiki.js $d/app/help/pages && mkdir -p $d/app/help/screenshots && cp docs/screenshots/* $d/app/help/screenshots/
+          node dev/tools/build-wiki.js $d/app/help/pages && mkdir -p $d/app/help/screenshots && cp docs/screenshots/* $d/app/help/screenshots/
           cp LICENSE $d/ 2>/dev/null || true
           (cd dist && zip -qry "workspace-v$v-linux-${{ matrix.arch }}.zip" workspace)
           ls -l dist/*.zip
@@ -110,26 +110,26 @@ jobs:
           node-version: 22
       - uses: Swatinem/rust-cache@v2
         with:
-          workspaces: rust
+          workspaces: app
       - name: Build
-        working-directory: rust
+        working-directory: app
         run: cargo build --workspace --release --locked
       - name: Tests (unit, YAML corpus, API contract)
         env:
-          PW_YAML_CMD: ${{ github.workspace }}\rust\target\release\workspace-server.exe yaml
-          PW_SERVER_CMD: ${{ github.workspace }}\rust\target\release\workspace-server.exe {port}
-          PW_MCP_CMD: ${{ github.workspace }}\rust\target\release\workspace-server.exe mcp
+          PW_YAML_CMD: ${{ github.workspace }}\app\target\release\workspace-server.exe yaml
+          PW_SERVER_CMD: ${{ github.workspace }}\app\target\release\workspace-server.exe {port}
+          PW_MCP_CMD: ${{ github.workspace }}\app\target\release\workspace-server.exe mcp
         run: |
-          Push-Location rust; cargo test -p pw-core -p pw-server --release; if ($LASTEXITCODE) { exit 1 }; Pop-Location
-          node --test tests/yaml-corpus/yaml.test.js; if ($LASTEXITCODE) { exit 1 }
-          node tests/contract/run.js; if ($LASTEXITCODE) { exit 1 }
+          Push-Location app; cargo test -p pw-core -p pw-server --release; if ($LASTEXITCODE) { exit 1 }; Pop-Location
+          node --test dev/tests/yaml-corpus/yaml.test.js; if ($LASTEXITCODE) { exit 1 }
+          node dev/tests/contract/run.js; if ($LASTEXITCODE) { exit 1 }
       - name: Sign with the project's own certificate (docs/plans/done/SIGNING.md)
         run: |
-          if (-not (Test-Path signing/workspace-signing.pfx)) { throw "signing/workspace-signing.pfx is missing - no unsigned Windows release" }
+          if (-not (Test-Path dev/signing/workspace-signing.pfx)) { throw "dev/signing/workspace-signing.pfx is missing - no unsigned Windows release" }
           $signtool = (Get-ChildItem 'C:\Program Files (x86)\Windows Kits\10\bin' -Recurse -Filter signtool.exe | Where-Object FullName -match 'x64' | Select-Object -Last 1).FullName
-          $want = (Get-Content -Raw signing/workspace-signing.thumbprint).Trim()
-          foreach ($f in 'rust/target/release/workspace.exe', 'rust/target/release/workspace-server.exe') {
-            & $signtool sign /f signing/workspace-signing.pfx /fd SHA256 /tr http://timestamp.digicert.com /td SHA256 $f | Out-Null
+          $want = (Get-Content -Raw dev/signing/workspace-signing.thumbprint).Trim()
+          foreach ($f in 'app/target/release/workspace.exe', 'app/target/release/workspace-server.exe') {
+            & $signtool sign /f dev/signing/workspace-signing.pfx /fd SHA256 /tr http://timestamp.digicert.com /td SHA256 $f | Out-Null
             if ($LASTEXITCODE) { throw "Signing $f failed" }
             $sig = Get-AuthenticodeSignature $f
             if ($sig.SignerCertificate.Thumbprint -ne $want -or $sig.Status -eq 'HashMismatch') { throw "Wrong signature on $f ($($sig.Status))" }
@@ -140,10 +140,10 @@ jobs:
           $v = "${{ needs.version.outputs.v }}"
           $d = "dist/Workspace"
           New-Item -ItemType Directory -Force "$d/app" | Out-Null
-          Copy-Item rust/target/release/workspace.exe "$d/Workspace.exe"
-          Copy-Item rust/target/release/workspace-server.exe $d
-          Copy-Item -Recurse app/public, app/starter "$d/app"
-          node tools/build-wiki.js "$d/app/help/pages"
+          Copy-Item app/target/release/workspace.exe "$d/Workspace.exe"
+          Copy-Item app/target/release/workspace-server.exe $d
+          Copy-Item -Recurse app/public "$d/app"; Copy-Item -Recurse default, examples $d
+          node dev/tools/build-wiki.js "$d/app/help/pages"
           New-Item -ItemType Directory -Force "$d/app/help/screenshots" | Out-Null
           Copy-Item docs/screenshots/* "$d/app/help/screenshots"
           if (Test-Path LICENSE) { Copy-Item LICENSE $d }
@@ -171,11 +171,11 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           v=${{ needs.version.outputs.v }}
-          cp signing/workspace-signing.cer dist/
+          cp dev/signing/workspace-signing.cer dist/
           cd dist && sha256sum *.zip workspace-signing.cer > SHA256SUMS && cat SHA256SUMS && cd ..
           notes="docs/releases/v$v.md"
           # every release page says how the Windows program is signed and how to trust the certificate
-          fp=$(cat signing/workspace-signing.thumbprint)
+          fp=$(cat dev/signing/workspace-signing.thumbprint)
           { [ -f "$notes" ] && cat "$notes"; printf '\n\n---\n**Windows:** signed with the project'"'"'s own certificate "Workspace" (fingerprint `%s`). Windows warns until you install it once: [how to trust the certificate](https://github.com/GFGMNET/Workspace/wiki/Signing-certificate) · file `workspace-signing.cer` below.\n' "$fp"; } > /tmp/notes.md
           n=(--notes-file /tmp/notes.md)
           if [ "${{ inputs.final }}" = true ]; then

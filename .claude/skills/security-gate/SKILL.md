@@ -14,6 +14,6 @@ Before every release, the security checks must be clean. A finding is fixed firs
 3. Open issues with the label `security`: `gh api "repos/GFGMNET/Workspace/issues?labels=security&state=open"` — must be none (or the maintainer decided otherwise).
 4. A finding in a Rust library: start *Rust lock update* with the crate names
    (`gh api -X POST …/actions/workflows/rust-lock-update.yml/dispatches -f ref=main -f 'inputs[crates]=name1 name2'`),
-   then take the new `rust/Cargo.lock` from branch `rust-lock-update`, commit it on `main`, and run step 1 again.
+   then take the new `app/Cargo.lock` from branch `rust-lock-update`, commit it on `main`, and run step 1 again.
 5. A finding in our own code (CodeQL): fix it, push, wait for green. Open an issue with the label `security` only for a real problem.
 6. A security finding in a version that is already out is always an **urgent fix version** (four numbers), as soon as possible.

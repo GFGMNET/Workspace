@@ -1,4 +1,4 @@
-# Updates the libraries bundled with the app (tools/vendor.json): downloads them from npm, puts them
+# Updates the libraries bundled with the app (dev/tools/vendor.json): downloads them from npm, puts them
 # in place, runs the tests and checks in a browser that diagrams and code colouring still work.
 # Then commits to main. Actions → "Update bundled libraries" → Run workflow (leave a field empty to keep that one).
 name: Update bundled libraries
@@ -6,9 +6,6 @@ name: Update bundled libraries
 on:
   workflow_dispatch:
     inputs:
-      yaml:
-        description: yaml version (e.g. 2.9.1)
-        required: false
       mermaid:
         description: mermaid version (e.g. 12.3.0)
         required: false
@@ -32,19 +29,13 @@ jobs:
           node-version: 22
       - name: Download and put in place
         env:
-          V_YAML: ${{ inputs.yaml }}
           V_MERMAID: ${{ inputs.mermaid }}
           V_HL: ${{ inputs.highlight }}
           V_MONACO: ${{ inputs.monaco }}
         run: |
           mkdir -p /tmp/v && cd /tmp/v && npm init -y >/dev/null
           cd "$GITHUB_WORKSPACE"
-          set_version() { node -e "const f='tools/vendor.json';const j=require('./'+f);j[process.argv[1]].version=process.argv[2];require('fs').writeFileSync(f,JSON.stringify(j,null,2)+'\n')" "$1" "$2"; }
-          if [ -n "$V_YAML" ]; then
-            (cd /tmp/v && npm i "yaml@$V_YAML" >/dev/null)
-            node tools/vendor-yaml.js /tmp/v/node_modules/yaml
-            set_version yaml "$V_YAML"
-          fi
+          set_version() { node -e "const f='dev/tools/vendor.json';const j=require('./'+f);j[process.argv[1]].version=process.argv[2];require('fs').writeFileSync(f,JSON.stringify(j,null,2)+'\n')" "$1" "$2"; }
           if [ -n "$V_MERMAID" ]; then
             (cd /tmp/v && npm i "mermaid@$V_MERMAID" >/dev/null)
             f=/tmp/v/node_modules/mermaid/dist/mermaid.min.js
@@ -55,7 +46,7 @@ jobs:
           fi
           if [ -n "$V_HL" ]; then
             (cd /tmp/v && npm i "highlight.js@$V_HL" >/dev/null)
-            node tools/build-highlight.js /tmp/v/node_modules/highlight.js
+            node dev/tools/build-highlight.js /tmp/v/node_modules/highlight.js
             set_version highlight.js "$V_HL"
           fi
           if [ -n "$V_MONACO" ]; then
@@ -71,12 +62,18 @@ jobs:
           fi
           git status --short | head -20
       - name: Tests
-        run: node app/test/smoke.js
+        run: node dev/tests/smoke.js
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: app
+      - name: Build the app's server
+        working-directory: app
+        run: cargo build -p pw-server --release --locked
       - name: Diagrams and code colouring in a browser
         run: |
           (cd /tmp/v && npm i playwright@1.48.2 >/dev/null && npx playwright install --with-deps chromium >/dev/null)
           export WORKSPACE_DIR="$RUNNER_TEMP/data"
-          node app/server.js 4398 > /tmp/server.log 2>&1 &
+          PW_INSTALL="$GITHUB_WORKSPACE" app/target/release/workspace-server 4398 > /tmp/server.log 2>&1 &
           for i in $(seq 1 20); do sleep 1; curl -fsS http://localhost:4398/api/info >/dev/null && break; done
           curl -fsS -X POST -H 'Content-Type: application/json' -d '{}' http://localhost:4398/api/examples >/dev/null
           cat > /tmp/v/check.js <<'JS'
@@ -99,11 +96,11 @@ jobs:
           node /tmp/v/check.js
       - name: Commit
         env:
-          V: "${{ inputs.yaml && format('yaml {0} ', inputs.yaml) || '' }}${{ inputs.mermaid && format('mermaid {0} ', inputs.mermaid) || '' }}${{ inputs.monaco && format('monaco-editor {0} ', inputs.monaco) || '' }}${{ inputs.highlight && format('highlight.js {0}', inputs.highlight) || '' }}"
+          V: "${{ inputs.mermaid && format('mermaid {0} ', inputs.mermaid) || '' }}${{ inputs.monaco && format('monaco-editor {0} ', inputs.monaco) || '' }}${{ inputs.highlight && format('highlight.js {0}', inputs.highlight) || '' }}"
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A app/lib/vendor app/public/vendor tools/vendor.json
+          git add -A app/public/vendor dev/tools/vendor.json
           git diff --cached --quiet && { echo "Nothing changed"; exit 0; }
           git commit -m "Bundled libraries: $V"
           git push origin HEAD:main

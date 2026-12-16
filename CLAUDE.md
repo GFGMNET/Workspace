@@ -7,16 +7,17 @@ and only ask when a decision is really theirs.
 
 A file-based project workspace (no database) with a GUI, a chat with any LLM (Claude CLI, or any LLM by its address — plan
 ANY-LLM) and a built-in editor.
-- `rust/` — the app: Rust + Tauri (`pw-core`, `pw-server`, `pw-app`), released since 1.0.0. `docs/MIGRATION-RUST.md` is history.
-- `app/` — the app's screens (`app/public/`) and what comes with it: built-in features, MCP files, examples (`app/starter/`).
-  `app/server.js` and `app/lib/` are the old 0.x Node.js server: kept only as the reference the contract tests were
-  written against — no features go there. The Electron app is removed (#125; leftovers removed 2026-12-07).
+- `app/` — the app: Rust + Tauri (`app/crates/`: `pw-core`, `pw-server`, `pw-app`), released since 1.0.0, and its screens
+  (`app/public/`). Every folder path of the program is written once, in `app/crates/pw-core/src/paths.rs`.
+  `docs/MIGRATION-RUST.md` is history. The old 0.x Node.js server and the Electron app are removed.
+- `default/` — what comes with the app: built-in features, MCP files, skills. `examples/` — the example projects.
+- `dev/` — everything for development: `tests/`, `checks/` (plan checks), `tools/`, `signing/` (the certificate).
 - `docs/` — `DESIGN.md` (how everything works), `REQUIREMENTS.md` (everything wanted, with status),
   `GETTING-STARTED.md`, `wiki/` (published to the GitHub wiki by a workflow), `wiki-next/` and `readme-next/` (pages of a
   version that is not out yet), `plans/` (planned features), `releases/vX.Y.Z.md` (release notes); for assistants:
   `HANDOVER.md`, `AGENT-GUIDE.md`, `LAYOUT-AND-DESIGN.md`, `SKILLS.md`.
-- `tests/contract/` + `tests/yaml-corpus/` — the safety net: the Rust version must pass the same tests as 0.x.
-  `tests/ui/` — screen tests in a real browser.
+- `dev/tests/contract/` + `dev/tests/yaml-corpus/` — the safety net, run against the Rust app. `dev/tests/ui/` — screen
+  tests in a real browser. Their repository paths are written once, in `dev/tests/paths.js`.
 
 ## Rules
 
@@ -34,7 +35,8 @@ ANY-LLM) and a built-in editor.
   and old release notes.
   Release notes are detailed for users — what is new or changed and how to use it — following `docs/releases/TEMPLATE.md`
   (decided 2026-11-24); the README table stays short.
-- Run `npm test` (unit checks) before committing; contract tests: `npm run test:contract`; YAML: `npm run test:yaml`.
+- Run `node dev/tests/smoke.js` (screens' syntax) before committing; against the Rust app (`PW_SERVER_CMD`, `PW_MCP_CMD`,
+  `PW_YAML_CMD`): contract tests `node dev/tests/contract/run.js`; YAML: `node --test dev/tests/yaml-corpus/yaml.test.js`.
 - GitHub: use the REST API through `gh api` (GraphQL is blocked in Claude's environment). Releases and workflows are started
   with `gh api -X POST repos/GFGMNET/Workspace/actions/workflows/<file>/dispatches -f ref=main`. Creating/deleting releases
   directly is not allowed from Claude's environment — workflows do it.
@@ -115,7 +117,7 @@ ANY-LLM) and a built-in editor.
   (or by Claude when he asks); users vote 👍/👎 on the first post (comments stay possible — locking would switch votes off too).
   List: wiki page `Vote-for-features` (in docs/wiki and docs/wiki-next) + README link; sorted by 👍. Votes never move a release.
   First idea: #118 Skills from the internet (closed by him as not planned, 2026-12-07); #122 was closed as done on 2026-12-08 (Working together); open now: none. The counts are written into the wiki page once a day by the "Publish wiki" workflow
-  (`tools/vote-counts.js`, only on the built wiki page — never on main). Only ideas created by GFGMNET are listed (filter, 2026-11-25).
+  (`dev/tools/vote-counts.js`, only on the built wiki page — never on main). Only ideas created by GFGMNET are listed (filter, 2026-11-25).
   Workflow for ideas from others (ask → new vote issue by him → close theirs with a link) — remind him of it.
 - Feature requests from users (idea channel): **not cancelled — paused for review** (2026-11-23). Before going on, the whole workflow
   must be reviewed so it is not wonky and has no parts that can't be done. Latest idea (his): the user links his GitHub account in the app,
@@ -131,19 +133,19 @@ ANY-LLM) and a built-in editor.
   Genex Desktop (no Windows). Don't offer again unless the maintainer brings it up.
 
 - Skills from the internet (paste a skills.rest / skills.sh / GitHub link → info → install at your own risk): **later, not planned**
-  (2026-11-25, "nice to have"). Checked and feasible (`docs/plans/checks/skills-online-check.js`, 18/18 on Windows + Linux); the plan
+  (2026-11-25, "nice to have"). Checked and feasible (`dev/checks/skills-online-check.js`, 18/18 on Windows + Linux); the plan
   draft had 6 open points (button, warning text, same name, size limit, keep the source, keys → Secrets). Only when he asks for it. Its vote issue #118 was closed by him as not planned on 2026-12-07.
 
 - **Security gate (decided 2026-11-24):** before every release (1.0 and each version after it) and when a version is built, the
   security checks run and must be clean: "Rust security check" (rust-security.yml, cargo-deny: known vulnerabilities in the
   1.0 app's libraries) and CodeQL (code scan). A finding is fixed first, like a bug (Rust library: Actions "Rust lock update"
-  with the crate names → commit the new rust/Cargo.lock from branch `rust-lock-update`). Never release with a failing security check.
+  with the crate names → commit the new app/Cargo.lock from branch `rust-lock-update`). Never release with a failing security check.
 
 - **Pull requests from others (decided 2026-11-24):** only the maintainer and Claude change the repository; others fork it and send a
   pull request. Before the maintainer merges one, Claude checks it and tells him in plain words whether it's OK: what it changes,
   tests and security checks green (CI on Windows + Linux, Rust security check, CodeQL), no secrets or client data, the plan rules
   (a new function needs a plan the maintainer approved), docs updated. Only the maintainer merges. A built-in feature from a pull
-  request (`app/starter/features/`) also gets a test before it goes into a release.
+  request (`default/features/`) also gets a test before it goes into a release.
 
 ## How plans are written (decided 2026-11-19, by the maintainer)
 
@@ -161,7 +163,7 @@ Every plan has exactly these parts, in this order:
 The functions come from the maintainer — never plan from your own guess, ask first. Anything in a plan that is not the maintainer's
 own words or decision (design details, extra checks, extra steps, suggestions) goes into point 5 as a question — never into
 points 4, 6 or 8 as if decided. Before showing a plan, list yourself what in it was not requested. A function that is not checked
-or whose check failed cannot be approved. Checks live in `docs/plans/checks/`. **`docs/plans/` holds only open plans; a plan that is released (or replaced) moves to `docs/plans/done/`** (the maintainer, 11 Dec 2026: so it is clear what is open just by looking into the plans folder) — the release moves the plans of its version. A check must make sense: it tries the real app and the real service as far as they can be reached — not a stand-in the assistant builds from a documentation (2026-12-09). Before work starts, the maintainer
+or whose check failed cannot be approved. Checks live in `dev/checks/`. **`docs/plans/` holds only open plans; a plan that is released (or replaced) moves to `docs/plans/done/`** (the maintainer, 11 Dec 2026: so it is clear what is open just by looking into the plans folder) — the release moves the plans of its version. A check must make sense: it tries the real app and the real service as far as they can be reached — not a stand-in the assistant builds from a documentation (2026-12-09). Before work starts, the maintainer
 gets the open points and risks, and nothing begins until they have seen them. While building: if a step cannot be
 done as planned, stop and ask the maintainer — no new design on your own.
 A plan that is not **Ready 2 Deploy** when its version is due is skipped: it moves to a later version (decided 2026-11-19).
@@ -175,7 +177,7 @@ Wiki pages of a version that is not out yet go into `docs/wiki-next/vX.Y.Z/` (no
 the release of that version moves them into `docs/wiki/` (see `docs/wiki-next/README.md`).
 MCPs (decided 2026-11-20): named after the program they use (Blender, Unity, Unreal); use the existing solution if possible;
 no checks and no test phase — instead a wiki article with what is needed and how to connect; since 1.0.2 (decided 2026-12-01, plan
-`docs/plans/done/MCP-YAML.md`) an MCP is one YAML file in the MCP folder `data/mcp/` (the ones that come with the app: `app/starter/mcp/`) and a
+`docs/plans/done/MCP-YAML.md`) an MCP is one YAML file in the MCP folder `data/mcp/` (the ones that come with the app: `default/mcp/`) and a
 project names it under its feature MCP (`mcp:` in `project.yaml`) — `programs:` is gone; adding an MCP needs the plan, the YAML file and
 the documentation, nothing else;
 no own beta for an MCP — it goes out with the release of its version; every result of an MCP is saved in the Workspace project, in the

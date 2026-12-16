@@ -16,5 +16,5 @@ Only the maintainer merges. Your job is a plain-words verdict.
    - **Plan rules:** a new function needs a plan the maintainer approved (Ready 2 Deploy).
    - **The look is unchanged** (`docs/LAYOUT-AND-DESIGN.md`): no changed existing CSS rules, sidebar, tabs, colours.
    - **Docs updated** (wiki page, DESIGN, REQUIREMENTS, release notes).
-   - A built-in feature (`app/starter/features/`) also needs a test before it goes into a release.
+   - A built-in feature (`default/features/`) also needs a test before it goes into a release.
 3. Tell him: OK to merge, or what is missing. Don't comment on GitHub, label, merge or close without his OK.

@@ -35,7 +35,7 @@ issue:                     # the name of the tab — "issue" needs nothing more
 
 ## The definition
 
-This is the starter definition. Change it under **Features** in the app, or in the file, and every project that uses it follows.
+This is the default definition. Change it under **Features** in the app, or in the file, and every project that uses it follows.
 
 ```yaml
 # Issues of a repository (bugs and ideas): GitHub online (github.com) or your own Forgejo server

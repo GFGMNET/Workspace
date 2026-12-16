@@ -24,7 +24,7 @@ Or click **+ Feature** in the project's tab row, then set the address in `projec
 
 ## The definition
 
-This is the starter definition. Change it under **Features** in the app, or in the file, and every project that uses it follows.
+This is the default definition. Change it under **Features** in the app, or in the file, and every project that uses it follows.
 
 ```yaml
 # ComfyUI: run the project's workflows (comfyui/workflows/, saved in ComfyUI with Export (API)) and keep the results

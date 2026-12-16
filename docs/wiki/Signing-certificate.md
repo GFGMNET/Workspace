@@ -10,7 +10,7 @@ changed. A changed or foreign program is refused, even if it is called "Workspac
 ## Trust the certificate (once per PC)
 
 1. Download `workspace-signing.cer` from the [release page](https://github.com/GFGMNET/Workspace/releases) (or from the folder
-   `signing/` in the repository).
+   `dev/signing/` in the repository).
 2. Compare its fingerprint with the one on the release page: right-click the file → **Open** → tab **Details** → **Thumbprint**.
 3. Open PowerShell **as administrator** and run (in the folder with the file):
 

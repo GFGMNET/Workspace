@@ -32,7 +32,7 @@ Or click **+ Feature** in the project's tab row and then fill in the settings in
 
 ## The definition
 
-This is the starter definition. Change it under **Features** in the app, or in the file, and every project that uses it follows.
+This is the default definition. Change it under **Features** in the app, or in the file, and every project that uses it follows.
 
 ```yaml
 # Version Control: read the files and the history of a Git or SVN repository (plan docs/plans/done/VERSION-CONTROL.md).

@@ -5,7 +5,7 @@ name: Publish wiki
 on:
   push:
     branches: [main]
-    paths: ['docs/**', 'tools/build-wiki.js', 'tools/vote-counts.js', 'tools/issue-list.js', '.github/workflows/wiki.yml']
+    paths: ['docs/**', 'dev/tools/build-wiki.js', 'dev/tools/vote-counts.js', 'dev/tools/issue-list.js', '.github/workflows/wiki.yml']
   workflow_dispatch:
   # an issue with one of the list labels changed → the lists on the wiki follow within a minute (maintainer, 2026-11-25);
   # votes (👍/👎) have no GitHub event, so their counts stay daily (schedule below)
@@ -37,18 +37,18 @@ jobs:
         with:
           node-version: 20
       - name: Build wiki pages
-        run: node tools/build-wiki.js build/wiki
+        run: node dev/tools/build-wiki.js build/wiki
       - name: Vote counts on "Vote for features"
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: '[ -f build/wiki/Vote-for-features.md ] && node tools/vote-counts.js build/wiki/Vote-for-features.md || echo "no vote page"'
+        run: '[ -f build/wiki/Vote-for-features.md ] && node dev/tools/vote-counts.js build/wiki/Vote-for-features.md || echo "no vote page"'
       - name: Lists on "Known hiccups", "Known bugs", "Known security issues"
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          node tools/issue-list.js build/wiki/Known-hiccups.md hiccup all
-          node tools/issue-list.js build/wiki/Known-bugs.md bug all
-          node tools/issue-list.js build/wiki/Known-security-issues.md security all
+          node dev/tools/issue-list.js build/wiki/Known-hiccups.md hiccup all
+          node dev/tools/issue-list.js build/wiki/Known-bugs.md bug all
+          node dev/tools/issue-list.js build/wiki/Known-security-issues.md security all
       - name: Push to the wiki
         env:
           TOKEN: ${{ secrets.GITHUB_TOKEN }}

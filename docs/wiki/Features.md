@@ -25,7 +25,7 @@ new_item: Task
 
 ## Feature reference
 
-Every starter feature has its own page with all its settings, examples and what it stores on disk:
+Every default feature has its own page with all its settings, examples and what it stores on disk:
 
 **Built-in features** come with the app. If you deleted one, **Features → Restore built-in features** brings it back. When an update brings a new version of a built-in feature, a tab that was set up for the old version shows **Use the new version** — its own settings stay when you switch. Details: [[Built-in features|Built-in-features]].
 
@@ -145,4 +145,4 @@ tasks:
 
 wiki · knowledge · gallery · files · scripts · skills · mcp · chat · tasks · calendar · team · map · diagrams · contacts · devices · issue (Issues) · ticketsystem (GLPI)
 
-New versions can bring new starter features; they are added once. Features you changed or deleted are never touched.
+New versions can bring new default features; they are added once. Features you changed or deleted are never touched.

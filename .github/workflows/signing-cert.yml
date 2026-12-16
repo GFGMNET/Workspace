@@ -1,5 +1,5 @@
 # Creates the own signing certificate ONCE (docs/plans/done/SIGNING.md, step 2). Run by hand: Actions → "Create signing certificate".
-# Stores in the repository, folder signing/ (decided by the maintainer: in the repository, no password):
+# Stores in the repository, folder dev/signing/ (decided by the maintainer: in the repository, no password):
 #   workspace-signing.pfx        the certificate with its private key (the build signs with it)
 #   workspace-signing.cer        the public part (users can install it so Windows trusts "Workspace")
 #   workspace-signing.thumbprint its fingerprint, built into the app's updater
@@ -20,13 +20,13 @@ jobs:
       - name: Create and store the certificate
         shell: pwsh
         run: |
-          if (Test-Path signing/workspace-signing.pfx) { throw "A certificate is already there - it is not replaced" }
+          if (Test-Path dev/signing/workspace-signing.pfx) { throw "A certificate is already there - it is not replaced" }
           New-Item -ItemType Directory -Force signing | Out-Null
           $c = New-SelfSignedCertificate -Type CodeSigningCert -Subject 'CN=Workspace' -KeyAlgorithm RSA -KeyLength 3072 `
                  -HashAlgorithm SHA256 -KeyExportPolicy Exportable -CertStoreLocation Cert:\CurrentUser\My -NotAfter (Get-Date).AddYears(10)
           [IO.File]::WriteAllBytes("$PWD/signing/workspace-signing.pfx", $c.Export('Pfx', ''))   # no password
-          Export-Certificate -Cert $c -FilePath signing/workspace-signing.cer | Out-Null
-          Set-Content -NoNewline -Path signing/workspace-signing.thumbprint -Value $c.Thumbprint
+          Export-Certificate -Cert $c -FilePath dev/signing/workspace-signing.cer | Out-Null
+          Set-Content -NoNewline -Path dev/signing/workspace-signing.thumbprint -Value $c.Thumbprint
           Remove-Item "Cert:\CurrentUser\My\$($c.Thumbprint)"
           Write-Host "Fingerprint: $($c.Thumbprint)  valid until $($c.NotAfter)"
           git config user.name "github-actions[bot]"

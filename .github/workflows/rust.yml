@@ -5,7 +5,7 @@ name: Rust (1.0 prototype)
 on:
   push:
     branches: [main]
-    paths: ['rust/**', 'app/public/**', 'tests/**', '.github/workflows/rust.yml']
+    paths: ['app/**', 'default/**', 'examples/**', 'dev/tests/**', 'dev/signing/**', '.github/workflows/rust.yml']
   workflow_dispatch:
 
 permissions:
@@ -27,17 +27,17 @@ jobs:
           sudo apt-get install -y -qq libwebkit2gtk-4.1-dev libgtk-3-dev libayatana-appindicator3-dev librsvg2-dev libdbus-1-dev xvfb > /dev/null
       - uses: Swatinem/rust-cache@v2
         with:
-          workspaces: rust
+          workspaces: app
       - name: Unit tests
-        working-directory: rust
+        working-directory: app
         run: cargo test --workspace --release
       - name: Build
-        working-directory: rust
+        working-directory: app
         run: cargo build --workspace --release --locked
       - name: Server answers
         run: |
           export WORKSPACE_DIR="$RUNNER_TEMP/data"
-          rust/target/release/workspace-server 4396 &
+          app/target/release/workspace-server 4396 &
           for i in $(seq 1 30); do sleep 0.5; curl -fsS http://localhost:4396/api/info >/dev/null && break; done
           curl -fsS -X POST -H 'Content-Type: application/json' -d '{}' http://localhost:4396/api/examples
           curl -fsS http://localhost:4396/api/projects | head -c 300; echo
@@ -46,40 +46,42 @@ jobs:
       - name: Desktop app starts (window on a virtual screen)
         run: |
           export WORKSPACE_DIR="$RUNNER_TEMP/data2"
-          xvfb-run -a rust/target/release/workspace 4395 > /tmp/app.log 2>&1 &
+          xvfb-run -a app/target/release/workspace 4395 > /tmp/app.log 2>&1 &
           ok=0; for i in $(seq 1 40); do sleep 0.5; curl -fsS http://localhost:4395/api/info >/dev/null && { ok=1; break; }; done
           sleep 3; cat /tmp/app.log; [ $ok = 1 ] && echo "app OK" || { echo "app did not answer"; exit 1; }
       - name: YAML corpus against the Rust reader
         env:
-          PW_YAML_CMD: ${{ github.workspace }}/rust/target/release/workspace-server yaml
-        run: node --test tests/yaml-corpus/yaml.test.js
+          PW_YAML_CMD: ${{ github.workspace }}/app/target/release/workspace-server yaml
+        run: node --test dev/tests/yaml-corpus/yaml.test.js
       - name: API contract tests against the Rust server (and its MCP server)
         env:
-          PW_SERVER_CMD: ${{ github.workspace }}/rust/target/release/workspace-server {port}
-          PW_MCP_CMD: ${{ github.workspace }}/rust/target/release/workspace-server mcp
-        run: node tests/contract/run.js
-      - name: Editor (docs/plans/done/EDITOR.md) — the real screens with Monaco, served by the Rust server, in a real browser
+          PW_SERVER_CMD: ${{ github.workspace }}/app/target/release/workspace-server {port}
+          PW_MCP_CMD: ${{ github.workspace }}/app/target/release/workspace-server mcp
+        run: node dev/tests/contract/run.js
+      - name: Screens in a real browser (layouts, search, Editor, working together), served by the Rust server
         shell: bash
         timeout-minutes: 15
         env:
           PW_INSTALL: ${{ github.workspace }}
-          PW_SERVER_CMD: ${{ github.workspace }}/rust/target/release/workspace-server {port}
-          UI_ENGINES: chromium
+          PW_SERVER_CMD: ${{ github.workspace }}/app/target/release/workspace-server {port}
         run: |
-          # (until 1.0.2 this step tested the VS Code tab; the Editor replaced it)
-          if [ "$RUNNER_OS" = Windows ]; then npm i --no-save --no-audit --no-fund playwright@1.49.1 > /dev/null && npx playwright install chromium > /dev/null
-          else npm i --no-save --no-audit --no-fund playwright@1.49.1 > /dev/null && npx playwright install --with-deps chromium > /dev/null; fi
-          node tests/ui/editor.test.js
+          # the browser engines the app uses (Windows: Chromium-based WebView2, Linux: WebKitGTK)
+          if [ "$RUNNER_OS" = Windows ]; then npm i --no-save --no-audit --no-fund playwright@1.49.1 > /dev/null && npx playwright install chromium webkit > /dev/null
+          else npm i --no-save --no-audit --no-fund playwright@1.49.1 > /dev/null && npx playwright install --with-deps chromium webkit > /dev/null; fi
+          # the two layouts, menu left / menu on top (#90), and search
+          node dev/tests/ui/layout.test.js
+          node dev/tests/ui/search.test.js
+          node dev/tests/ui/editor.test.js
           # working together (docs/plans/done/WORKING-TOGETHER.md): two apps on one shared folder, the same file open in both
-          node tests/ui/together.test.js
+          UI_ENGINES=chromium node dev/tests/ui/together.test.js
       - name: Package
         run: |
           d=dist/workspace-proto
           mkdir -p $d/app
-          cp rust/target/release/workspace rust/target/release/workspace-server $d/
-          cp -r app/public app/starter $d/app/
+          cp app/target/release/workspace app/target/release/workspace-server $d/
+          cp -r app/public $d/app/ && cp -r default examples $d/
           (cd dist && zip -qry workspace-proto-linux-x64.zip workspace-proto)
-          ls -l dist/*.zip; du -sh rust/target/release/workspace rust/target/release/workspace-server
+          ls -l dist/*.zip; du -sh app/target/release/workspace app/target/release/workspace-server
       - uses: actions/upload-artifact@v7
         with:
           name: workspace-proto-linux-x64
@@ -94,50 +96,52 @@ jobs:
       - uses: actions/checkout@v7
       - uses: Swatinem/rust-cache@v2
         with:
-          workspaces: rust
+          workspaces: app
       - uses: actions/setup-node@v7
         with:
           node-version: 22
       - name: Build
-        working-directory: rust
+        working-directory: app
         run: cargo build --workspace --release --locked
       - name: Unit tests
-        working-directory: rust
+        working-directory: app
         run: cargo test -p pw-core -p pw-server --release
       - name: YAML corpus against the Rust reader
         env:
-          PW_YAML_CMD: ${{ github.workspace }}\rust\target\release\workspace-server.exe yaml
-        run: node --test tests/yaml-corpus/yaml.test.js
+          PW_YAML_CMD: ${{ github.workspace }}\app\target\release\workspace-server.exe yaml
+        run: node --test dev/tests/yaml-corpus/yaml.test.js
       - name: API contract tests against the Rust server (and its MCP server)
         env:
           PW_INSTALL: ${{ github.workspace }}
-          PW_SERVER_CMD: ${{ github.workspace }}\rust\target\release\workspace-server.exe {port}
-          PW_MCP_CMD: ${{ github.workspace }}\rust\target\release\workspace-server.exe mcp
-        run: node tests/contract/run.js
-      - name: Editor (docs/plans/done/EDITOR.md) — the real screens with Monaco, served by the Rust server, in a real browser
+          PW_SERVER_CMD: ${{ github.workspace }}\app\target\release\workspace-server.exe {port}
+          PW_MCP_CMD: ${{ github.workspace }}\app\target\release\workspace-server.exe mcp
+        run: node dev/tests/contract/run.js
+      - name: Screens in a real browser (layouts, search, Editor, working together), served by the Rust server
         shell: bash
         timeout-minutes: 15
         env:
           PW_INSTALL: ${{ github.workspace }}
-          PW_SERVER_CMD: ${{ github.workspace }}\rust\target\release\workspace-server.exe {port}
-          UI_ENGINES: chromium
+          PW_SERVER_CMD: ${{ github.workspace }}\app\target\release\workspace-server.exe {port}
         run: |
-          # (until 1.0.2 this step tested the VS Code tab; the Editor replaced it)
-          if [ "$RUNNER_OS" = Windows ]; then npm i --no-save --no-audit --no-fund playwright@1.49.1 > /dev/null && npx playwright install chromium > /dev/null
-          else npm i --no-save --no-audit --no-fund playwright@1.49.1 > /dev/null && npx playwright install --with-deps chromium > /dev/null; fi
-          node tests/ui/editor.test.js
+          # the browser engines the app uses (Windows: Chromium-based WebView2, Linux: WebKitGTK)
+          if [ "$RUNNER_OS" = Windows ]; then npm i --no-save --no-audit --no-fund playwright@1.49.1 > /dev/null && npx playwright install chromium webkit > /dev/null
+          else npm i --no-save --no-audit --no-fund playwright@1.49.1 > /dev/null && npx playwright install --with-deps chromium webkit > /dev/null; fi
+          # the two layouts, menu left / menu on top (#90), and search
+          node dev/tests/ui/layout.test.js
+          node dev/tests/ui/search.test.js
+          node dev/tests/ui/editor.test.js
           # working together (docs/plans/done/WORKING-TOGETHER.md): two apps on one shared folder, the same file open in both
-          node tests/ui/together.test.js
+          UI_ENGINES=chromium node dev/tests/ui/together.test.js
       - name: Signing with the own certificate (test certificate; docs/plans/done/SIGNING.md)
         timeout-minutes: 10
-        run: pwsh docs/plans/checks/signing-check.ps1 -Exe rust/target/release/workspace-server.exe
+        run: pwsh dev/checks/signing-check.ps1 -Exe app/target/release/workspace-server.exe
       - name: Package
         run: |
           $d = "dist/Workspace-proto"
           New-Item -ItemType Directory -Force "$d/app" | Out-Null
-          Copy-Item rust/target/release/workspace.exe "$d/Workspace.exe"
-          Copy-Item rust/target/release/workspace-server.exe $d
-          Copy-Item -Recurse app/public, app/starter "$d/app"
+          Copy-Item app/target/release/workspace.exe "$d/Workspace.exe"
+          Copy-Item app/target/release/workspace-server.exe $d
+          Copy-Item -Recurse app/public "$d/app"; Copy-Item -Recurse default, examples $d
           Get-ChildItem $d -File | Select-Object Name, Length
       - name: Server and app answer
         run: |

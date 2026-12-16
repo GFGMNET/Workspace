@@ -36,7 +36,7 @@ The **functions come from the maintainer** — never plan from your own guess; a
 - A check must make sense: it tries the real thing (the real app, the real service as far as it can be reached). A check
   against a stand-in that you build yourself from a documentation only shows that the stand-in agrees with what you read
   (maintainer, 9 Dec 2026).
-- Every function needs a **check** (a script in `docs/plans/checks/`, run by the workflow *Plan checks* on Windows + Linux)
+- Every function needs a **check** (a script in `dev/checks/`, run by the workflow *Plan checks* on Windows + Linux)
   with its result in part 3. A function that is not checked or whose check failed can't be approved.
   MCP plans are the exception: no checks, but a wiki article is required.
 - Screens: show them as pictures (`docs/plans/img/`), built from the existing look (`docs/LAYOUT-AND-DESIGN.md`).

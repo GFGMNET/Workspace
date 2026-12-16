@@ -17,7 +17,7 @@ Download the zip for your system from the [latest release](https://github.com/GF
 | Linux server without a desktop | the Linux zip | `./workspace-server` (then open http://localhost:4321) |
 
 - **Not supported:** Windows 10, macOS, ARM computers (e.g. Raspberry Pi), older Linux (e.g. Ubuntu 22.04, Debian 12). Linux needs glibc 2.39 or newer (e.g. Ubuntu 24.04, Mint 22, Debian 13, Fedora 40, up-to-date Arch — full list in the FAQ), and WebKitGTK 4.1 for the window (most desktops have it).
-- **Windows** shows a warning until you trust the project's own signing certificate once — [how to trust it](https://github.com/GFGMNET/Workspace/wiki/Signing-certificate) · [Code signing policy](CODE-SIGNING-POLICY.md).
+- **Windows** shows a warning until you trust the project's own signing certificate once — [how to trust it](https://github.com/GFGMNET/Workspace/wiki/Signing-certificate) · [Code signing policy](docs/CODE-SIGNING-POLICY.md).
 - On the first start a `data/` folder is created next to the program for your projects. The home page offers to add the example projects.
 - **Updating:** the app checks GitHub once a week and offers new versions with one click (*Update now*). Before updating, back up your `data/` folder — [Backup](https://github.com/GFGMNET/Workspace/wiki/Backup). By hand: replace everything **except the `data/` folder**.
 - **Working together** (since 1.0.4): several people in the same project and the same file at the same time, each with their own Workspace, on a folder shared any way you like — [how to set it up](https://github.com/GFGMNET/Workspace/wiki/Working-together).
@@ -85,9 +85,9 @@ Every project also has an **Overview** (with its own dashboard), an **Explorer**
 - **New here?** [Getting started](docs/GETTING-STARTED.md) · [Wiki](https://github.com/GFGMNET/Workspace/wiki) · [What's new in each version](https://github.com/GFGMNET/Workspace/releases)
 - Full design: [docs/DESIGN.md](docs/DESIGN.md) · the Rust rebuild: [docs/MIGRATION-RUST.md](docs/MIGRATION-RUST.md)
 - Requirements and their status: [docs/REQUIREMENTS.md](docs/REQUIREMENTS.md)
-- Security, reporting a vulnerability: [SECURITY.md](SECURITY.md) · [Code signing policy](CODE-SIGNING-POLICY.md)
+- Security, reporting a vulnerability: [SECURITY.md](SECURITY.md) · [Code signing policy](docs/CODE-SIGNING-POLICY.md)
 - Bugs: first [Known bugs](https://github.com/GFGMNET/Workspace/wiki/Known-bugs) / [Known hiccups](https://github.com/GFGMNET/Workspace/wiki/Known-hiccups), then [Issues](https://github.com/GFGMNET/Workspace/issues) · Ideas: **[vote for features](https://github.com/GFGMNET/Workspace/wiki/Vote-for-features)** (👍 / 👎) or the form [New idea](https://github.com/GFGMNET/Workspace/issues/new?template=new-idea.yml) · Security problems: privately (Security tab → Report a vulnerability) · [Known security issues](https://github.com/GFGMNET/Workspace/wiki/Known-security-issues)
-- Tests: `npm test` (unit checks), `npm run test:contract` (API contract, run against the Rust version), `npm run test:yaml`
+- Tests: `node dev/tests/smoke.js` (screens), and against the Rust app (`PW_SERVER_CMD`, `PW_MCP_CMD`, `PW_YAML_CMD`): `node dev/tests/contract/run.js` (API contract), `node --test dev/tests/yaml-corpus/yaml.test.js`
 - Settings (environment variables): `PORT` (default 4321), `CLAUDE_COMMAND` (default `claude`)
 
 Bundled for offline use: Mermaid (MIT) for diagrams, highlight.js (BSD-3-Clause) for syntax colours and Monaco (MIT) for the editor in `app/public/vendor/`.

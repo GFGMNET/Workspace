@@ -7,8 +7,7 @@ Status: version **1.0.1** (released 26 Nov 2026). Requirements and their status:
 ---
 
 > **The app is the Rust + Tauri version** (1.0.0 and 1.0.1, released 26 Nov 2026; 1.0.2, released 7 Dec 2026; §10). The old 0.x app (Node.js + Electron,
-> last release 0.6.3) is **deprecated**. Its Node server (`app/server.js`, `app/lib/`) is still in the repository only as the
-> reference that the contract tests were written against; features from 1.0.1 exist only in Rust.
+> last release 0.6.3) is **deprecated** and removed from the repository.
 
 ## 1. Goal
 
@@ -31,9 +30,11 @@ Workspace/                   ← the program (the release zip): replaced on upda
   app/
     public/                  the screens (HTML/CSS/JS, no build step) — served by the server
       vendor/                Mermaid (MIT), highlight.js (BSD-3), Monaco (MIT, the Editor, since 1.0.3), bundled for offline use
-    starter/features/        built-in feature definitions (copied into data/features, updated by `version:`)
-    starter/examples/        example projects (added on request)
     help/pages, help/screenshots   the wiki inside the app (made by the release build from docs/wiki)
+  default/
+    features/                built-in feature definitions (copied into data/features, updated by `version:`)
+    mcp/                     the MCP files that come with the app
+  examples/                  example projects (added on request)
   LICENSE
   data/                      ← the client's data: never replaced, not in git
     .workspace.json          installed built-in features and their versions, update state, notices
@@ -60,18 +61,23 @@ Workspace/                   ← the program (the release zip): replaced on upda
 The repository (for developing only):
 
 ```
-rust/                        the app: crates pw-core, pw-server, pw-app (§10)
-app/public, app/starter      the screens and the built-in features (shipped)
-app/server.js, app/lib/      the old 0.x Node server — reference for the contract tests only
-tests/contract/, tests/yaml-corpus/   the safety net (run against the Rust binaries on GitHub)
+app/                         the app: crates pw-core, pw-server, pw-app (app/crates, §10) and the screens (app/public)
+default/                     what comes with the app: built-in features, MCP files, skills
+examples/                    the example projects
+dev/                         for development only:
+  tests/                     the safety net: contract tests, YAML corpus, screen tests (run against the Rust app)
+  checks/                    the checks of the plans
+  tools/                     build-wiki.js, vendor.json, vote/issue list scripts
+  signing/                   the project's own signing certificate (no password; plans/done/SIGNING.md)
 docs/                        this document, requirements, wiki (docs/wiki), plans (docs/plans), release notes
-tools/                       build-wiki.js, vendor.json, yaml helpers, vote/issue list scripts
-signing/                     the project's own signing certificate (no password; plans/done/SIGNING.md)
 ```
+
+Every folder path of the program is written once, in `app/crates/pw-core/src/paths.rs`; the tests, checks and tools take
+theirs from `dev/tests/paths.js`.
 
 **Program and data are separate.** The GitHub repository is only for developing the tool. A live installation never touches git: a new version is downloaded and replaces everything except `data/`.
 
-- **First start:** `data/` is created and the starter features are copied in. Example projects are only added when you click *Add the example projects* on the empty home page.
+- **First start:** `data/` is created and the built-in features are copied in. Example projects are only added when you click *Add the example projects* on the empty home page.
 - **Update:** built-in features that are new in that version are added once (tracked in `.workspace.json`). A built-in feature whose `version:` went up is updated; the old file is kept as `<key>_deprecated.yaml` "(deprecated)" for projects that still use it, and their tab shows **Use the new version** (§4b). A built-in feature the client deleted can be brought back with *Features → Restore built-in features*.
 - **Old layout:** v0.1 kept `features/` and `projects/` next to `app/`; these are moved into `data/` automatically on the first start of a newer version.
 
@@ -108,7 +114,7 @@ Rules:
 | `name`, `description`, `icon`, `color`, `tags`, `status`, `owner`, `created` | Project information, not features |
 | `hide_tabs: [keys]` | Tabs hidden in this project (feature keys, `overview`, `explorer`; `vscode` from before 1.0.3 is ignored) |
 | `.gitignore` (a file in the project folder, not a setting) | Written once when a project is created — blank, from a template, an example project — unless one is there or the project has `location:` (plan GITIGNORE, 1.0.3; `write_project_gitignore` in `pw-core/src/workspace.rs`). Never changed afterwards. |
-| (screen) the switch **Project / Files** | Files is the **Editor** (plan EDITOR, 1.0.3; `app/public/editor.js`, route `#/p/<slug>/_editor`): the project's file list (`/api/fs/tree`) and Monaco from `app/public/vendor/monaco/vs` (0.52.2, listed in `tools/vendor.json`, loaded on first use), one or two files side by side, a maximize button; files are read and saved with `/api/fs/file`. What is open stays in memory while the user moves around (`ED` in editor.js). It replaces the VS Code tab (`_ide`) and the buttons "Open in VS Code", which are gone from the screens; `hide_tabs: [vscode]` is ignored. The VS Code part inside the program (`ide.rs`, the `/api/ide` routes, `/api/fs/vscode`, `ide:` in settings.yaml) is not used by the screens any more and is still to be taken out. |
+| (screen) the switch **Project / Files** | Files is the **Editor** (plan EDITOR, 1.0.3; `app/public/editor.js`, route `#/p/<slug>/_editor`): the project's file list (`/api/fs/tree`) and Monaco from `app/public/vendor/monaco/vs` (0.52.2, listed in `dev/tools/vendor.json`, loaded on first use), one or two files side by side, a maximize button; files are read and saved with `/api/fs/file`. What is open stays in memory while the user moves around (`ED` in editor.js). It replaces the VS Code tab (`_ide`) and the buttons "Open in VS Code", which are gone from the screens; `hide_tabs: [vscode]` is ignored. The VS Code part inside the program (`ide.rs`, the `/api/ide` routes, `/api/fs/vscode`, `ide:` in settings.yaml) is not used by the screens any more and is still to be taken out. |
 | `<feature>:` → `folder:` | Where that feature saves inside the project (plan FOLDERS, 1.0.3). Default: the feature's key; `.` = the project's own folder (the built-in Files and Scripts since 1.0.3). The same for an MCP: `folder:` of its entry under `mcp:` (`mcp_results_folder` in `pw-core/src/mcps.rs`; a path that leaves the project is refused). ComfyUI saves its results in a folder the project names (`results_dir` in `pw-server/src/comfyui.rs`). A template with content from a project that has a feature on the root folder copies the project's files once, without `project.yaml`, hidden entries and the chats (`copy_root_filtered`). |
 | `programs: [blender, …]` | 1.0.1 only: the MCPs of programs. Since 1.0.2 the start moves these names under the feature MCP (§6); the key never becomes a tab |
 | `dashboard:` | The Overview's dashboard blocks (§7, screen 2) |
@@ -153,7 +159,7 @@ aliases: [todo]          # other keys in project.yaml that mean this feature
 | `icon` | book, lightbulb, image, folder, puzzle, plug, chat, kanban, calendar, users, map, diagram, contact, server, table, list, cards, file, terminal, issue, github | by layout |
 | `stores` | `markdown`, `images`, `files`, `records`, `diagram`, `chat`, `github`, `glpi`, `comfyui`, `vcs` | `markdown` |
 | `version` | built-in features only: raised when the app ships a changed definition (§4b) | none |
-| `repo` | github: `owner/name` (any case of the key; a whole github.com address is accepted too, #84). The starter feature is `issue` (aliases `github_issue`, `github`, #83) | none |
+| `repo` | github: `owner/name` (any case of the key; a whole github.com address is accepted too, #84). The built-in feature is `issue` (aliases `github_issue`, `github`, #83) | none |
 | `engine` | issues: `github` (default) or `forgejo` (+ `url`, `token`); chat: `claude` (default), `llm` (any LLM: + `url`, `model`, `token`) or `lmstudio` (+ `url`, `model`) | see left |
 | `layout` | see building blocks | first layout of the store |
 | `folder` | where content goes inside a project | the key (skills: `.claude/skills`, chat: `chats`) |
@@ -188,7 +194,7 @@ A feature can combine only the building blocks below. A truly new look (a new bu
 
 ### 4b. Built-in features (`pw-core::builtin`, plan BUILTIN)
 
-The starter features in `app/starter/features/` are the built-in ones. On every start (`ensure()`), `update_builtins()` compares
+The features in `default/features/` are the built-in ones. On every start (`ensure()`), `update_builtins()` compares
 their `version:` with the installed one: a higher version replaces `data/features/<key>.yaml`; projects that used the old one
 get `feature: <key>_deprecated` (the old file is kept, its name marked "(deprecated)") and a notice. The screen shows the notices once
 as toasts (`featureNotes` in `/api/info`, cleared with `DELETE /api/feature-notes`) and **Use the new version** on such a tab
@@ -204,7 +210,7 @@ ones, `POST /api/builtin-features` restores the ticked ones.
 | `list` | markdown / records | as above | Simple list |
 | `grid` | images | `<folder>/<album>/*.png…` | Album cards (cover, count, date range), drag & drop upload, lightbox (arrow keys, Del moves to trash). Sort by date (newest/oldest), name or size; group by album, month or year; “All albums” shows every picture at once. Dates are the photo's EXIF *date taken* (JPEG), else the file date. Sort/group are remembered per gallery |
 | `files` | files | `<folder>/<subfolder>/*` | Folder browser with upload |
-| `code` | files | `<folder>/**` (any text files) | Explorer limited to the feature folder with a code editor (syntax colours, line numbers, Tab indents, Ctrl+S), *New script* templates (PowerShell, batch, Bash, Python, JS, SQL, …), *Open in VS Code*. Used by the starter feature **Scripts** |
+| `code` | files | `<folder>/**` (any text files) | Explorer limited to the feature folder with a code editor (syntax colours, line numbers, Tab indents, Ctrl+S), *New script* templates (PowerShell, batch, Bash, Python, JS, SQL, …), *Open in VS Code*. Used by the built-in feature **Scripts** |
 | `table` | records | `<folder>/<id>.yaml` | Sortable, filterable table; click a row to edit |
 | `cards` | records | `<folder>/<id>.yaml` | Cards showing the fields (the MCP feature also shows the generated `.mcp.json`) |
 | `kanban` | records | `<folder>/<id>.yaml` | Columns from `columns:`; drag cards between them (this changes the status field) |
@@ -311,7 +317,7 @@ the name a project uses and the name of the project folder for the results. The 
   project names it, the chat says so in a note.
 - **Keys:** `${secret:name}` in a file becomes `${PW_SECRET_NAME}` in `.mcp.json`, and the turn gets the value as a variable,
   as for every connection.
-- **The files that come with the app** are in `app/starter/mcp/` (Blender `uvx blender-mcp`, Unity `http://localhost:8080/mcp`,
+- **The files that come with the app** are in `default/mcp/` (Blender `uvx blender-mcp`, Unity `http://localhost:8080/mcp`,
   Unreal `http://127.0.0.1:8000/mcp`, Godot `uvx godot-ai attach`, OpenSCAD `uvx openscad-mcp`, FreeCAD `freecad-mcp` with
   `FREECAD_MODE=xmlrpc`, and since the plan HIGGSFIELD Higgsfield's own server `https://mcp.higgsfield.ai/mcp`, which needs a
   one-time sign-in with the Claude CLI in a terminal). At the start a missing file is added to `data/mcp/`; a file that is there is only replaced when the
@@ -354,7 +360,7 @@ A button in the MCP tab and one in the Skills tab (`data-defaults="mcp|skills"` 
 `app.js`). `POST /api/defaults/{mcp|skills}` gets the defaults from the app's own repository on GitHub — the repository of the
 update check (`settings.yaml` → `updates: repo:`, normally `GFGMNET/Workspace`), branch `main`:
 
-- **MCPs:** the `*.yaml` files in `app/starter/mcp/` → `data/mcp/`. **Skills:** the folders in `app/starter/skills/` that have a
+- **MCPs:** the `*.yaml` files in `default/mcp/` → `data/mcp/`. **Skills:** the folders in `default/skills/` that have a
   `SKILL.md`, with all their files → `data/skills/<name>/`. (There are no default skills yet.)
 - **The rule** is the one of the start of the app (`Workspace::take_default_mcp`, `take_default_skill`): a default that is
   missing is added; one that is there is only replaced when the one from the repository has a higher `version:` (for a skill:
@@ -417,7 +423,7 @@ Tools: `list_projects`, `get_project`, `create_project`, `update_project_yaml`, 
 
 ### Server (`pw-server`, Rust: axum + tokio)
 
-It binds to `127.0.0.1:4321` (next free port if taken; override with `PORT`). The routes are in `rust/crates/pw-server/src/lib.rs`.
+It binds to `127.0.0.1:4321` (next free port if taken; override with `PORT`). The routes are in `app/crates/pw-server/src/lib.rs`.
 
 | Route | Purpose |
 |---|---|
@@ -467,7 +473,7 @@ Vanilla JavaScript with no build step and no framework. **The look is fixed:** n
 Screens (from the accepted mockup, issue #2):
 
 1. **Workspace home:** *Coming up in all projects* (overdue tasks first, next 14 days), project cards with feature chips and counts, archived projects, the Claude CLI command for the workspace MCP server.
-2. **Project page:** an **Overview** tab first (the project's **dashboard** on top — blocks of `what` (a feature), `show` number or list, `filter` (`field=value`, `field!=value` or a word), `count`, place `x`/`y` and size `w` 1–4 / `h` 1–3, edited with **Edit** (add, remove, drag to move, drag the corner to resize), saved under `dashboard:` in project.yaml. Since 1.0.3 the four parts that were always below it are blocks too, `what: overview` with `show: tiles` (a tile per feature with its count), `upcoming` (*coming up* in the next 30 days from every date field), `open` (open Kanban tasks with overdue ones marked) or `recent` (recently changed items) — drawn as before, without filter or count, plan `docs/plans/done/DASHBOARD-OVERVIEW-BLOCKS.md`; the Overview shows nothing else. Hide it with `overview: false` in project.yaml), then a tab per feature from `project.yaml`, a note saying which `features/*.yaml` defines it, and the `project.yaml` editor, opened from the gear (Manage) menu (#87; it shows as a tab only while open). A **Tabs** button hides tabs per project: `hide_tabs: [keys]` in project.yaml, a project setting like `overview:` (#89). Two layouts (#90), switched in the menu and kept in the browser's storage (`pw-layout`, like the theme): *menu left* (sidebar, feature tabs on top) and *menu top* (`html.layout-top`: the sidebar becomes a top bar with a project drop-down, the feature tabs become a list on the left that collapses to icons, `pw-ftabs`). Below 900 px both use the phone menu. Checked in Chromium and WebKit by `tests/ui/layout.test.js`.
+2. **Project page:** an **Overview** tab first (the project's **dashboard** on top — blocks of `what` (a feature), `show` number or list, `filter` (`field=value`, `field!=value` or a word), `count`, place `x`/`y` and size `w` 1–4 / `h` 1–3, edited with **Edit** (add, remove, drag to move, drag the corner to resize), saved under `dashboard:` in project.yaml. Since 1.0.3 the four parts that were always below it are blocks too, `what: overview` with `show: tiles` (a tile per feature with its count), `upcoming` (*coming up* in the next 30 days from every date field), `open` (open Kanban tasks with overdue ones marked) or `recent` (recently changed items) — drawn as before, without filter or count, plan `docs/plans/done/DASHBOARD-OVERVIEW-BLOCKS.md`; the Overview shows nothing else. Hide it with `overview: false` in project.yaml), then a tab per feature from `project.yaml`, a note saying which `features/*.yaml` defines it, and the `project.yaml` editor, opened from the gear (Manage) menu (#87; it shows as a tab only while open). A **Tabs** button hides tabs per project: `hide_tabs: [keys]` in project.yaml, a project setting like `overview:` (#89). Two layouts (#90), switched in the menu and kept in the browser's storage (`pw-layout`, like the theme): *menu left* (sidebar, feature tabs on top) and *menu top* (`html.layout-top`: the sidebar becomes a top bar with a project drop-down, the feature tabs become a list on the left that collapses to icons, `pw-ftabs`). Below 900 px both use the phone menu. Checked in Chromium and WebKit by `dev/tests/ui/layout.test.js`.
 3. **Features:** list, YAML editor with validation, a sketch of the layout, fields, and which projects use it.
 4. **New project:** name, *Start from* a template or blank, feature tick boxes, and a live `project.yaml` preview you can edit.
 5. **Search** across all projects.
@@ -475,7 +481,7 @@ Screens (from the accepted mockup, issue #2):
 5c. **Project tabs**: features, Explorer and project.yaml (until 1.0.2 also VS Code; since 1.0.3 the switch **Project / Files** opens the Editor instead); tabs that don't fit go into a **More** menu (the open tab stays visible), **+** adds a feature.
 5d. **Manage** (gear icon in the project header): the project folder (copy path, copy the Claude CLI command; until 1.0.2 also "Open in VS Code"), rename (optionally the folder too), remove features from the project (files stay), save as template (7f), archive (moves the folder to `projects/_archive/`, hidden from the list; *Archived projects* on the home page restores or deletes them), delete (type the name to confirm; deletes `projects/<slug>` only).
 6. **Explorer:** every project has an *Explorer* tab with the whole project folder as a tree (incl. `project.yaml`, `.claude/`, `.mcp.json`), and the sidebar has a workspace explorer (features + all projects). Text files open in the code editor (Markdown with preview, images shown); new file/folder, upload, rename/move, delete (to `.trash`), download. Saving a `project.yaml` or feature YAML is validated first.
-7a. **Ticket (GLPI, 1.0):** feature `stores: glpi`, layout `tickets` (`app/starter/features/ticketsystem.yaml`). `pw-server::glpi` talks to GLPI 11's REST API (`apirest.php`): per request it opens a session with the user token (+ app token), finds the ITIL category with the project's name or creates it, and works only on tickets of that category (others answer 404); then it closes the session. Settings `url`, `user`, `user_token`, `app_token` come from the feature in `project.yaml`, the tokens as `${secret:…}`. Addresses: `GET/POST /api/projects/{p}/f/{f}/tickets`, `GET/PATCH …/tickets/{id}`, `POST …/tickets/{id}/followups|solution`. Rich text from GLPI is shown as plain text. Tests: `tests/contract/tickets.test.js` (fake GLPI), plan check `docs/plans/checks/glpi-check.js` (real test server). Plan: [plans/done/TICKETSYSTEM.md](plans/done/TICKETSYSTEM.md).
+7a. **Ticket (GLPI, 1.0):** feature `stores: glpi`, layout `tickets` (`default/features/ticketsystem.yaml`). `pw-server::glpi` talks to GLPI 11's REST API (`apirest.php`): per request it opens a session with the user token (+ app token), finds the ITIL category with the project's name or creates it, and works only on tickets of that category (others answer 404); then it closes the session. Settings `url`, `user`, `user_token`, `app_token` come from the feature in `project.yaml`, the tokens as `${secret:…}`. Addresses: `GET/POST /api/projects/{p}/f/{f}/tickets`, `GET/PATCH …/tickets/{id}`, `POST …/tickets/{id}/followups|solution`. Rich text from GLPI is shown as plain text. Tests: `dev/tests/contract/tickets.test.js` (fake GLPI), plan check `dev/checks/glpi-check.js` (real test server). Plan: [plans/done/TICKETSYSTEM.md](plans/done/TICKETSYSTEM.md).
 7b. **Help** (route `#/help[/<page>]`): the wiki pages inside the app with a search (`pw-server::help`; pages from `app/help/pages`, in a development folder `docs/wiki`). Wiki links stay in the app, GitHub screenshot links are served from `/help-img/`. The **(i)** next to a feature shows its info line on hover and opens its page in a side panel (`helpPanel`).
 7. **VS Code tab (full VS Code in the app) — until 1.0.2; replaced by the Editor in 1.0.3 (plan EDITOR). The tab is gone from the screens; what follows describes the part that is still inside the program, unused, until it is taken out:** (values in `settings.yaml` are quoted: a value starting with `{` would be read as a YAML mapping; files from older versions are repaired on read) shows the browser version of VS Code, opened on the project folder, in an embedded frame. From 1.0 the tab starts it by itself when it is opened (no button; "VS Code is starting…" meanwhile), shows only the editor, and says "VS Code is not installed" with the download link when the `code` command is missing ([plans/done/VSCODE.md](plans/done/VSCODE.md)). By default the app starts the installed VS Code's own web server (`code serve-web --server-base-path /ide`, downloads its web part once) on `127.0.0.1:8740` with a random connection token (kept in `data/.ide-token`), and stops it when the app exits. Starting is safe against double clicks and timing (#104): a second start waits for the first; when the port is already taken (a VS Code still getting ready), no second one is started; the editor is shown only when VS Code's own page answers with the token (not just the port); and the open VS Code tab is not rebuilt when files in the project change. The browser never talks to that port directly: the app **reverse-proxies `/ide/…` (HTTP and WebSockets)** on its own address and removes frame-blocking headers, so the embedded VS Code is same-site and browsers don't block it (#30). Settings from v0.3.0 (direct `http://{host}:{port}` URLs) are upgraded automatically; code-server, which serves at its root, uses `strip_base: true`. The command, port and URL are set in `data/settings.yaml` (`ide:`), so code-server or OpenVSCode Server can be used instead. (Before 1.0 a row of buttons — Reload, Open in new window, Desktop VS Code, Stop — was shown above the editor; it was removed by decision.)
 8. **VS Code buttons — until 1.0.2; gone from the screens in 1.0.3 (the route `/api/fs/vscode` is still in the program, unused):** *Open in VS Code* in Manage and on every file run the `code` command (`VSCODE_COMMAND` to override) to open the project folder in the installed VS Code and jump to the file. If `code` is not on the PATH the browser is asked to open a `vscode://file/…` link.
@@ -575,8 +581,8 @@ only the local workspace and gets no Tauri commands; other links open in the sys
 | Component | Source of CVEs | How it is kept current |
 |---|---|---|
 | Browser engine | — | not shipped: WebView2 (Windows Update) and WebKitGTK (the Linux distribution) |
-| Rust crates | few | `rust/Cargo.lock` committed, builds `--locked`; `cargo-deny` (`.github/workflows/rust-security.yml`, `rust/deny.toml`) on every change and every Monday; a finding opens an issue `security-check`; fixed with *Rust lock update* |
-| Bundled JS libraries (Mermaid, highlight.js, Monaco since 1.0.3) | few | `tools/vendor.json`; `security.yml` (*Bundled libraries*) checks npm for newer versions and advisories → issue |
+| Rust crates | few | `app/Cargo.lock` committed, builds `--locked`; `cargo-deny` (`.github/workflows/rust-security.yml`, `app/deny.toml`) on every change and every Monday; a finding opens an issue `security-check`; fixed with *Rust lock update* |
+| Bundled JS libraries (Mermaid, highlight.js, Monaco since 1.0.3) | few | `dev/tools/vendor.json`; `security.yml` (*Bundled libraries*) checks npm for newer versions and advisories → issue |
 | Our own code | logic mistakes | CodeQL (`codeql.yml`, every push and weekly); contract tests on Windows + Linux |
 | Build workflows | supply chain | Dependabot (`.github/dependabot.yml`) for GitHub Actions |
 
@@ -586,7 +592,7 @@ only the local workspace and gets no Tauri commands; other links open in the sys
 Labels (2026-11-25): `security` only for a real security problem (one issue per problem); the automatic message of the Rust
 security check gets `security-check`. Public list: wiki *Known security issues*.
 
-**Signing:** Windows programs are signed with the project's own certificate (`signing/`, plans/done/SIGNING.md); the updater accepts only that fingerprint.
+**Signing:** Windows programs are signed with the project's own certificate (`dev/signing/`, plans/done/SIGNING.md); the updater accepts only that fingerprint.
 
 ## 7a. Documentation
 
@@ -594,23 +600,23 @@ security check gets `security-check`. Public list: wiki *Known security issues*.
 |---|---|---|
 | `README.md` | first look, start, update | repo root |
 | `docs/GETTING-STARTED.md` | new users: install, first project, first feature, Claude, VS Code, updating | repo + wiki *Getting-Started* |
-| `docs/wiki/*.md` | user guide: projects, features (all settings), **a page per starter feature** (`Feature-<Name>.md`: all its options, examples, what it stores), building blocks, Claude, Editor (since 1.0.3; before: VS Code & Explorer), data & updates, FAQ | GitHub wiki |
+| `docs/wiki/*.md` | user guide: projects, features (all settings), **a page per built-in feature** (`Feature-<Name>.md`: all its options, examples, what it stores), building blocks, Claude, Editor (since 1.0.3; before: VS Code & Explorer), data & updates, FAQ | GitHub wiki |
 | Help in the app | *Help & wiki* in the sidebar (all wiki pages, offline, with search); the (i) on every feature opens its page in a side panel | `app/help/pages` (from `docs/wiki` at release) |
 | `CLAUDE.md`, `AGENTS.md`, `docs/HANDOVER.md`, `docs/TRANSFER-CHECKLIST.md`, `docs/NOT-REQUESTED-2026-11-26.md`, `docs/FORGOTTEN-2026-11-26.md`, `docs/AGENT-GUIDE.md`, `docs/LAYOUT-AND-DESIGN.md`, `docs/SKILLS.md` | AI assistants and new developers: rules, decisions, where things stand, how to build, the fixed look | repo |
 | `docs/DESIGN.md` | developers: architecture and rebuild guide | repo + wiki *Design* |
 | `docs/REQUIREMENTS.md` | everyone: every requirement with status and issue | repo + wiki *Requirements* |
 
-The GitHub wiki is **generated**: `tools/build-wiki.js` copies `docs/wiki/` and turns the three documents above into wiki pages (links and screenshots rewritten). The workflow `.github/workflows/wiki.yml` runs it on every push to `main` that touches `docs/` and pushes the result to the wiki. Edit the files in `docs/`, never in the wiki itself. One-time setup: the first wiki page must be created on GitHub once, because GitHub only creates the wiki repository then.
+The GitHub wiki is **generated**: `dev/tools/build-wiki.js` copies `docs/wiki/` and turns the three documents above into wiki pages (links and screenshots rewritten). The workflow `.github/workflows/wiki.yml` runs it on every push to `main` that touches `docs/` and pushes the result to the wiki. Edit the files in `docs/`, never in the wiki itself. One-time setup: the first wiki page must be created on GitHub once, because GitHub only creates the wiki repository then.
 
 **Wiki pages filled in automatically (2026-11-25).** The wiki workflow also runs once a day and when an issue with one of the labels below is opened, changed, closed or (un)labelled, and fills tables on the built
 pages only (never on `main`; the copies in `docs/` keep a placeholder row that says so):
 
 | Wiki page | Filled by | From |
 |---|---|---|
-| Vote for features | `tools/vote-counts.js` (`<!-- votes:start/end -->`) | open issues with label `vote` created by GFGMNET, 👍/👎 on the first post |
-| Known bugs | `tools/issue-list.js` (`<!-- list:start/end -->`) | all issues with label `bug` (open / fixed with milestone / closed) |
-| Known hiccups | `tools/issue-list.js` | all issues with label `hiccup` |
-| Known security issues | `tools/issue-list.js` | all issues with label `security` (fixed / open — being fixed / not fixed) |
+| Vote for features | `dev/tools/vote-counts.js` (`<!-- votes:start/end -->`) | open issues with label `vote` created by GFGMNET, 👍/👎 on the first post |
+| Known bugs | `dev/tools/issue-list.js` (`<!-- list:start/end -->`) | all issues with label `bug` (open / fixed with milestone / closed) |
+| Known hiccups | `dev/tools/issue-list.js` | all issues with label `hiccup` |
+| Known security issues | `dev/tools/issue-list.js` | all issues with label `security` (fixed / open — being fixed / not fixed) |
 
 **Issues from users:** the form *New idea* (`.github/ISSUE_TEMPLATE/new-idea.yml`: short name, what it should do, why, "I checked
 the idea list") gives the label `idea`; normal issues stay possible. The maintainer decides bug or hiccup and sets the label. `duplicate-check.yml` compares a new idea with open ideas and votes, and a bug (when the label `bug` is set) with all bugs, by the words of the title (prefixes like "Idea:" ignored, 40 % alike); it comments the matches and adds `possible-duplicate`.
@@ -659,22 +665,22 @@ Values follow YAML 1.2, so `2026-11-18`, `00:11:22:33:44:55` and `yes` stay text
 
 | What | Where | Runs |
 |---|---|---|
-| Unit checks (0.x logic, screens' syntax, example data) | `app/test/smoke.js` (`npm test`) | every push |
-| Rust unit tests | `cargo test -p pw-core -p pw-server` | every push to `rust/`, every build |
-| API contract tests: every route, answers, errors, files on disk, security checks, chat stream with a fake Claude CLI, fakes for GitHub, updates and VS Code, the MCP server | `tests/contract/` (`npm run test:contract`) | every push, Linux + Windows |
-| YAML corpus: how each file is read (golden answers), comments kept on update | `tests/yaml-corpus/` (`npm run test:yaml`; regenerate with `tools/yaml-golden.js`) | every push |
-| Editor screen (the real page with the real Monaco) | `tests/ui/editor.test.js` | every push (`tests.yml`: Chromium + WebKit; `rust.yml`: against the Rust server) |
+| Screens' syntax | `dev/tests/smoke.js` (`node dev/tests/smoke.js`) | every push |
+| Rust unit tests | `cargo test -p pw-core -p pw-server` | every push to `app/`, every build |
+| API contract tests: every route, answers, errors, files on disk, security checks, chat stream with a fake Claude CLI, fakes for GitHub, updates and VS Code, the MCP server | `dev/tests/contract/` (`node dev/tests/contract/run.js`) | every push, Linux + Windows |
+| YAML corpus: how each file is read (golden answers), comments kept on update | `dev/tests/yaml-corpus/` (`node --test dev/tests/yaml-corpus/yaml.test.js`) | every push |
+| Editor screen (the real page with the real Monaco) | `dev/tests/ui/editor.test.js` | every push (`rust.yml`: Chromium + WebKit, against the Rust server) |
 | The old VS Code part with the real `code serve-web` (unused since 1.0.3) | *VS Code tab check* workflow | by hand |
 
-The contract tests and the corpus test any implementation: `PW_SERVER_CMD="… {port}"`, `PW_MCP_CMD`, `PW_YAML_CMD` (set by `rust.yml` to the Rust binaries). Tests for features that only exist in Rust use `{ skip: !process.env.PW_SERVER_CMD }`. Rust can't be built in Claude's environment: push and read the GitHub job logs.
+The contract tests and the corpus run against the Rust app: `PW_SERVER_CMD="… {port}"`, `PW_MCP_CMD`, `PW_YAML_CMD` are required (set by `rust.yml` to the Rust binaries). Rust can't be built in Claude's environment: push and read the GitHub job logs.
 
 ## 9. Rebuilding it
 
 ```
 git clone https://github.com/GFGMNET/Workspace
-cd Workspace/rust
+cd Workspace/app
 cargo build --release --locked           # needs Rust; on Linux also the WebKitGTK 4.1 development packages
-cd .. && PW_SERVER_CMD="rust/target/release/workspace-server {port}" npm run test:contract
+cd .. && PW_SERVER_CMD="app/target/release/workspace-server {port}" PW_MCP_CMD="app/target/release/workspace-server mcp" node dev/tests/contract/run.js
 ```
 
 Or push to `main` and let `.github/workflows/rust.yml` build and test on Linux and Windows.
@@ -711,7 +717,7 @@ The detailed plan (inventory, crates, phases with exit criteria, tests, risks, d
 **Status:** all phases ✅ — 1.0.0, 1.0.1 and 1.0.2 are released. The Rust server passes the whole API contract suite (incl. chat, VS Code proxy, updates,
 GitHub issues, MCP server) and the YAML corpus (33/33) on Linux and Windows. 1.0 is built for **Windows 11 x64 and Linux x64** only:
 no Windows 10 (#73), no arm64 (#64), no macOS (#56) — decided 2026-11-18.
-The code is in `rust/`; the plan and status: [MIGRATION-RUST.md](MIGRATION-RUST.md).
+The code is in `app/crates/`; the plan and status: [MIGRATION-RUST.md](MIGRATION-RUST.md).
 
 **Name:** from 1.0 the app is called **Workspace** everywhere (window, tray, notifications, `Workspace.exe`, `workspace` on Linux,
 downloads `workspace-vX.Y.Z-…zip`); decided 2026-11-18 (#77). The MCP server keeps the name `project-workspace` (`workspace` is reserved
@@ -763,10 +769,10 @@ app/public    the screens, served by pw-server
 
 **Security work that comes with it**
 - rustls instead of OpenSSL, minimal crate features ✅. `cargo-deny` checks vulnerabilities, licences and sources on every change
-  and every Monday (`.github/workflows/rust-security.yml`, `rust/deny.toml`; a weekly finding opens an issue with the label `security-check`) ✅; `rust/Cargo.lock` is
+  and every Monday (`.github/workflows/rust-security.yml`, `app/deny.toml`; a weekly finding opens an issue with the label `security-check`) ✅; `app/Cargo.lock` is
   committed and builds use `--locked` ✅ (#72). Weekly check like 7g, for crates.
 - **Trusted releases:** Windows programs are signed with the project's own certificate ([plans/done/SIGNING.md](plans/done/SIGNING.md)):
-  `signing/` holds the certificate with its key (no password), the public part and the fingerprint; `build-rust.yml` signs with it; the updater (`updater.rs` `check_signature`, 0.x `updater.js`) accepts only that fingerprint and an
+  `dev/signing/` holds the certificate with its key (no password), the public part and the fingerprint; `build-rust.yml` signs with it; the updater (`updater.rs` `check_signature`, 0.x `updater.js`) accepts only that fingerprint and an
   unchanged file. Windows reports "not trusted" until the certificate is installed (wiki: Signing certificate).
 - The security check of 7g then watches crates and the bundled JS libraries; there is no browser engine of our own to patch.
 

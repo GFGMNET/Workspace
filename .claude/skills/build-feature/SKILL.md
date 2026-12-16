@@ -12,7 +12,7 @@ the maintainer in plain words — no new design of your own.
 
 ## Before you start
 
-1. Read the plan completely, its pictures in `docs/plans/img/`, and its check in `docs/plans/checks/`.
+1. Read the plan completely, its pictures in `docs/plans/img/`, and its check in `dev/checks/`.
 2. Read `docs/LAYOUT-AND-DESIGN.md`. The look is fixed: reuse the existing parts; add CSS only at the end of `app.css`.
 3. Read `docs/AGENT-GUIDE.md` §3 (where things go).
 
@@ -20,21 +20,21 @@ the maintainer in plain words — no new design of your own.
 
 | Piece | Where |
 |---|---|
-| A new storage type (`stores:`) | `rust/crates/pw-core/src/workspace.rs`: `STORES`, `layouts()`, `default_layout()`, `count_items()` if it has no files |
+| A new storage type (`stores:`) | `app/crates/pw-core/src/workspace.rs`: `STORES`, `layouts()`, `default_layout()`, `count_items()` if it has no files |
 | A new project setting (not a tab) | `META_KEYS` in `workspace.rs` (otherwise the key becomes a feature tab) |
-| Server code that talks to another program | a new module `rust/crates/pw-server/src/<name>.rs`, `pub mod <name>;` and routes in `lib.rs` |
+| Server code that talks to another program | a new module `app/crates/pw-server/src/<name>.rs`, `pub mod <name>;` and routes in `lib.rs` |
 | Logic on files | `pw-core` (`items.rs`, `projects.rs`, …) — keep `pw-core` free of network code |
 | The screen | `VIEWS.<layout>` in `app/public/views.js` |
-| A built-in feature | `app/starter/features/<key>.yaml` (first comment line = description; raise `version:` when an existing one changes) |
+| A built-in feature | `default/features/<key>.yaml` (first comment line = description; raise `version:` when an existing one changes) |
 | Settings with passwords / tokens | `${secret:name}` in `project.yaml`, resolved with `ws.secrets_resolve()` only while the request runs; never written to a file; masked in error texts |
 
 ## Tests
 
-- Contract test `tests/contract/<name>.test.js` (Node `node:test`, helpers in `tests/contract/helpers.js`:
-  `startServer`, `s.api`, `fakeHttp`). Features that exist only in Rust: `const RUST = !!process.env.PW_SERVER_CMD` and
-  `{ skip: !RUST }`. Use fakes for other servers; never real accounts. Test data only in temp folders.
+- Contract test `dev/tests/contract/<name>.test.js` (Node `node:test`, helpers in `dev/tests/contract/helpers.js`:
+  `startServer`, `s.api`, `fakeHttp`; repository paths from `dev/tests/paths.js`). They run against the Rust app
+  (`PW_SERVER_CMD`). Use fakes for other servers; never real accounts. Test data only in temp folders.
 - Rust unit tests in the module (`#[cfg(test)]`) where it helps.
-- Run `npm test` and `npm run test:contract` locally (Rust tests are skipped locally — Rust can't be built here).
+- Run `node dev/tests/smoke.js`, and the contract tests against a local Rust server if one can be built (AGENT-GUIDE §12).
 - Push to `main`; `rust.yml` builds and tests on Linux and Windows. Read failed job logs:
   `gh api repos/GFGMNET/Workspace/actions/jobs/<id>/logs`. Fix and push again until green.
 

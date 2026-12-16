@@ -24,12 +24,12 @@ When he asks for a fast track, answer first with these three things — short, c
 
 - Normal versions: `1.0.1`, `1.0.2`, … · urgent fixes and fast-track features: four numbers, the next free one (`1.0.3.1`, then `1.0.3.2`) · betas for the next version (pre-releases,
   never offered to installed apps): ask which numbering the maintainer wants (for 1.0.1 `0.9.2.N` was planned, but 1.0.1 was released without a beta; the betas of 1.0.2 were `0.9.3.N`, those of 1.0.3 `0.9.4.N`).
-- The version comes from the workflow input, not from a file (`rust/Cargo.toml` stays as it is; changing it would also
+- The version comes from the workflow input, not from a file (`app/Cargo.toml` stays as it is; changing it would also
   need a new `Cargo.lock`).
 
 ## Steps
 
-1. `main` is clean; `npm test` passes; the latest `tests.yml` and `rust.yml` runs on `main` are green (Windows + Linux).
+1. `main` is clean; `node dev/tests/smoke.js` passes; the latest `tests.yml` and `rust.yml` runs on `main` are green (Windows + Linux).
 2. **Security gate** (skill `security-gate`): Rust security check and CodeQL green. Never release with a red one.
 3. **Go through every document** (decided by the maintainer on 8 Dec 2026; the last check before every release, not optional. The documents are updated with every change anyway — this step only makes sure nothing was missed):
    list them all (`git ls-files '*.md'`) and check each against what this version changes — the documents for users (wiki,

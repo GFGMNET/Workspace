@@ -1,3 +1,3 @@
-tests/yaml-corpus/** text eol=lf
-tests/contract/fakes/*.js text eol=lf
+dev/tests/yaml-corpus/** text eol=lf
+dev/tests/contract/fakes/*.js text eol=lf
 *.cmd text eol=crlf

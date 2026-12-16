@@ -60,7 +60,7 @@ short message says so and nothing is changed.
 
 ## The definition
 
-This is the starter definition. Change it under **Features** in the app, or in the file, and every project that uses it follows.
+This is the default definition. Change it under **Features** in the app, or in the file, and every project that uses it follows.
 
 ```yaml
 # Agent skills (the open Agent Skills standard). Each skill is skills/<name>/SKILL.md

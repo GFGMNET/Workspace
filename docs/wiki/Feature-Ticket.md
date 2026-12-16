@@ -39,7 +39,7 @@ Put both tokens into **Settings → Secrets** under these names. They are never 
 
 ## The definition
 
-This is the starter definition. Change it under **Features** in the app, or in the file, and every project that uses it follows.
+This is the default definition. Change it under **Features** in the app, or in the file, and every project that uses it follows.
 
 ```yaml
 # Tickets of a GLPI 11 server (plan: docs/plans/done/TICKETSYSTEM.md). Set it up in each project's project.yaml:

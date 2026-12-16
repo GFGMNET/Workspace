@@ -95,7 +95,7 @@ The user picks one with the button in the sidebar (kept in the browser, `pw-layo
 
 - **Menu left** (default): dark sidebar left (projects, search, Help, Features, Secrets, theme), feature tabs on top.
 - **Menu top** (`html.layout-top`): the sidebar becomes a top bar with a project drop-down; feature tabs become a list on the left.
-- Below 900 px both use the phone menu. `tests/ui/layout.test.js` checks both in Chromium and WebKit.
+- Below 900 px both use the phone menu. `dev/tests/ui/layout.test.js` checks both in Chromium and WebKit.
 
 A new screen must work in both and in light and dark mode. Look at it in both before you say it is done.
 
@@ -111,5 +111,5 @@ A new screen must work in both and in light and dark mode. Look at it in both be
 2. Uses the parts in section 3 and the tokens in section 2.
 3. Works in menu-left and menu-top, light and dark, and at phone width.
 4. Text is escaped; nothing from a server goes into `innerHTML` unescaped.
-5. `npm test` passes (it checks the screens' JavaScript syntax).
+5. `node dev/tests/smoke.js` passes (it checks the screens' JavaScript syntax).
 6. Docs: the wiki page of the feature has a short "Using it" part that matches the screen.

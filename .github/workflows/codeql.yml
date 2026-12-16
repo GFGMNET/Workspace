@@ -28,7 +28,6 @@ jobs:
           config: |
             paths-ignore:
               - app/public/vendor
-              - app/lib/vendor
       - uses: github/codeql-action/analyze@v4
         with:
           category: /language:${{ matrix.language }}

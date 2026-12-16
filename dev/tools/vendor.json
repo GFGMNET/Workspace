@@ -1,0 +1,18 @@
+{
+  "_comment": "Libraries bundled with the app (no npm packages at runtime). Checked weekly by .github/workflows/security.yml.",
+  "highlight.js": {
+    "version": "11.12.0",
+    "path": "app/public/vendor/highlight.min.js",
+    "update": "node dev/tools/build-highlight.js <path to node_modules/highlight.js>"
+  },
+  "mermaid": {
+    "version": "12.3.0",
+    "path": "app/public/vendor/mermaid.min.js",
+    "update": "copy node_modules/mermaid/dist/mermaid.min.js"
+  },
+  "monaco-editor": {
+    "version": "0.52.2",
+    "path": "app/public/vendor/monaco/vs",
+    "update": "Actions → Update bundled libraries → monaco: <version> (copies node_modules/monaco-editor/min/vs; the version must still have min/vs/loader.js)"
+  }
+}

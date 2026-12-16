@@ -1,4 +1,4 @@
-# Runs the feasibility checks of the plans in docs/plans/checks/ on Windows and Linux machines,
+# Runs the feasibility checks of the plans in dev/checks/ on Windows and Linux machines,
 # with test servers set up only for the run. Started by hand (Actions → "Plan checks") or by Claude.
 name: Plan checks
 
@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       plan:
-        description: "Which plan to check: all, git-svn, vscode, signing, glpi, dashboard, comfyui, lmstudio, help, forgejo, builtin, layouts, skills, opengame, mcp-yaml, skills-folder, dashboard-overview-blocks, gitignore, folders, editor working-together, any-llm or repo-structure"
+        description: "Which plan to check: all, git-svn, vscode, signing, glpi, dashboard, comfyui, lmstudio, help, forgejo, builtin, layouts, skills, opengame, mcp-yaml, skills-folder, dashboard-overview-blocks, gitignore, folders, editor working-together or any-llm"
         default: all
 
 permissions:
@@ -82,7 +82,7 @@ jobs:
       - name: Git/SVN integration plan — read access with login
         env:
           PYTHON: ${{ runner.os == 'Windows' && 'python' || 'python3' }}
-        run: sh docs/plans/checks/git-svn-read-check.sh
+        run: sh dev/checks/git-svn-read-check.sh
 
   vscode:
     if: inputs.plan == 'all' || inputs.plan == 'vscode'
@@ -104,9 +104,9 @@ jobs:
           node-version: 22
       - uses: Swatinem/rust-cache@v2
         with:
-          workspaces: rust
+          workspaces: app
       - name: Build the app server (1.0)
-        working-directory: rust
+        working-directory: app
         run: cargo build -p pw-server --release --locked
       - name: VS Code (portable, own folder so the check can also hide it)
         run: |
@@ -126,8 +126,8 @@ jobs:
           if [ "$RUNNER_OS" = Linux ]; then npx playwright install --with-deps chromium > /dev/null; else npx playwright install chromium > /dev/null; fi
       - name: VS Code plan — editor opens inside the app without a button
         env:
-          PW_SERVER_CMD: ${{ github.workspace }}/rust/target/release/workspace-server {port}
-        run: code --version | head -1; node docs/plans/checks/vscode-check.js
+          PW_SERVER_CMD: ${{ github.workspace }}/app/target/release/workspace-server {port}
+        run: code --version | head -1; node dev/checks/vscode-check.js
       - uses: actions/upload-artifact@v7
         if: always()
         with:
@@ -141,14 +141,14 @@ jobs:
       - uses: actions/checkout@v7
       - uses: Swatinem/rust-cache@v2
         with:
-          workspaces: rust
+          workspaces: app
       - name: Build the app server (1.0) to have a real program to sign
-        working-directory: rust
+        working-directory: app
         run: cargo build -p pw-server --release --locked
       - name: Signing plan — own certificate
         shell: pwsh
         timeout-minutes: 10
-        run: pwsh docs/plans/checks/signing-check.ps1 -Exe rust/target/release/workspace-server.exe
+        run: pwsh dev/checks/signing-check.ps1 -Exe app/target/release/workspace-server.exe
 
   glpi:
     if: inputs.plan == 'all' || inputs.plan == 'glpi'
@@ -169,7 +169,7 @@ jobs:
           GLPI_USER: Hermes
           GLPI_TOKEN: ${{ secrets.GLPI_TOKEN }}
           GLPI_APP_TOKEN: ${{ secrets.GLPI_APP_TOKEN }}
-        run: node docs/plans/checks/glpi-check.js
+        run: node dev/checks/glpi-check.js
 
   dashboard:
     if: inputs.plan == 'all' || inputs.plan == 'dashboard'
@@ -190,9 +190,9 @@ jobs:
           node-version: 22
       - uses: Swatinem/rust-cache@v2
         with:
-          workspaces: rust
+          workspaces: app
       - name: Build the app server (1.0)
-        working-directory: rust
+        working-directory: app
         run: cargo build -p pw-server --release --locked
       - name: Browsers (Chromium + WebKit)
         run: |
@@ -200,8 +200,8 @@ jobs:
           if [ "$RUNNER_OS" = Linux ]; then npx playwright install --with-deps chromium webkit > /dev/null; else npx playwright install chromium webkit > /dev/null; fi
       - name: Dashboard plan — edit, move, resize; data per feature; saved per project
         env:
-          PW_SERVER_CMD: ${{ github.workspace }}/rust/target/release/workspace-server {port}
-        run: node docs/plans/checks/dashboard-check.js
+          PW_SERVER_CMD: ${{ github.workspace }}/app/target/release/workspace-server {port}
+        run: node dev/checks/dashboard-check.js
 
   # docs/plans/done/COMFYUI.md: a real ComfyUI (latest release, on the processor — no graphics card, no AI model needed),
   # reached by its network address; then the results are shown in WebKit (Linux) and Edge = WebView2 (Windows).
@@ -230,7 +230,7 @@ jobs:
       - name: Check (workflows, prompt text, run, results, saved, network)
         run: |
           ip=$(hostname -I | awk '{print $1}')
-          COMFY_URL="http://$ip:8188" node docs/plans/checks/comfyui-check.js "$RUNNER_TEMP/out"
+          COMFY_URL="http://$ip:8188" node dev/checks/comfyui-check.js "$RUNNER_TEMP/out"
       - name: ComfyUI log
         if: always()
         run: tail -n 60 "$RUNNER_TEMP/comfy.log" || true
@@ -239,7 +239,7 @@ jobs:
         run: |
           npm i --no-save --no-audit --no-fund playwright@1.49.1 > /dev/null
           npx playwright install --with-deps webkit > /dev/null
-          node docs/plans/checks/comfyui-media-check.js "$RUNNER_TEMP/out" webkit
+          node dev/checks/comfyui-media-check.js "$RUNNER_TEMP/out" webkit
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -265,7 +265,7 @@ jobs:
       - name: Gallery in Edge (= WebView2, Windows)
         run: |
           npm i --no-save --no-audit --no-fund playwright@1.49.1 > /dev/null
-          node docs/plans/checks/comfyui-media-check.js "$RUNNER_TEMP/out" msedge
+          node dev/checks/comfyui-media-check.js "$RUNNER_TEMP/out" msedge
 
   # COMFYUI.md: results also in the Gallery (video and audio too) — the real ComfyUI results, served by the 1.0 app server,
   # played in WebKit (Linux) and Edge = WebView2 (Windows).
@@ -291,9 +291,9 @@ jobs:
           node-version: 22
       - uses: Swatinem/rust-cache@v2
         with:
-          workspaces: rust
+          workspaces: app
       - name: Build the app server (1.0)
-        working-directory: rust
+        working-directory: app
         run: cargo build -p pw-server --release --locked
       - uses: actions/download-artifact@v8
         with:
@@ -305,8 +305,8 @@ jobs:
           if [ "$RUNNER_OS" = Linux ]; then npx playwright install --with-deps webkit > /dev/null; fi
       - name: Gallery — pictures, video, audio served by the app
         env:
-          PW_SERVER_CMD: ${{ github.workspace }}/rust/target/release/workspace-server {port}
-        run: node docs/plans/checks/comfyui-gallery-check.js "$RUNNER_TEMP/out" ${{ matrix.engine }}
+          PW_SERVER_CMD: ${{ github.workspace }}/app/target/release/workspace-server {port}
+        run: node dev/checks/comfyui-gallery-check.js "$RUNNER_TEMP/out" ${{ matrix.engine }}
 
   # LM Studio plan (Chat feature, engine: lmstudio): a real LM Studio without screen (llmster) with a small Qwen model,
   # on the processor; the app's file tools (read, create, change, delete, run) are played by the check.
@@ -336,7 +336,7 @@ jobs:
         run: |
           ip=$(hostname -I | awk '{print $1}')
           if curl -sf "http://$ip:1234/v1/models" > /dev/null; then u="http://$ip:1234"; else echo "not reachable by network address"; u="http://$ip:1234"; fi
-          LMS_URL="$u" node docs/plans/checks/lmstudio-check.js "$RUNNER_TEMP/lms"
+          LMS_URL="$u" node dev/checks/lmstudio-check.js "$RUNNER_TEMP/lms"
 
   lmstudio-windows:
     if: inputs.plan == 'all' || inputs.plan == 'lmstudio'
@@ -349,7 +349,7 @@ jobs:
       - name: The app's file tools on Windows (the model's calls from the Linux run)
         env:
           REPLAY: '1'
-        run: node docs/plans/checks/lmstudio-check.js "$env:RUNNER_TEMP\lms"
+        run: node dev/checks/lmstudio-check.js "$env:RUNNER_TEMP\lms"
 
   # Help & wiki inside the app (1.2.2): the real wiki pages with the app's renderer, offline, in WebKit (Linux) and Edge (Windows).
   help:
@@ -376,7 +376,7 @@ jobs:
       - name: Help & wiki — bundle, order, links, pictures offline, search, (i) hover/click
         env:
           ENGINES: ${{ matrix.engines }}
-        run: node docs/plans/checks/help-check.js
+        run: node dev/checks/help-check.js
 
   # Forgejo in the issues feature: a real Forgejo (latest release, Docker), reached by its network address.
   forgejo:
@@ -399,7 +399,7 @@ jobs:
       - name: Check (network, list, fields, filter, private repo, create + comment)
         run: |
           ip=$(hostname -I | awk '{print $1}')
-          FORGEJO_URL="http://$ip:3000" node docs/plans/checks/forgejo-check.js
+          FORGEJO_URL="http://$ip:3000" node dev/checks/forgejo-check.js
 
   # Built-in features: restore and update (1.0.1) — against the 1.0 app server.
   builtin:
@@ -419,15 +419,15 @@ jobs:
           node-version: 22
       - uses: Swatinem/rust-cache@v2
         with:
-          workspaces: rust
+          workspaces: app
       - name: Build the app server (1.0)
-        working-directory: rust
+        working-directory: app
         run: cargo build -p pw-server --release --locked
       - name: Check (missing, restore, update with deprecated copy, projects keep the old one)
         env:
           PW_INSTALL: ${{ github.workspace }}
-          PW_SERVER_CMD: ${{ github.workspace }}/rust/target/release/workspace-server {port}
-        run: node docs/plans/checks/builtin-check.js
+          PW_SERVER_CMD: ${{ github.workspace }}/app/target/release/workspace-server {port}
+        run: node dev/checks/builtin-check.js
 
   # More layouts for text (1.0.1): Journal, Book, Sticky notes, Board, Table, Blog — against the 1.0 app server, plus
   # full screen / drag & drop / editing in place in Chromium (like WebView2) and WebKit (like WebKitGTK).
@@ -448,9 +448,9 @@ jobs:
           node-version: 22
       - uses: Swatinem/rust-cache@v2
         with:
-          workspaces: rust
+          workspaces: app
       - name: Build the app server (1.0)
-        working-directory: rust
+        working-directory: app
         run: cargo build -p pw-server --release --locked
       - name: Browsers (Chromium + WebKit)
         run: |
@@ -459,8 +459,8 @@ jobs:
       - name: Check
         env:
           PW_INSTALL: ${{ github.workspace }}
-          PW_SERVER_CMD: ${{ github.workspace }}/rust/target/release/workspace-server {port}
-        run: node docs/plans/checks/layouts-check.js
+          PW_SERVER_CMD: ${{ github.workspace }}/app/target/release/workspace-server {port}
+        run: node dev/checks/layouts-check.js
 
   # Idea "OpenGame" (game prototypes from one sentence): only if a SMALLER local model makes a playable game (maintainer,
   # 2026-11-24). OpenGame + LM Studio with Qwen2.5-Coder 7B build a Snake game; then it is played in Chromium.
@@ -516,7 +516,7 @@ jobs:
           npm i --no-save --no-audit --no-fund playwright@1.49.1 > /dev/null
           npx playwright install --with-deps chromium > /dev/null
       - name: Check (game page, loads, shows something, reacts to keys)
-        run: node docs/plans/checks/opengame-check.js "$RUNNER_TEMP/game" "$RUNNER_TEMP/opengame-out"
+        run: node dev/checks/opengame-check.js "$RUNNER_TEMP/game" "$RUNNER_TEMP/opengame-out"
       - name: Keep the game, the screenshots and the log
         if: always()
         run: |
@@ -546,16 +546,16 @@ jobs:
           node-version: 22
       - uses: Swatinem/rust-cache@v2
         with:
-          workspaces: rust
+          workspaces: app
       - name: Build the app server (1.0)
-        working-directory: rust
+        working-directory: app
         run: cargo build -p pw-server --release --locked
       - name: Check
         env:
           GITHUB_TOKEN: ${{ github.token }}
           PW_INSTALL: ${{ github.workspace }}
-          PW_SERVER_CMD: ${{ github.workspace }}/rust/target/release/workspace-server {port}
-        run: node docs/plans/checks/skills-online-check.js
+          PW_SERVER_CMD: ${{ github.workspace }}/app/target/release/workspace-server {port}
+        run: node dev/checks/skills-online-check.js
 
   # MCPs for programs: from YAML files (1.0.2) — against the 1.0 app server and its YAML reader.
   mcp-yaml:
@@ -575,16 +575,16 @@ jobs:
           node-version: 22
       - uses: Swatinem/rust-cache@v2
         with:
-          workspaces: rust
+          workspaces: app
       - name: Build the app server (1.0)
-        working-directory: rust
+        working-directory: app
         run: cargo build -p pw-server --release --locked
       - name: Check (files in data/mcp, the feature MCP by name, programs moved, versions, keys, broken files)
         env:
           PW_INSTALL: ${{ github.workspace }}
-          PW_SERVER_CMD: ${{ github.workspace }}/rust/target/release/workspace-server {port}
-          PW_YAML_CMD: ${{ github.workspace }}/rust/target/release/workspace-server yaml
-        run: node docs/plans/checks/mcp-yaml-check.js
+          PW_SERVER_CMD: ${{ github.workspace }}/app/target/release/workspace-server {port}
+          PW_YAML_CMD: ${{ github.workspace }}/app/target/release/workspace-server yaml
+        run: node dev/checks/mcp-yaml-check.js
 
   # Skills: from the Skills folder (1.0.2) — against the 1.0 app server.
   skills-folder:
@@ -604,15 +604,15 @@ jobs:
           node-version: 22
       - uses: Swatinem/rust-cache@v2
         with:
-          workspaces: rust
+          workspaces: app
       - name: Build the app server (1.0)
-        working-directory: rust
+        working-directory: app
         run: cargo build -p pw-server --release --locked
       - name: Check (the Skills folder, a named skill is copied, own skills stay, a changed skill is copied again)
         env:
           PW_INSTALL: ${{ github.workspace }}
-          PW_SERVER_CMD: ${{ github.workspace }}/rust/target/release/workspace-server {port}
-        run: node docs/plans/checks/skills-folder-check.js
+          PW_SERVER_CMD: ${{ github.workspace }}/app/target/release/workspace-server {port}
+        run: node dev/checks/skills-folder-check.js
 
   # Dashboard: the old Overview parts as blocks (1.0.3) — test page in Chromium + WebKit, saving against the 1.0 app server.
   dashboard-overview-blocks:
@@ -634,9 +634,9 @@ jobs:
           node-version: 22
       - uses: Swatinem/rust-cache@v2
         with:
-          workspaces: rust
+          workspaces: app
       - name: Build the app server (1.0)
-        working-directory: rust
+        working-directory: app
         run: cargo build -p pw-server --release --locked
       - name: Browsers (Chromium + WebKit)
         run: |
@@ -644,8 +644,8 @@ jobs:
           if [ "$RUNNER_OS" = Linux ]; then npx playwright install --with-deps chromium webkit > /dev/null; else npx playwright install chromium webkit > /dev/null; fi
       - name: The four old Overview parts as blocks — offered, same content, move, resize, remove, saved
         env:
-          PW_SERVER_CMD: ${{ github.workspace }}/rust/target/release/workspace-server {port}
-        run: node docs/plans/checks/dashboard-overview-blocks-check.js
+          PW_SERVER_CMD: ${{ github.workspace }}/app/target/release/workspace-server {port}
+        run: node dev/checks/dashboard-overview-blocks-check.js
 
   # A .gitignore in every new project (1.0.3, #124) — a real Git, and the 1.0 app server.
   gitignore:
@@ -665,15 +665,15 @@ jobs:
           node-version: 22
       - uses: Swatinem/rust-cache@v2
         with:
-          workspaces: rust
+          workspaces: app
       - name: Build the app server (1.0)
-        working-directory: rust
+        working-directory: app
         run: cargo build -p pw-server --release --locked
       - name: Check (Git leaves the private parts out; every new project gets the file; nothing that is there is changed)
         env:
           PW_INSTALL: ${{ github.workspace }}
-          PW_SERVER_CMD: ${{ github.workspace }}/rust/target/release/workspace-server {port}
-        run: node docs/plans/checks/gitignore-check.js
+          PW_SERVER_CMD: ${{ github.workspace }}/app/target/release/workspace-server {port}
+        run: node dev/checks/gitignore-check.js
 
   # Folders: the project says where a feature saves (1.0.3) — against the 1.0 app server.
   folders:
@@ -693,9 +693,9 @@ jobs:
           node-version: 22
       - uses: Swatinem/rust-cache@v2
         with:
-          workspaces: rust
+          workspaces: app
       - name: Build the app server (1.0)
-        working-directory: rust
+        working-directory: app
         run: cargo build -p pw-server --release --locked
       - name: Browsers (Chromium + WebKit)
         run: |
@@ -704,8 +704,8 @@ jobs:
       - name: Check (the folder named in project.yaml for features and MCPs, shared folders, Files and Scripts in the root folder)
         env:
           PW_INSTALL: ${{ github.workspace }}
-          PW_SERVER_CMD: ${{ github.workspace }}/rust/target/release/workspace-server {port}
-        run: node docs/plans/checks/folders-check.js
+          PW_SERVER_CMD: ${{ github.workspace }}/app/target/release/workspace-server {port}
+        run: node dev/checks/folders-check.js
 
   # Editor: Monaco replaces VS Code (1.0.3) — Monaco packed into a copy of the app's screens, opened from the 1.0 app
   # server in Chromium and WebKit. Pictures of the run: the artifact editor-check.
@@ -726,9 +726,9 @@ jobs:
           node-version: 22
       - uses: Swatinem/rust-cache@v2
         with:
-          workspaces: rust
+          workspaces: app
       - name: Build the app server (1.0)
-        working-directory: rust
+        working-directory: app
         run: cargo build -p pw-server --release --locked
       - name: Browsers (Chromium + WebKit) and Monaco
         run: |
@@ -736,12 +736,12 @@ jobs:
           if [ "$RUNNER_OS" = Linux ]; then npx playwright install --with-deps chromium webkit > /dev/null; else npx playwright install chromium webkit > /dev/null; fi
       - name: Editor plan — Monaco loads packed in, file list, open, change, save, maximize, two files side by side
         env:
-          PW_SERVER_CMD: ${{ github.workspace }}/rust/target/release/workspace-server {port}
+          PW_SERVER_CMD: ${{ github.workspace }}/app/target/release/workspace-server {port}
           MONACO_DIR: ${{ github.workspace }}/node_modules/monaco-editor/min
           SHOT_DIR: ${{ runner.temp }}/editor-shots
         run: |
           mkdir -p "$SHOT_DIR"
-          node docs/plans/checks/editor-check.js
+          node dev/checks/editor-check.js
       - uses: actions/upload-artifact@v7
         if: always()
         with:
@@ -767,7 +767,7 @@ jobs:
         with:
           node-version: 22
       - name: Check (several people on one shared folder, with the trial version of the solution)
-        run: node docs/plans/checks/working-together-check.js
+        run: node dev/checks/working-together-check.js
 
   # Any LLM (plan ANY-LLM), function 5: the real Higgsfield MCP hands its login page to an app (Windows and Linux)
   any-llm-signin:
@@ -783,7 +783,7 @@ jobs:
         with:
           node-version: 22
       - name: Check (the real Higgsfield MCP)
-        run: node docs/plans/checks/any-llm-signin-check.js
+        run: node dev/checks/any-llm-signin-check.js
 
   # Any LLM (plan ANY-LLM), function 6: the real OpenSCAD MCP draws a picture, a real model in LM Studio that can see
   # pictures gets it (Linux: LM Studio and OpenSCAD both run there without a screen)
@@ -811,113 +811,4 @@ jobs:
           lms server start --port 1234 || true
           sleep 3; curl -s http://127.0.0.1:1234/v1/models | head -c 400; echo
       - name: Check (the real OpenSCAD MCP, the real model)
-        run: xvfb-run -a node docs/plans/checks/any-llm-pictures-check.js
-
-  # Clean repository structure (plan REPO-STRUCTURE): the new structure is applied from docs/plans/checks/repo-structure.patch
-  # (nothing is pushed), then every file is searched for old paths and everything is built and tested like on main:
-  # Rust build and tests, screens' syntax, YAML corpus, contract tests, screen tests (Chromium + WebKit), the desktop app,
-  # the download package (built, not published) started from its own folder, and the lock/vendor helpers.
-  repo-structure:
-    if: inputs.plan == 'repo-structure'
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-24.04, windows-latest]
-    runs-on: ${{ matrix.os }}
-    defaults:
-      run:
-        shell: bash
-    steps:
-      - name: Files exactly as in Git (the patch is made from them; Windows would change the line endings)
-        run: git config --global core.autocrlf false
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 22
-      - name: Apply the new structure (not pushed)
-        run: |
-          cp docs/plans/checks/repo-structure-check.js docs/plans/checks/repo-structure.patch "$RUNNER_TEMP/"
-          git apply --index "$RUNNER_TEMP/repo-structure.patch"
-          rm -f docs/plans/checks/repo-structure-check.js docs/plans/checks/repo-structure.patch
-          rmdir docs/plans/checks 2>/dev/null || true
-          ls
-      - name: 1-4. Old paths, path files, workflow filters, folders
-        run: git rm -q --cached -r . > /dev/null && git add -A && node "$RUNNER_TEMP/repo-structure-check.js"
-      - name: System libraries for the window (Linux)
-        if: runner.os == 'Linux'
-        run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq libwebkit2gtk-4.1-dev libgtk-3-dev libayatana-appindicator3-dev librsvg2-dev libdbus-1-dev xvfb zip > /dev/null
-      - uses: Swatinem/rust-cache@v2
-        with:
-          workspaces: app
-      - name: 5. Rust unit tests and build (whole workspace, locked)
-        working-directory: app
-        run: |
-          cargo test -p pw-core -p pw-server --release
-          cargo build --workspace --release --locked
-      - name: 6. Screens' syntax, YAML corpus, contract tests against the Rust server
-        env:
-          PW_INSTALL: ${{ github.workspace }}
-          PW_YAML_CMD: ${{ github.workspace }}/app/target/release/workspace-server yaml
-          PW_SERVER_CMD: ${{ github.workspace }}/app/target/release/workspace-server {port}
-          PW_MCP_CMD: ${{ github.workspace }}/app/target/release/workspace-server mcp
-        run: |
-          node dev/tests/smoke.js
-          node --test dev/tests/yaml-corpus/yaml.test.js
-          node dev/tests/contract/run.js
-      - name: 7. Screen tests in a real browser (layouts, search, Editor in Chromium + WebKit; working together in Chromium, as on main)
-        timeout-minutes: 20
-        env:
-          PW_INSTALL: ${{ github.workspace }}
-          PW_SERVER_CMD: ${{ github.workspace }}/app/target/release/workspace-server {port}
-        run: |
-          npm i --no-save --no-audit --no-fund playwright@1.49.1 > /dev/null
-          if [ "$RUNNER_OS" = Linux ]; then npx playwright install --with-deps chromium webkit > /dev/null; else npx playwright install chromium webkit > /dev/null; fi
-          node dev/tests/ui/layout.test.js
-          node dev/tests/ui/search.test.js
-          node dev/tests/ui/editor.test.js
-          UI_ENGINES=chromium node dev/tests/ui/together.test.js
-      - name: 8. Desktop app starts (Linux, window on a virtual screen)
-        if: runner.os == 'Linux'
-        run: |
-          export WORKSPACE_DIR="$RUNNER_TEMP/data2"
-          xvfb-run -a app/target/release/workspace 4395 > /tmp/app.log 2>&1 &
-          ok=0; for i in $(seq 1 40); do sleep 0.5; curl -fsS http://localhost:4395/api/info >/dev/null && { ok=1; break; }; done
-          [ $ok = 1 ] && echo "ok    8. the desktop app answers" || { cat /tmp/app.log; echo "FAIL  8. the desktop app did not answer"; exit 1; }
-      - name: 9. Signing with the own certificate (Windows, test certificate)
-        if: runner.os == 'Windows'
-        timeout-minutes: 10
-        shell: pwsh
-        run: pwsh dev/checks/signing-check.ps1 -Exe app/target/release/workspace-server.exe
-      - name: 10. Download package built like build-rust.yml (not published), started from its own folder
-        run: |
-          d="$RUNNER_TEMP/pkg/Workspace"; mkdir -p "$d/app"
-          if [ "$RUNNER_OS" = Windows ]; then exe=.exe; cp app/target/release/workspace.exe "$d/Workspace.exe"; else exe=; cp app/target/release/workspace "$d/"; fi
-          cp app/target/release/workspace-server$exe "$d/"
-          cp -r app/public "$d/app/" && cp -r default examples "$d/"
-          node dev/tools/build-wiki.js "$d/app/help/pages" && mkdir -p "$d/app/help/screenshots" && cp docs/screenshots/* "$d/app/help/screenshots/"
-          cp LICENSE "$d/"
-          fails=0; for p in workspace-server$exe app/public/index.html app/help/pages/Home.md default/features/wiki.yaml default/mcp examples/home-lab/project.yaml; do
-            [ -e "$d/$p" ] && echo "ok    10. the package holds $p" || { echo "FAIL  10. the package misses $p"; fails=1; }; done
-          # what installed apps look for before they take an update (updater.rs find_root): the server and app/public
-          [ -f "$d/workspace-server$exe" ] && [ -d "$d/app/public" ] && echo "ok    10. installed apps find the program folder in the package" || { echo "FAIL  10. installed apps would not find the update"; fails=1; }
-          # the program from its own folder (no PW_INSTALL): built-in features, examples, screens, help
-          env -u PW_INSTALL WORKSPACE_DIR="$RUNNER_TEMP/pkgdata" "$d/workspace-server$exe" 4394 > "$RUNNER_TEMP/pkg.log" 2>&1 &
-          for i in $(seq 1 40); do sleep 0.5; curl -fsS http://localhost:4394/api/info >/dev/null && break; done
-          curl -fsS -X POST -H 'Content-Type: application/json' -d '{}' http://localhost:4394/api/examples > /dev/null || true
-          n=$(curl -fsS http://localhost:4394/api/projects | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{try{const j=JSON.parse(s);console.log((Array.isArray(j)?j:(j.projects||[])).length)}catch{console.log(0)}})')
-          [ "$n" -ge 1 ] && echo "ok    10. the package adds the example projects ($n)" || { echo "FAIL  10. no example projects from the package"; cat "$RUNNER_TEMP/pkg.log"; fails=1; }
-          [ -f "$RUNNER_TEMP/pkgdata/features/wiki.yaml" ] && echo "ok    10. the package copies the built-in features" || { echo "FAIL  10. no built-in features from the package"; fails=1; }
-          curl -fsS http://localhost:4394/ | grep -qi "<html" && echo "ok    10. the package serves the screens" || { echo "FAIL  10. no screens from the package"; fails=1; }
-          curl -fsS http://localhost:4394/api/help | grep -q "Home" && echo "ok    10. the package has the help pages" || { echo "FAIL  10. no help pages from the package"; fails=1; }
-          exit $fails
-      - name: 11. The lock and vendor helpers work from app/ (Linux; nothing pushed)
-        if: runner.os == 'Linux'
-        run: |
-          mkdir -p /tmp/v && cp -r app/crates/pw-core app/crates/pw-server /tmp/v/
-          sed -e 's/members = \[.*\]/members = ["pw-core", "pw-server"]/' app/Cargo.toml > /tmp/v/Cargo.toml
-          (cd /tmp/v && cargo generate-lockfile && cargo vendor --versioned-dirs vendor > /dev/null) && echo "ok    11. rust-vendor: the crates of app/ are vendored"
-          (cd app && cp Cargo.lock /tmp/lock.bak && cargo generate-lockfile && cp /tmp/lock.bak Cargo.lock) && echo "ok    11. rust-lock-update / rust-vendor: Cargo.lock is made in app/"
-          cargo deny --version >/dev/null 2>&1 || cargo install cargo-deny --locked > /dev/null 2>&1 || true
-          cargo deny --manifest-path app/Cargo.toml check > /tmp/deny.log 2>&1 && echo "ok    11. rust-security: cargo-deny runs on app/Cargo.toml" || { tail -20 /tmp/deny.log; echo "FAIL  11. cargo-deny on app/Cargo.toml"; exit 1; }
+        run: xvfb-run -a node dev/checks/any-llm-pictures-check.js

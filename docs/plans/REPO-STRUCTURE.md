@@ -1,6 +1,6 @@
 # Plan: Clean repository structure
 
-**Draft** (16 Dec 2026).
+**Ready 2 Deploy** (the maintainer, 16 Dec 2026) — built on `main` on 16 Dec 2026; no version and no release planned for it yet.
 
 ## 1) Name
 
@@ -13,9 +13,9 @@ Not set.
 ## 3) Feasible? Checked per function, with the result
 
 One check for all functions (the maintainer, 16 Dec 2026): **every file in Git is checked, every old path is changed,
-then everything is built and tested** — on GitHub, Windows and Linux. The new structure is in
-`docs/plans/checks/repo-structure.patch`; the workflow *Plan checks* (plan = repo-structure) applies it on the machine
-(nothing is pushed) and runs `docs/plans/checks/repo-structure-check.js` and everything else.
+then everything is built and tested** — on GitHub, Windows and Linux. The new structure was in
+`docs/plans/checks/repo-structure.patch` (removed when it was built); the workflow *Plan checks* (plan = repo-structure)
+applied it on the machine and ran the check `dev/checks/repo-structure-check.js` and everything else.
 Run 49751885852 (16 Dec 2026), Windows and Linux: **all green**.
 
 - A. The repository has the new structure — **OK** (no old path in the 582 files of Git; every `paths:` filter of the workflows names a folder that exists; new folders there, old ones gone)

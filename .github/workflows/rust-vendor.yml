@@ -16,12 +16,12 @@ jobs:
       - uses: actions/checkout@v7
       - name: Vendor the crates of pw-core and pw-server (not the desktop app)
         run: |
-          mkdir -p /tmp/v && cp -r rust/crates/pw-core rust/crates/pw-server /tmp/v/
-          sed -e 's/members = \[.*\]/members = ["pw-core", "pw-server"]/' rust/Cargo.toml > /tmp/v/Cargo.toml
+          mkdir -p /tmp/v && cp -r app/crates/pw-core app/crates/pw-server /tmp/v/
+          sed -e 's/members = \[.*\]/members = ["pw-core", "pw-server"]/' app/Cargo.toml > /tmp/v/Cargo.toml
           cd /tmp/v && cargo generate-lockfile && cargo vendor --versioned-dirs vendor > /dev/null
           du -sh vendor; ls vendor | wc -l
-      - name: Lock file of the whole Rust workspace (incl. the desktop app), to commit to main as rust/Cargo.lock
-        run: cd rust && cargo generate-lockfile && mkdir -p /tmp/v/full && cp Cargo.lock /tmp/v/full/Cargo.lock
+      - name: Lock file of the whole Rust workspace (incl. the desktop app), to commit to main as app/Cargo.lock
+        run: cd app && cargo generate-lockfile && mkdir -p /tmp/v/full && cp Cargo.lock /tmp/v/full/Cargo.lock
       - name: Push to the branch rust-vendor
         run: |
           cd /tmp/v

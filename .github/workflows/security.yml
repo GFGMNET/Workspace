@@ -1,4 +1,4 @@
-# Weekly check of the libraries the app bundles (tools/vendor.json: Mermaid, highlight.js …): newer versions and known
+# Weekly check of the libraries the app bundles (dev/tools/vendor.json: Mermaid, highlight.js …): newer versions and known
 # vulnerabilities → issue. (The Rust libraries are checked by rust-security.yml.) Run by hand: Actions → "Security check" → Run workflow.
 name: Security check
 
@@ -45,7 +45,7 @@ jobs:
             if (!sec && process.env.GITHUB_EVENT_NAME !== 'workflow_dispatch' && new Date().getDate() > 7) continue; // plain updates: once a month
             const body = `The app bundles **${x.name} ${x.version}** (\`${x.path}\`); the newest is **${x.latest}**.\n\n` +
               (sec ? `Known vulnerabilities:\n${x.advisories.map(a => `- ${a.severity}: [${a.title}](${a.url}) (vulnerable: ${a.vulnerable_versions})`).join('\n')}\n\n` : '') +
-              `Update: \`${x.update}\`, then set the version in \`tools/vendor.json\`, run the tests and release.`;
+              `Update: \`${x.update}\`, then set the version in \`dev/tools/vendor.json\`, run the tests and release.`;
             require('fs').writeFileSync('/tmp/body.md', body);
             execSync(`gh issue create --title ${JSON.stringify(title)} --body-file /tmp/body.md ${sec ? '--label security' : '--label enhancement'}`, { stdio: 'inherit' });
           }

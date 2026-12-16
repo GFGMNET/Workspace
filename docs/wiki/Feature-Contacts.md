@@ -24,7 +24,7 @@ Or click **+ Feature** in the project's tab row.
 
 ## The definition
 
-This is the starter definition. Change it under **Features** in the app, or in the file, and every project that uses it follows.
+This is the default definition. Change it under **Features** in the app, or in the file, and every project that uses it follows.
 
 ```yaml
 # Simple table of contacts.

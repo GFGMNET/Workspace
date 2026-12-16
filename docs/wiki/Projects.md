@@ -74,7 +74,7 @@ With `location:` a project works on a folder you already have, for example a git
 
 The example project **Workspace (development)** manages the workspace itself this way:
 - its `docs/` folder as a wiki
-- `tools/` as scripts
+- `dev/tools/` as scripts
 - the GitHub issues
 - chat
 - a *release* skill
