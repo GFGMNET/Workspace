@@ -13,15 +13,21 @@ Not set.
 ## 3) Feasible? Checked per function, with the result
 
 One check for all functions (the maintainer, 16 Dec 2026): **every file in Git is checked, every old path is changed,
-then everything is built and tested** — on GitHub, Windows and Linux: the Rust build, all tests, the YAML corpus, the
-screen tests, the security checks, and the download package (built, not published). Not run yet — checks run only at the
-maintainer's word.
+then everything is built and tested** — on GitHub, Windows and Linux. The new structure is in
+`docs/plans/checks/repo-structure.patch`; the workflow *Plan checks* (plan = repo-structure) applies it on the machine
+(nothing is pushed) and runs `docs/plans/checks/repo-structure-check.js` and everything else.
+Run 49751885852 (16 Dec 2026), Windows and Linux: **all green**.
 
-- A. The repository has the new structure — **not checked**
-- B. Every folder path is written once in the code — **not checked**
-- C. The old Node server is gone; all tests run against the Rust app — **not checked**
+- A. The repository has the new structure — **OK** (no old path in the 582 files of Git; every `paths:` filter of the workflows names a folder that exists; new folders there, old ones gone)
+- B. Every folder path is written once in the code — **OK** (`app/crates/pw-core/src/paths.rs`, `dev/tests/paths.js`; one exception: the signing fingerprint is read by `include_str!` in `updater.rs`, which only takes a written path)
+- C. The old Node server is gone; all tests run against the Rust app — **OK** (Rust unit tests; screens' syntax; YAML corpus 33/33; contract tests 105/105; screen tests 134 steps in Chromium + WebKit; desktop app starts; signing; the download package built like `build-rust.yml`, started from its own folder; the lock, vendor and cargo-deny helpers from `app/`)
 
-Checked: 0 · Failed: 0 · Unchecked: 3
+Checked: 3 · Failed: 0 · Unchecked: 0
+
+Found while checking: five paths a text search for the old folder names did not find (the signing fingerprint in
+`updater.rs`, `build-wiki.js`, `build-highlight.js`, `gitignore-check.js`, `working-together-check.js` — written as
+`'..'` steps); the builds and tests found them, they are in the patch. The working-together screen test fails in WebKit
+(Linux) — on `main` it runs only in Chromium, so it ran the same way here.
 
 ## 4) Description
 
