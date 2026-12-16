@@ -29,9 +29,6 @@ The maintainer, 16 Dec 2026: replace JavaScript in total. A clean app written co
 The screens follow the layout reference `docs/LAYOUT-AND-DESIGN.md`, as close as Rust allows; he approves every screen
 as a picture drawn by the Rust window itself.
 
-JavaScript in Git: the screens and their libraries (`app/public/`), the tests (`dev/tests/`), the plan checks
-(`dev/checks/`), the helper scripts (`dev/tools/`).
-
 ## 5) Open points, only about this feature
 
 None.
