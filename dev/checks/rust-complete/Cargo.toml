@@ -1,0 +1,23 @@
+# Check of plan RUST-COMPLETE (docs/plans/RUST-COMPLETE.md): the Rust parts that would replace the JavaScript, tried for
+# real. Run by the workflow "Plan checks" (plan = rust-complete) on Windows and Linux. Not part of the app.
+[package]
+name = "rust-complete-check"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[workspace]
+
+[dependencies]
+# the window toolkit (egui) and its test harness, which also draws the screens into pictures
+eframe = "0.38"
+egui = "0.38"
+egui_extras = { version = "0.38", features = ["syntect", "svg"] }
+egui_kittest = { version = "0.38", features = ["wgpu", "snapshot"] }
+image = { version = "0.25", default-features = false, features = ["png"] }
+# diagrams (in place of Mermaid) and code colours (in place of highlight.js)
+merman = { version = "0.7", features = ["render"] }
+syntect = "5"
+# the app's own core, read directly (no web server)
+pw-core = { path = "../../../app/crates/pw-core" }
+serde_json = "1"

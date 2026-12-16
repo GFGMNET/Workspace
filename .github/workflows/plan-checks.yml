@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       plan:
-        description: "Which plan to check: all, git-svn, vscode, signing, glpi, dashboard, comfyui, lmstudio, help, forgejo, builtin, layouts, skills, opengame, mcp-yaml, skills-folder, dashboard-overview-blocks, gitignore, folders, editor working-together or any-llm"
+        description: "Which plan to check: all, git-svn, vscode, signing, glpi, dashboard, comfyui, lmstudio, help, forgejo, builtin, layouts, skills, opengame, mcp-yaml, skills-folder, dashboard-overview-blocks, gitignore, folders, editor working-together, any-llm or rust-complete"
         default: all
 
 permissions:
@@ -812,3 +812,47 @@ jobs:
           sleep 3; curl -s http://127.0.0.1:1234/v1/models | head -c 400; echo
       - name: Check (the real OpenSCAD MCP, the real model)
         run: xvfb-run -a node dev/checks/any-llm-pictures-check.js
+
+  # Complete migration to Rust (plan RUST-COMPLETE): the Rust parts that would replace the JavaScript, tried for real —
+  # the window toolkit egui (a real window; a real screen from the Rust core), the editor in place of Monaco (open, edit,
+  # save, code colours, two files side by side), merman in place of Mermaid (the example diagram), syntect in place of
+  # highlight.js. The screens are drawn into pictures (artifact "rust-complete-pictures-<os>").
+  rust-complete:
+    if: inputs.plan == 'rust-complete'
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-latest]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+      - name: System libraries for windows and drawing (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libxkbcommon-dev libwayland-dev libx11-dev libxcursor-dev libxrandr-dev libxi-dev libgl1-mesa-dri mesa-vulkan-drivers xvfb > /dev/null
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: dev/checks/rust-complete
+      - name: Build
+        working-directory: dev/checks/rust-complete
+        run: cargo build --release
+      - name: The versions in use
+        working-directory: dev/checks/rust-complete
+        run: cargo tree --depth 1 -e normal | sed -n '1,40p'
+      - name: B, C, D and the screen of A (drawn with wgpu, no window)
+        working-directory: dev/checks/rust-complete
+        run: ./target/release/rust-complete-check check "$RUNNER_TEMP/pictures"
+      - name: A. A real window
+        working-directory: dev/checks/rust-complete
+        timeout-minutes: 3
+        run: |
+          if [ "$RUNNER_OS" = Linux ]; then xvfb-run -a ./target/release/rust-complete-check window; else ./target/release/rust-complete-check.exe window; fi
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: rust-complete-pictures-${{ matrix.os }}
+          path: ${{ runner.temp }}/pictures

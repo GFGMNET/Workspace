@@ -15,3 +15,4 @@ build/
 /.workspace/
 /.ide-token
 /dist/
+dev/checks/rust-complete/target/
