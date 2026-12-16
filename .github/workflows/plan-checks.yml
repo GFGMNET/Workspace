@@ -828,6 +828,8 @@ jobs:
       run:
         shell: bash
     steps:
+      - name: Files exactly as in Git (the patch is made from them; Windows would change the line endings)
+        run: git config --global core.autocrlf false
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
@@ -835,7 +837,7 @@ jobs:
       - name: Apply the new structure (not pushed)
         run: |
           cp docs/plans/checks/repo-structure-check.js docs/plans/checks/repo-structure.patch "$RUNNER_TEMP/"
-          git -c core.autocrlf=false apply --index "$RUNNER_TEMP/repo-structure.patch"
+          git apply --index "$RUNNER_TEMP/repo-structure.patch"
           rm -f docs/plans/checks/repo-structure-check.js docs/plans/checks/repo-structure.patch
           rmdir docs/plans/checks 2>/dev/null || true
           ls
@@ -864,7 +866,7 @@ jobs:
           node dev/tests/smoke.js
           node --test dev/tests/yaml-corpus/yaml.test.js
           node dev/tests/contract/run.js
-      - name: 7. Screen tests in a real browser (layouts, search, Editor, working together), Chromium + WebKit
+      - name: 7. Screen tests in a real browser (layouts, search, Editor in Chromium + WebKit; working together in Chromium, as on main)
         timeout-minutes: 20
         env:
           PW_INSTALL: ${{ github.workspace }}
@@ -875,7 +877,7 @@ jobs:
           node dev/tests/ui/layout.test.js
           node dev/tests/ui/search.test.js
           node dev/tests/ui/editor.test.js
-          node dev/tests/ui/together.test.js
+          UI_ENGINES=chromium node dev/tests/ui/together.test.js
       - name: 8. Desktop app starts (Linux, window on a virtual screen)
         if: runner.os == 'Linux'
         run: |

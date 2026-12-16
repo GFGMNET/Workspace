@@ -284,7 +284,7 @@ index 8598386..27e5963 100644
            curl -fsS -X POST -H 'Content-Type: application/json' -d '{}' http://localhost:4399/api/examples
            curl -fsS -X POST -H 'Content-Type: application/json' -d '{}' --max-time 180 http://localhost:4399/api/ide/start | tee "$RUNNER_TEMP/ide-start.json"
 diff --git a/.github/workflows/plan-checks.yml b/.github/workflows/plan-checks.yml
-index a39d767..2f57a8e 100644
+index 336e6b5..2f57a8e 100644
 --- a/.github/workflows/plan-checks.yml
 +++ b/.github/workflows/plan-checks.yml
 @@ -1,4 +1,4 @@
@@ -696,7 +696,7 @@ index a39d767..2f57a8e 100644
  
    # Any LLM (plan ANY-LLM), function 6: the real OpenSCAD MCP draws a picture, a real model in LM Studio that can see
    # pictures gets it (Linux: LM Studio and OpenSCAD both run there without a screen)
-@@ -811,111 +811,4 @@ jobs:
+@@ -811,113 +811,4 @@ jobs:
            lms server start --port 1234 || true
            sleep 3; curl -s http://127.0.0.1:1234/v1/models | head -c 400; echo
        - name: Check (the real OpenSCAD MCP, the real model)
@@ -717,6 +717,8 @@ index a39d767..2f57a8e 100644
 -      run:
 -        shell: bash
 -    steps:
+-      - name: Files exactly as in Git (the patch is made from them; Windows would change the line endings)
+-        run: git config --global core.autocrlf false
 -      - uses: actions/checkout@v7
 -      - uses: actions/setup-node@v7
 -        with:
@@ -724,7 +726,7 @@ index a39d767..2f57a8e 100644
 -      - name: Apply the new structure (not pushed)
 -        run: |
 -          cp docs/plans/checks/repo-structure-check.js docs/plans/checks/repo-structure.patch "$RUNNER_TEMP/"
--          git -c core.autocrlf=false apply --index "$RUNNER_TEMP/repo-structure.patch"
+-          git apply --index "$RUNNER_TEMP/repo-structure.patch"
 -          rm -f docs/plans/checks/repo-structure-check.js docs/plans/checks/repo-structure.patch
 -          rmdir docs/plans/checks 2>/dev/null || true
 -          ls
@@ -753,7 +755,7 @@ index a39d767..2f57a8e 100644
 -          node dev/tests/smoke.js
 -          node --test dev/tests/yaml-corpus/yaml.test.js
 -          node dev/tests/contract/run.js
--      - name: 7. Screen tests in a real browser (layouts, search, Editor, working together), Chromium + WebKit
+-      - name: 7. Screen tests in a real browser (layouts, search, Editor in Chromium + WebKit; working together in Chromium, as on main)
 -        timeout-minutes: 20
 -        env:
 -          PW_INSTALL: ${{ github.workspace }}
@@ -764,7 +766,7 @@ index a39d767..2f57a8e 100644
 -          node dev/tests/ui/layout.test.js
 -          node dev/tests/ui/search.test.js
 -          node dev/tests/ui/editor.test.js
--          node dev/tests/ui/together.test.js
+-          UI_ENGINES=chromium node dev/tests/ui/together.test.js
 -      - name: 8. Desktop app starts (Linux, window on a virtual screen)
 -        if: runner.os == 'Linux'
 -        run: |
@@ -886,7 +888,7 @@ index 012fcd6..58cf6f6 100644
          run: |
            cd /tmp/v
 diff --git a/.github/workflows/rust.yml b/.github/workflows/rust.yml
-index cf5d469..426182a 100644
+index cf5d469..8f48e35 100644
 --- a/.github/workflows/rust.yml
 +++ b/.github/workflows/rust.yml
 @@ -5,7 +5,7 @@ name: Rust (1.0 prototype)
@@ -965,7 +967,7 @@ index cf5d469..426182a 100644
 +          node dev/tests/ui/editor.test.js
            # working together (docs/plans/done/WORKING-TOGETHER.md): two apps on one shared folder, the same file open in both
 -          node tests/ui/together.test.js
-+          node dev/tests/ui/together.test.js
++          UI_ENGINES=chromium node dev/tests/ui/together.test.js
        - name: Package
          run: |
            d=dist/workspace-proto
@@ -1035,7 +1037,7 @@ index cf5d469..426182a 100644
 +          node dev/tests/ui/editor.test.js
            # working together (docs/plans/done/WORKING-TOGETHER.md): two apps on one shared folder, the same file open in both
 -          node tests/ui/together.test.js
-+          node dev/tests/ui/together.test.js
++          UI_ENGINES=chromium node dev/tests/ui/together.test.js
        - name: Signing with the own certificate (test certificate; docs/plans/done/SIGNING.md)
          timeout-minutes: 10
 -        run: pwsh docs/plans/checks/signing-check.ps1 -Exe rust/target/release/workspace-server.exe
