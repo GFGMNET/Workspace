@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       plan:
-        description: "Which plan to check: all, git-svn, vscode, signing, glpi, dashboard, comfyui, lmstudio, help, forgejo, builtin, layouts, skills, opengame, mcp-yaml, skills-folder, dashboard-overview-blocks, gitignore, folders, editor working-together or any-llm"
+        description: "Which plan to check: all, git-svn, vscode, signing, glpi, dashboard, comfyui, lmstudio, help, forgejo, builtin, layouts, skills, opengame, mcp-yaml, skills-folder, dashboard-overview-blocks, gitignore, folders, editor working-together, any-llm or repo-structure"
         default: all
 
 permissions:
@@ -812,3 +812,110 @@ jobs:
           sleep 3; curl -s http://127.0.0.1:1234/v1/models | head -c 400; echo
       - name: Check (the real OpenSCAD MCP, the real model)
         run: xvfb-run -a node docs/plans/checks/any-llm-pictures-check.js
+
+  # Clean repository structure (plan REPO-STRUCTURE): the new structure is applied from docs/plans/checks/repo-structure.patch
+  # (nothing is pushed), then every file is searched for old paths and everything is built and tested like on main:
+  # Rust build and tests, screens' syntax, YAML corpus, contract tests, screen tests (Chromium + WebKit), the desktop app,
+  # the download package (built, not published) started from its own folder, and the lock/vendor helpers.
+  repo-structure:
+    if: inputs.plan == 'repo-structure'
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-latest]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Apply the new structure (not pushed)
+        run: |
+          cp docs/plans/checks/repo-structure-check.js docs/plans/checks/repo-structure.patch "$RUNNER_TEMP/"
+          git -c core.autocrlf=false apply --index "$RUNNER_TEMP/repo-structure.patch"
+          rm -f docs/plans/checks/repo-structure-check.js docs/plans/checks/repo-structure.patch
+          rmdir docs/plans/checks 2>/dev/null || true
+          ls
+      - name: 1-4. Old paths, path files, workflow filters, folders
+        run: git rm -q --cached -r . > /dev/null && git add -A && node "$RUNNER_TEMP/repo-structure-check.js"
+      - name: System libraries for the window (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libwebkit2gtk-4.1-dev libgtk-3-dev libayatana-appindicator3-dev librsvg2-dev libdbus-1-dev xvfb zip > /dev/null
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: app
+      - name: 5. Rust unit tests and build (whole workspace, locked)
+        working-directory: app
+        run: |
+          cargo test -p pw-core -p pw-server --release
+          cargo build --workspace --release --locked
+      - name: 6. Screens' syntax, YAML corpus, contract tests against the Rust server
+        env:
+          PW_INSTALL: ${{ github.workspace }}
+          PW_YAML_CMD: ${{ github.workspace }}/app/target/release/workspace-server yaml
+          PW_SERVER_CMD: ${{ github.workspace }}/app/target/release/workspace-server {port}
+          PW_MCP_CMD: ${{ github.workspace }}/app/target/release/workspace-server mcp
+        run: |
+          node dev/tests/smoke.js
+          node --test dev/tests/yaml-corpus/yaml.test.js
+          node dev/tests/contract/run.js
+      - name: 7. Screen tests in a real browser (layouts, search, Editor, working together), Chromium + WebKit
+        timeout-minutes: 20
+        env:
+          PW_INSTALL: ${{ github.workspace }}
+          PW_SERVER_CMD: ${{ github.workspace }}/app/target/release/workspace-server {port}
+        run: |
+          npm i --no-save --no-audit --no-fund playwright@1.49.1 > /dev/null
+          if [ "$RUNNER_OS" = Linux ]; then npx playwright install --with-deps chromium webkit > /dev/null; else npx playwright install chromium webkit > /dev/null; fi
+          node dev/tests/ui/layout.test.js
+          node dev/tests/ui/search.test.js
+          node dev/tests/ui/editor.test.js
+          node dev/tests/ui/together.test.js
+      - name: 8. Desktop app starts (Linux, window on a virtual screen)
+        if: runner.os == 'Linux'
+        run: |
+          export WORKSPACE_DIR="$RUNNER_TEMP/data2"
+          xvfb-run -a app/target/release/workspace 4395 > /tmp/app.log 2>&1 &
+          ok=0; for i in $(seq 1 40); do sleep 0.5; curl -fsS http://localhost:4395/api/info >/dev/null && { ok=1; break; }; done
+          [ $ok = 1 ] && echo "ok    8. the desktop app answers" || { cat /tmp/app.log; echo "FAIL  8. the desktop app did not answer"; exit 1; }
+      - name: 9. Signing with the own certificate (Windows, test certificate)
+        if: runner.os == 'Windows'
+        timeout-minutes: 10
+        shell: pwsh
+        run: pwsh dev/checks/signing-check.ps1 -Exe app/target/release/workspace-server.exe
+      - name: 10. Download package built like build-rust.yml (not published), started from its own folder
+        run: |
+          d="$RUNNER_TEMP/pkg/Workspace"; mkdir -p "$d/app"
+          if [ "$RUNNER_OS" = Windows ]; then exe=.exe; cp app/target/release/workspace.exe "$d/Workspace.exe"; else exe=; cp app/target/release/workspace "$d/"; fi
+          cp app/target/release/workspace-server$exe "$d/"
+          cp -r app/public "$d/app/" && cp -r default examples "$d/"
+          node dev/tools/build-wiki.js "$d/app/help/pages" && mkdir -p "$d/app/help/screenshots" && cp docs/screenshots/* "$d/app/help/screenshots/"
+          cp LICENSE "$d/"
+          fails=0; for p in workspace-server$exe app/public/index.html app/help/pages/Home.md default/features/wiki.yaml default/mcp examples/home-lab/project.yaml; do
+            [ -e "$d/$p" ] && echo "ok    10. the package holds $p" || { echo "FAIL  10. the package misses $p"; fails=1; }; done
+          # what installed apps look for before they take an update (updater.rs find_root): the server and app/public
+          [ -f "$d/workspace-server$exe" ] && [ -d "$d/app/public" ] && echo "ok    10. installed apps find the program folder in the package" || { echo "FAIL  10. installed apps would not find the update"; fails=1; }
+          # the program from its own folder (no PW_INSTALL): built-in features, examples, screens, help
+          env -u PW_INSTALL WORKSPACE_DIR="$RUNNER_TEMP/pkgdata" "$d/workspace-server$exe" 4394 > "$RUNNER_TEMP/pkg.log" 2>&1 &
+          for i in $(seq 1 40); do sleep 0.5; curl -fsS http://localhost:4394/api/info >/dev/null && break; done
+          curl -fsS -X POST -H 'Content-Type: application/json' -d '{}' http://localhost:4394/api/examples > /dev/null || true
+          n=$(curl -fsS http://localhost:4394/api/projects | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{try{const j=JSON.parse(s);console.log((Array.isArray(j)?j:(j.projects||[])).length)}catch{console.log(0)}})')
+          [ "$n" -ge 1 ] && echo "ok    10. the package adds the example projects ($n)" || { echo "FAIL  10. no example projects from the package"; cat "$RUNNER_TEMP/pkg.log"; fails=1; }
+          [ -f "$RUNNER_TEMP/pkgdata/features/wiki.yaml" ] && echo "ok    10. the package copies the built-in features" || { echo "FAIL  10. no built-in features from the package"; fails=1; }
+          curl -fsS http://localhost:4394/ | grep -qi "<html" && echo "ok    10. the package serves the screens" || { echo "FAIL  10. no screens from the package"; fails=1; }
+          curl -fsS http://localhost:4394/api/help | grep -q "Home" && echo "ok    10. the package has the help pages" || { echo "FAIL  10. no help pages from the package"; fails=1; }
+          exit $fails
+      - name: 11. The lock and vendor helpers work from app/ (Linux; nothing pushed)
+        if: runner.os == 'Linux'
+        run: |
+          mkdir -p /tmp/v && cp -r app/crates/pw-core app/crates/pw-server /tmp/v/
+          sed -e 's/members = \[.*\]/members = ["pw-core", "pw-server"]/' app/Cargo.toml > /tmp/v/Cargo.toml
+          (cd /tmp/v && cargo generate-lockfile && cargo vendor --versioned-dirs vendor > /dev/null) && echo "ok    11. rust-vendor: the crates of app/ are vendored"
+          (cd app && cp Cargo.lock /tmp/lock.bak && cargo generate-lockfile && cp /tmp/lock.bak Cargo.lock) && echo "ok    11. rust-lock-update / rust-vendor: Cargo.lock is made in app/"
+          cargo deny --version >/dev/null 2>&1 || cargo install cargo-deny --locked > /dev/null 2>&1 || true
+          cargo deny --manifest-path app/Cargo.toml check > /tmp/deny.log 2>&1 && echo "ok    11. rust-security: cargo-deny runs on app/Cargo.toml" || { tail -20 /tmp/deny.log; echo "FAIL  11. cargo-deny on app/Cargo.toml"; exit 1; }
