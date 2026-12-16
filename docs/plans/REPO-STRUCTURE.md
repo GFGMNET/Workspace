@@ -97,7 +97,7 @@ Search all files in Git (`git ls-files`, hidden folders `.github/` and `.claude/
 - the old paths as text: `rust/`, `app/starter`, `starter`, `tests/`, `app/test`, `docs/plans/checks`, `tools/`, `signing/`,
   `CODE-SIGNING-POLICY`, `app/server.js`, `app/lib`, `app/mcp.js`, `package.json`, `npm test`, `npm run`;
 - paths built in pieces in code: `join("app")`, `join("starter")`, `join("rust")`, `join("tests")`, `join("tools")`,
-  `join("signing")`, `'..'` chains in JavaScript, `working-directory:`, `paths:`.
+  `join("signing")`, `'..'` chains in JavaScript, paths inside `include_str!` in Rust, `working-directory:`, `paths:`.
 Not changed: `docs/releases/`, `docs/plans/done/`, `docs/MIGRATION-RUST.md`, `docs/workflow_*.md` (history and his own).
 Done when: the list is written down, file by file.
 
@@ -107,6 +107,8 @@ Done when: the list is written down, file by file.
   `docs/screenshots`); `workspace.rs` (`starter_dir`), `builtin.rs`, `help.rs`, `updater.rs`, `defaults.rs` (the
   repository paths `default/mcp`, `default/skills`) use only these constants.
 - Tests: one file `dev/tests/paths.js` with the repository paths; every test and check takes its paths from there.
+- The one exception: the path of the signing fingerprint stays written in `updater.rs`, because `include_str!` only
+  takes a path written out in full.
 Done when: a search for `join("app")`, `join("starter")` and the folder names in `"…"` finds them only in these two files.
 
 **Step 3 — Move the folders** as in the table of part 4, with `git mv` (keeps the history). Delete the old Node server.
