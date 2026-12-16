@@ -15,6 +15,18 @@ fn root() -> PathBuf {
     p.parent().and_then(Path::parent).and_then(Path::parent).expect("repository").to_path_buf()
 }
 
+/// The fonts of the app: egui's own plus an emoji font built into the program (no download, works offline).
+fn fonts(ctx: &egui::Context) {
+    use std::sync::Arc;
+    let mut f = egui::FontDefinitions::default();
+    f.font_data.insert("noto-emoji".into(), Arc::new(egui::FontData::from_static(epaint_default_fonts::NOTO_EMOJI_REGULAR)));
+    f.font_data.insert("emoji-icon".into(), Arc::new(egui::FontData::from_static(epaint_default_fonts::EMOJI_ICON)));
+    for fam in [egui::FontFamily::Proportional, egui::FontFamily::Monospace] {
+        if let Some(list) = f.families.get_mut(&fam) { list.push("noto-emoji".into()); list.push("emoji-icon".into()); }
+    }
+    ctx.set_fonts(f);
+}
+
 struct Results { fails: u32 }
 impl Results {
     fn res(&mut self, ok: bool, msg: &str) {
@@ -63,7 +75,7 @@ fn check_editor(out: &Path, r: &mut Results) {
         right: Ed { text: fs::read_to_string(&b).unwrap(), path: b.clone(), lang: "yaml".into() },
         saved: 0,
     };
-    let mut h = Harness::builder().with_size(egui::vec2(1280.0, 720.0)).wgpu().build_ui_state(|ui, s: &mut Editors| {
+    let mut h = Harness::builder().with_context_setup(fonts).with_size(egui::vec2(1280.0, 720.0)).wgpu().build_ui_state(|ui, s: &mut Editors| {
         ui.columns(2, |c| {
             editor(&mut c[0], &mut s.left, "left", &mut s.saved);
             editor(&mut c[1], &mut s.right, "right", &mut s.saved);
@@ -104,7 +116,7 @@ fn check_diagram(out: &Path, r: &mut Results) {
         if missing.is_empty() { String::new() } else { format!(", missing: {missing:?}") }));
     let _ = fs::write(out.join("network.svg"), &svg);
     let bytes = svg.into_bytes();
-    let mut h = Harness::builder().with_size(egui::vec2(1000.0, 520.0)).wgpu().with_wait_for_pending_images(true).build_ui(move |ui| {
+    let mut h = Harness::builder().with_context_setup(fonts).with_size(egui::vec2(1000.0, 520.0)).wgpu().with_wait_for_pending_images(true).build_ui(move |ui| {
         egui_extras::install_image_loaders(ui.ctx());
         ui.heading("network.mmd");
         ui.add(egui::Image::from_bytes("bytes://network.svg", bytes.clone()).max_width(960.0));
@@ -145,7 +157,7 @@ fn check_screen(out: &Path, r: &mut Results) {
     let projects: Vec<(String, String)> = ws.list_projects().iter()
         .map(|p| (p["name"].as_str().unwrap_or("").to_string(), p["description"].as_str().unwrap_or("").to_string())).collect();
     r.res(projects.len() >= 3, &format!("A. the screen reads the projects from the Rust core directly ({} projects, no web server)", projects.len()));
-    let mut h = Harness::builder().with_size(egui::vec2(1280.0, 720.0)).wgpu().build_ui(move |ui| {
+    let mut h = Harness::builder().with_context_setup(fonts).with_size(egui::vec2(1280.0, 720.0)).wgpu().build_ui(move |ui| {
         ui.heading("Projects");
         ui.separator();
         for (n, d) in &projects { ui.horizontal(|ui| { ui.strong(n); ui.label(d); }); }
@@ -158,7 +170,7 @@ fn check_screen(out: &Path, r: &mut Results) {
 struct Win { frames: u32 }
 impl eframe::App for Win {
     fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
-        ui.heading("Workspace — Rust window check");
+        ui.heading("🏠 Workspace — Rust window check");
         self.frames += 1;
         if self.frames == 5 {
             println!("ok    A. a real window opened and drew {} frames", self.frames);
@@ -173,7 +185,7 @@ fn main() {
     match args.get(1).map(String::as_str) {
         Some("window") => {
             let opts = eframe::NativeOptions { viewport: egui::ViewportBuilder::default().with_inner_size([640.0, 360.0]), ..Default::default() };
-            if let Err(e) = eframe::run_native("Workspace check", opts, Box::new(|_cc| Ok(Box::new(Win { frames: 0 })))) {
+            if let Err(e) = eframe::run_native("Workspace check", opts, Box::new(|cc| { fonts(&cc.egui_ctx); Ok(Box::new(Win { frames: 0 })) })) {
                 println!("FAIL  A. the window: {e}"); std::process::exit(1);
             }
         }
