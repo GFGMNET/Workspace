@@ -14,15 +14,14 @@ Not set.
 
 ## 3) Feasible? Checked per function, with the result
 
-One check: every JavaScript file in Git is replaced, then everything is built and tested on GitHub (Windows and Linux).
-Every screen matches the picture he approved. Not run yet — checks run only at the maintainer's word.
+The check tries the uncertain parts — the JavaScript libraries that need a Rust replacement — for real, on GitHub
+(Windows and Linux). Not run yet — checks run only at the maintainer's word.
 
-- A. The app is written completely in Rust, no JavaScript — **not checked**
-- B. A Rust editor replaces Monaco: open, edit and save a file, code colours, two files side by side — **not checked**
-- C. A Rust part replaces Mermaid: it draws the example diagram `examples/home-lab/diagrams/network.mmd` — **not checked**
-- D. A Rust part replaces highlight.js: code in a page gets its colours — **not checked**
+- A. Monaco: a Rust editor opens, edits and saves a file, with code colours, two files side by side — **not checked**
+- B. Mermaid: a Rust part draws the example diagram `examples/home-lab/diagrams/network.mmd` — **not checked**
+- C. highlight.js: a Rust part gives code in a page its colours — **not checked**
 
-Checked: 0 · Failed: 0 · Unchecked: 4
+Checked: 0 · Failed: 0 · Unchecked: 3
 
 ## 4) Description
 
@@ -42,7 +41,8 @@ None.
 | id | decision |
 |---|---|
 | 1 | JavaScript is replaced in total; nothing old is kept (16 Dec 2026). |
-| 2 | The screens follow the layout reference `docs/LAYOUT-AND-DESIGN.md`, as close as Rust allows; every screen is approved by him as a picture drawn by the Rust window itself, before it is built (16 Dec 2026). Where Rust can't draw something of the reference exactly, the difference is listed for him to decide. |
+| 2 | The screens follow the layout reference `docs/LAYOUT-AND-DESIGN.md`, as close as Rust allows (16 Dec 2026). |
+| 3 | The way (the maintainer, 16 Dec 2026): check the uncertain parts (Monaco, Mermaid, highlight.js); if they work in Rust, convert everything to Rust in a test environment, make the screens, list every picture with a link, and wait until he confirms the screens. |
 
 ## 7) Risks
 
@@ -50,16 +50,9 @@ None.
 
 ## 8) Detail workflow
 
-For an LLM, step by step. Work on `main` only.
-
-1. **List** every JavaScript file in Git and every workflow line that runs `node`. Done when: the list is in this plan.
-2. **Choose** the Rust parts that replace the JavaScript libraries: the windows, the editor (today Monaco), Markdown
-   pages, diagrams (today Mermaid) and code colours (today highlight.js); look up their current version.
-   Done when: the choice with versions is in this plan.
-3. **Pictures** of every screen, built in Rust from the layout reference and drawn by the Rust window itself, with a list
-   of every difference to the reference. Done when: he has approved every picture.
-4. **Build** the screens in Rust as approved; they use the Rust code directly. Rewrite the tests, checks and helper
-   scripts in Rust. Done when: every screen matches its picture and the Rust tests are green.
-5. **Remove** all JavaScript, the web page and the web server. Done when: no JavaScript file is left in Git.
-6. **Docs:** update every document that names the removed parts.
-7. **The check** of part 3, at his word.
+1. **Check** the uncertain parts (part 3). If one fails: stop and tell him.
+2. **Test environment:** convert everything to Rust there — screens, tests, checks, helper scripts; no JavaScript left.
+   `main` stays as it is until he confirms.
+3. **Screens:** a picture of every screen, drawn by the converted Rust app.
+4. **List** of every picture with its link, uploaded for him.
+5. **Wait** until he confirms the screens.
