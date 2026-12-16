@@ -2,7 +2,7 @@
 
 **Draft** (16 Dec 2026) — from `docs/LIST.md`, point 1.
 
-**Depends on plan REPO-STRUCTURE:** built only after REPO-STRUCTURE is done; all paths below are the new ones.
+**Depends on plan REPO-STRUCTURE** (`docs/plans/done/REPO-STRUCTURE.md`, released in 1.0.4.2); all paths below are the new ones.
 
 ## 1) Name
 

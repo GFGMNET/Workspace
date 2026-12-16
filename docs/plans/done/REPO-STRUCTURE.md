@@ -1,6 +1,6 @@
 # Plan: Clean repository structure
 
-**Ready 2 Deploy** (the maintainer, 16 Dec 2026) — built on `main` on 16 Dec 2026; no version and no release planned for it yet.
+**Released in 1.0.4.2** (16 Dec 2026, fast track). Ready 2 Deploy (the maintainer, 16 Dec 2026).
 
 ## 1) Name
 
@@ -8,7 +8,7 @@ Clean repository structure
 
 ## 2) Planned release version
 
-Not set.
+1.0.4.2 (fast track, 16 Dec 2026).
 
 ## 3) Feasible? Checked per function, with the result
 

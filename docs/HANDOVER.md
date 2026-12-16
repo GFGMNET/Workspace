@@ -7,20 +7,22 @@ rules and the maintainer's decisions (brought up to date on 14 Dec 2026). Then *
 ## Start here (14 Dec 2026)
 
 Everything is on `main` on GitHub; nothing is left only in Claude's environment. `main` is clean, no pull request is open,
-no release build is running, **no scheduled task exists**, tests and security checks were green for release 1.0.4.1.
+no release build is running, **no scheduled task exists**, tests and security checks were green for release 1.0.4.2.
 
 **Plans:** `docs/plans/` holds only open plans; every released or replaced plan is in `docs/plans/done/`
-(his word: "so it is clear what is open"). Open now (16 Dec 2026): **REPO-STRUCTURE** — Ready 2 Deploy and built on
-`main` on 16 Dec 2026 (new folders: `app/` = Rust + screens, `default/`, `examples/`, `dev/` = tests, checks, tools,
-signing; the old Node server is gone; no version and no release planned for it yet); **RUST-COMPLETE**, **SKILL-CATALOG**,
-**JUNK-CLEANUP** — drafts, built in this order after REPO-STRUCTURE. Two done plans still name a step that is not done:
+(his word: "so it is clear what is open"). Open now (16 Dec 2026): **RUST-COMPLETE** (check running), **SKILL-CATALOG**,
+**JUNK-CLEANUP** — drafts, built in this order. REPO-STRUCTURE was released in 1.0.4.2 (16 Dec 2026, fast track).
+**Lesson (16 Dec 2026):** Claude pushed REPO-STRUCTURE to `main` with no version open — that broke "Download default" in
+every installed app (they read `app/starter/` on `main`) until 1.0.4.2 was out. Ready 2 Deploy builds **into the open
+version**: with no version open, nothing goes to `main`. A change on `main` reaches installed apps at once where they read
+`main` directly (Download default). Two done plans still name a step that is not done:
 EDITOR (the unused VS Code part inside the program) and WORKING-TOGETHER (putting old change files together).
 
 **What is waiting, in the order it will come up:**
 
 | What | State | Waiting for |
 |---|---|---|
-| **Latest release** | **1.0.4.1** (14 Dec 2026, fast track): Any LLM. No version is open or planned. | — |
+| **Latest release** | **1.0.4.2** (16 Dec 2026, fast track): clean repository structure (plan `docs/plans/done/REPO-STRUCTURE.md`); "Download default" reads `default/`. No version is open or planned. | — |
 | **Any LLM** (`docs/plans/done/ANY-LLM.md`, #137) | **Released in 1.0.4.1**, all six functions (11 Dec 2026): any LLM by url, model and token (secret `llm_token`); skills and MCPs for every LLM (`mcp_client.rs`: stdio, http, sse); the app's own MCP login (`mcp_login.rs`, OAuth with PKCE, secret `mcp-login.<name>`, #138); pictures from MCP tools to the LLM; `for_llm:`; skills in `skills/` with a copy in `.claude/skills/` for Claude CLI. Wiki: `LLM.md` replaced `Claude.md`; release notes `docs/releases/v1.0.4.1.md`. Not tried: a real Higgsfield login, Blender pictures, a real LLM in the app window. | released in 1.0.4.1 |
 | Issue #135 | the app's window has no Content-Security-Policy (found 9 Dec; an extra lock, not a known hole) | his word; not planned |
 | Issue #133 | Mermaid 12.3.0 → 12.4.1 (opened by the workflow on 7 Dec) | not asked for yet; the way: Actions *Update bundled libraries* (`update-vendor.yml`) |
@@ -68,13 +70,13 @@ belongs to the documents that every change updates.
 
 **Still valid** for every version from now on: the release rule (complete beta → 5 test days → release, once 5 days later on a
 bug), urgent fixes with four numbers, **closed versions and fast track (new, 8 Dec 2026 — see `CLAUDE.md`)**, the security gate, the plan rules, the bug/hiccup rules, the vote rules and everything
-under "Rules". 1.0.3 and 1.0.4 are out (both 8 Dec 2026, fast track), 1.0.4.1 on 14 Dec 2026 (fast track, Any LLM); **no version is open or planned** — the next one, 1.0.5, opens when he asks for a feature for it.
+under "Rules". 1.0.3 and 1.0.4 are out (both 8 Dec 2026, fast track), 1.0.4.1 on 14 Dec 2026 (fast track, Any LLM), 1.0.4.2 on 16 Dec 2026 (fast track, clean repository structure); **no version is open or planned** — the next one, 1.0.5, opens when he asks for a feature for it.
 
 ## Where things stand
 
 | What | State |
 |---|---|
-| Latest release | **v1.0.4.1** (14 Dec 2026, fast track: Any LLM). Before it: **v1.0.4** (8 Dec 2026, 18:46, full release, signed, Windows and Linux; **closed and released by fast track the day it was built**, at the maintainer's word at 18:18: "close the release and fast track for this as well, if possible today and asap"): Working together, the update fix (#134), no folder for the Ticket system. <https://github.com/GFGMNET/Workspace/releases/tag/v1.0.4>. He got the changes in short and the risks before the build (the fast-track rule), among them: Working together was never tried in the real app window nor on a real network drive or OneDrive; old change files are not tidied up; the update fix was tried with the real helper on a Windows machine on GitHub, not in the real app. Before the build: tests green on Windows and Linux (the Linux screen-test job hung while downloading its browsers and passed when run again), Rust security check and CodeQL green, no open bug. The update **to** 1.0.4 still shows the black windows (old helper); the first update **from** 1.0.4 is the first real use of the new helper — if it fails there, that update has to be installed by hand. |
+| Latest release | **v1.0.4.2** (16 Dec 2026, fast track: clean repository structure). Before it: **v1.0.4.1** (14 Dec 2026, fast track: Any LLM). Before that: **v1.0.4** (8 Dec 2026, 18:46, full release, signed, Windows and Linux; **closed and released by fast track the day it was built**, at the maintainer's word at 18:18: "close the release and fast track for this as well, if possible today and asap"): Working together, the update fix (#134), no folder for the Ticket system. <https://github.com/GFGMNET/Workspace/releases/tag/v1.0.4>. He got the changes in short and the risks before the build (the fast-track rule), among them: Working together was never tried in the real app window nor on a real network drive or OneDrive; old change files are not tidied up; the update fix was tried with the real helper on a Windows machine on GitHub, not in the real app. Before the build: tests green on Windows and Linux (the Linux screen-test job hung while downloading its browsers and passed when run again), Rust security check and CodeQL green, no open bug. The update **to** 1.0.4 still shows the black windows (old helper); the first update **from** 1.0.4 is the first real use of the new helper — if it fails there, that update has to be installed by hand. |
 | Before that | **v1.0.3** (8 Dec 2026, about 12:03, full release, signed, Windows and Linux; **by fast track** at the maintainer's word — "lets try it out fast track for 1.0.3", "date: today, time: asap" — on day 2 of its test days): Editor, Folders, Overview blocks, .gitignore, serde_json. <https://github.com/GFGMNET/Workspace/releases/tag/v1.0.3>. Before the build: Rust security check and CodeQL green, no open bug or security issue, no program code changed since the last green Rust build (7 Dec). **The screen test of the Editor failed twice on the first try on Windows in WebKit** (8 Dec, two runs in a row: after going back to Project and again to Files the second file did not appear within 30 seconds) and passed both times when run again; Chromium on Windows and WebKit on Linux passed every time. No program change lies between the green runs before and these two. Not looked into further; no issue opened (ask him). Not tested by Claude, as always: the real app window. |
 | Before that | **v1.0.2** (7 Dec 2026, full release, signed, Windows and Linux): MCPs from YAML files, Higgsfield, Skills from the Skills folder, "Download default" (see its row below). Newer than that are only the betas of 1.0.3 (pre-releases, see their row) |
 | Before that | **v1.0.1** (26 Nov 2026): Version Control, ComfyUI, Forgejo, 6 text layouts, Dashboard, Help in the app, LM Studio, MCPs (Blender, Unity, Unreal, Godot, OpenSCAD, FreeCAD), restore built-in features. **v1.0.0** (26 Nov 2026) — first Rust + Tauri release. 0.x (Electron) is deprecated; last 0.x release 0.6.3 |

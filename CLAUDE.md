@@ -51,7 +51,7 @@ ANY-LLM) and a built-in editor.
 
 ## Decisions already made (don't ask again)
 
-- **1.0.0 and 1.0.1 released 2026-11-26, 1.0.2 on 2026-12-07, 1.0.3 and 1.0.4 on 2026-12-08, 1.0.4.1 (Any LLM) on 2026-12-14** (1.0.3, 1.0.4 and 1.0.4.1 by fast track, at his word — 1.0.3 on day 2 of its test days, 1.0.4 closed and released the day it was built; where things stand: `docs/HANDOVER.md`). 0.x (Node/Electron) is deprecated: no more 0.x releases; the 1.0 code freeze is over. 1.0 = Rust + Tauri (go after the prototype, 2026-11-16).
+- **1.0.0 and 1.0.1 released 2026-11-26, 1.0.2 on 2026-12-07, 1.0.3 and 1.0.4 on 2026-12-08, 1.0.4.1 (Any LLM) on 2026-12-14, 1.0.4.2 (clean repository structure) on 2026-12-16** (1.0.3, 1.0.4, 1.0.4.1 and 1.0.4.2 by fast track, at his word — 1.0.3 on day 2 of its test days, 1.0.4 closed and released the day it was built; where things stand: `docs/HANDOVER.md`). 0.x (Node/Electron) is deprecated: no more 0.x releases; the 1.0 code freeze is over. 1.0 = Rust + Tauri (go after the prototype, 2026-11-16).
 - 1.0 drops the Node.js package (start.bat/start.sh); screens stay as files on disk; no macOS and no arm64 version (dropped 2026-11-18, #56, #64); Windows 11 only — Windows 10 not supported (#73).
 - Signing: GitHub account is protected (done). Windows software is only released **signed**. SignPath Foundation declined (2026-11-19).
   **Decided 2026-11-19: own (self-made) certificate, stored in the repository (no password) — plan
@@ -96,7 +96,8 @@ ANY-LLM) and a built-in editor.
   as questions, about what the user experiences; the assistant's own technical choices are not open points (8 Dec 2026). When a plan changes, **update the plan first**, before any other work ("the order is important").
   Don't start checks until he says so ("i never said start it"). **Ready 2 Deploy is his approval and the word to build**
   (8 Dec 2026: "Ready 2 Deploy means I approved it once, so I don't see the reason to approve it again"): build it, push it to
-  GitHub and get the tests green, into the open version, without asking again. A plan that is not Ready 2 Deploy is not built. Choosing a new screen layout: show three layouts as
+  GitHub and get the tests green, into the open version, without asking again — **with no version open, nothing goes to
+  `main`** (16 Dec 2026: a push to `main` without a version broke "Download default" in every installed app). A plan that is not Ready 2 Deploy is not built. Choosing a new screen layout: show three layouts as
   pictures, he scores each 0 (unusable) to 15 (perfect); a layout with 0–4 is replaced by a new one; none above 5 → three new ones.
 - **Bugs and urgent fixes (decided 2026-11-25):** the maintainer alone decides bug or hiccup (he sets the label) and whether a bug is
   serious. Security holes are most likely serious; lost data is the user's responsibility (wiki Backup); "doesn't start" → FAQ first.
