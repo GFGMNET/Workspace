@@ -1,6 +1,6 @@
 // The two layouts (#90): menu on the left, or menu on top with the projects in a drop-down and the features on the left
 // (collapsible). Runs in Chromium (like WebView2 on Windows) and WebKit (like WebKitGTK on Linux).
-// Usage: node dev/tests/ui/layout.test.js   (needs: npm i --no-save playwright; npx playwright install chromium webkit)
+// Usage: node dev/tests/ui/layout.test.js   (needs: npm i --no-save playwright; npx playwright install chromium webkit; UI_ENGINES=chromium only that engine)
 'use strict';
 const pw = require('playwright');
 const { startServer } = require('../contract/helpers.js');
@@ -9,7 +9,7 @@ let fails = 0;
 (async () => {
   const s = await startServer();
   const B = `http://127.0.0.1:${s.port}/`;
-  for (const eng of [pw.chromium, pw.webkit]) {
+  for (const eng of (process.env.UI_ENGINES || 'chromium,webkit').split(',').map(n => pw[n])) {
     const b = await eng.launch(); const name = eng.name();
     const ctx = await b.newContext({ viewport: { width: 1360, height: 820 }, deviceScaleFactor: name === 'chromium' ? 2 : 1 });
     const page = await ctx.newPage(); const errs = []; page.on('pageerror', e => errs.push(e.message));

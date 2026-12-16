@@ -58,16 +58,16 @@ jobs:
           PW_SERVER_CMD: ${{ github.workspace }}/app/target/release/workspace-server {port}
           PW_MCP_CMD: ${{ github.workspace }}/app/target/release/workspace-server mcp
         run: node dev/tests/contract/run.js
-      - name: Screens in a real browser (layouts, search, Editor, working together), served by the Rust server
+      - name: Screens in a real browser (layouts, search, Editor, working together; Chromium), served by the Rust server
         shell: bash
         timeout-minutes: 15
         env:
           PW_INSTALL: ${{ github.workspace }}
           PW_SERVER_CMD: ${{ github.workspace }}/app/target/release/workspace-server {port}
         run: |
-          # the browser engines the app uses (Windows: Chromium-based WebView2, Linux: WebKitGTK)
-          if [ "$RUNNER_OS" = Windows ]; then npm i --no-save --no-audit --no-fund playwright@1.49.1 > /dev/null && npx playwright install chromium webkit > /dev/null
-          else npm i --no-save --no-audit --no-fund playwright@1.49.1 > /dev/null && npx playwright install --with-deps chromium webkit > /dev/null; fi
+          # Chromium here; WebKit on Linux runs in the job "screens-webkit" (its system libraries install on Ubuntu 24.04)
+          npm i --no-save --no-audit --no-fund playwright@1.49.1 > /dev/null && npx playwright install --with-deps chromium > /dev/null
+          export UI_ENGINES=chromium
           # the two layouts, menu left / menu on top (#90), and search
           node dev/tests/ui/layout.test.js
           node dev/tests/ui/search.test.js
@@ -86,6 +86,33 @@ jobs:
         with:
           name: workspace-proto-linux-x64
           path: dist/workspace-proto-linux-x64.zip
+
+  # The screen tests in WebKit (the engine of the Linux app). Until the structure clean-up they ran in tests.yml against the
+  # old Node server, on Ubuntu 24.04 — Playwright's WebKit libraries don't install on newer Ubuntu.
+  screens-webkit:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: app
+      - name: Build the server
+        working-directory: app
+        run: cargo build -p pw-server --release --locked
+      - name: Layouts, search, Editor in WebKit, served by the Rust server
+        timeout-minutes: 15
+        env:
+          PW_INSTALL: ${{ github.workspace }}
+          PW_SERVER_CMD: ${{ github.workspace }}/app/target/release/workspace-server {port}
+          UI_ENGINES: webkit
+        run: |
+          npm i --no-save --no-audit --no-fund playwright@1.49.1 > /dev/null && npx playwright install --with-deps webkit > /dev/null
+          node dev/tests/ui/layout.test.js
+          node dev/tests/ui/search.test.js
+          node dev/tests/ui/editor.test.js
 
   windows:
     runs-on: windows-latest

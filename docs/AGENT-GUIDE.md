@@ -97,7 +97,7 @@ Commands: `node dev/tests/smoke.js` (screens' syntax); against the Rust app (`PW
 | File | What |
 |---|---|
 | `tests.yml` | `node dev/tests/smoke.js`: the screens' JavaScript has no syntax errors |
-| `rust.yml` | builds Rust on Linux + Windows, Rust unit tests, contract tests + YAML corpus + screen tests (layouts, search, Editor, working together; Chromium + WebKit) against the Rust binaries |
+| `rust.yml` | builds Rust on Linux + Windows, Rust unit tests, contract tests + YAML corpus + screen tests (layouts, search, Editor, working together) against the Rust binaries — Chromium on Linux, Chromium + WebKit on Windows, WebKit on Linux in the job `screens-webkit` (Ubuntu 24.04: Playwright's WebKit libraries don't install on newer Ubuntu) |
 | `rust-security.yml` | cargo-deny (vulnerabilities, licences, sources); on change and every Monday |
 | `codeql.yml` | code scan on every push and weekly |
 | `security.yml` | bundled JS libraries check |

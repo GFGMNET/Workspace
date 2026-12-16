@@ -24,7 +24,7 @@ const ok = (c, m) => { console.log((c ? 'ok    ' : 'FAIL  ') + m); if (!c) fails
       await s.api('POST', `/api/projects/${slug}/f/${k}/items`, { body: { title: 'Shopping', content: '# Shopping\n\nMilk and bread.\n' } });
       await s.api('POST', `/api/projects/${slug}/f/${k}/items`, { body: { title: 'Holiday', content: '# Holiday\n\nPack the zebra umbrella.\n' } });
     }
-    for (const eng of [pw.chromium, pw.webkit]) {
+    for (const eng of (process.env.UI_ENGINES || 'chromium,webkit').split(',').map(n => pw[n])) {
       const b = await eng.launch(); const name = eng.name(); const page = await b.newPage({ viewport: { width: 1300, height: 800 } });
       const errs = []; page.on('pageerror', e => errs.push(e.message));
       const ck = (c, m) => ok(c, `${name}: ${m}`);
