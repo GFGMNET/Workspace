@@ -47,10 +47,11 @@ struct Ed { path: PathBuf, text: String, lang: String }
 struct Editors { left: Ed, right: Ed, saved: u32 }
 
 fn editor(ui: &mut egui::Ui, ed: &mut Ed, id: &str, saved: &mut u32) {
-    ui.horizontal(|ui| {
-        ui.strong(ed.path.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default());
+    let name = ui.horizontal(|ui| {
+        let name = ui.strong(ed.path.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default());
         if ui.button(format!("Save {id}")).clicked() && fs::write(&ed.path, &ed.text).is_ok() { *saved += 1; }
-    });
+        name
+    }).inner;
     let theme = egui_extras::syntax_highlighting::CodeTheme::from_style(ui.style());
     let lang = ed.lang.clone();
     let mut layouter = |ui: &egui::Ui, buf: &dyn egui::TextBuffer, wrap: f32| {
@@ -60,7 +61,7 @@ fn editor(ui: &mut egui::Ui, ed: &mut Ed, id: &str, saved: &mut u32) {
     };
     egui::ScrollArea::vertical().id_salt(format!("scroll-{id}")).show(ui, |ui| {
         ui.add(egui::TextEdit::multiline(&mut ed.text).id_salt(format!("edit-{id}")).code_editor()
-            .desired_width(f32::INFINITY).desired_rows(24).layouter(&mut layouter));
+            .desired_width(f32::INFINITY).desired_rows(24).layouter(&mut layouter)).labelled_by(name.id);
     });
 }
 
